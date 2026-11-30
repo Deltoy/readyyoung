@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx1ed8k4">
+  <meta name="ry-build" content="mx2kj7se">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -15954,7 +15954,11 @@ video {
       if (!c || !c.list || !c.list.length) { h.hidden = true; h.innerHTML = ''; return; }
       h.innerHTML = '<div class="rk-hall-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>' +
         escapeHtml(c.label) + ' 발주왕 (확정)<small>명예의 전당</small></div><div class="rk-hall-l">' +
-        c.list.slice(0, 3).map(function (x, i) { return '<div><span class="m">' + (i + 1) + '</span><span class="t"><b>' + escapeHtml(x.name) + '</b><small>성공 ' + (parseInt(x.successCount, 10) || 0) + '건</small></span></div>'; }).join('') + '</div>';
+        c.list.slice(0, 3).map(function (x, i) { return '<div><span class="m">' + (i + 1) + '</span><span class="t"><b>' + escapeHtml(x.name) + '</b><small>성공 ' + (parseInt(x.successCount, 10) || 0) + '건</small></span></div>'; }).join('') + '</div>' +
+        /* 1130 MJ '발주왕 1·2·3등 이전 기록들도 볼 수 있게' — 지난달보다 앞선 달들을 접어 둔 목록으로 */
+        (function () { var H = (data.history || []).filter(function (m) { return m.month !== c.month && m.list && m.list.length; }); if (!H.length) return '';
+          return '<details class="rk-hist"><summary>지난 발주왕 기록 ' + H.length + '달 보기</summary>' + H.map(function (m) {
+            return '<div class="rk-hist-m"><b>' + escapeHtml(m.label) + '</b>' + m.list.map(function (x, i) { return '<span>' + ['🥇', '🥈', '🥉'][i] + ' ' + escapeHtml(x.name) + ' <small>' + (parseInt(x.successCount, 10) || 0) + '건</small></span>'; }).join('') + '</div>'; }).join('') + '</details>'; })();
       h.hidden = false;
     }
     function rkDelta(data, item) {
@@ -21013,6 +21017,7 @@ html:not(#q):not(#w):not(#e) body:not(#r) .mb-msg{padding:40px 8px;text-align:ce
 html:not(#q):not(#w):not(#e) body:not(#r) .mb-msg button{margin-top:12px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--c-bg2);color:var(--c-ink);font-weight:600}
 @media (prefers-reduced-motion:no-preference){ html:not(#q):not(#w):not(#e) body:not(#r) .mb-rd:not([hidden]){animation:mbIn .22s cubic-bezier(.2,.7,.3,1)} @keyframes mbIn{from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:none}} }
 /* 발주왕: 지난달 확정 · 진행 중 · 어제 대비 */
+html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist{margin-top:10px;border-top:1px dashed #FDE68A;padding-top:8px}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist summary{cursor:pointer;font-size:13px;font-weight:700;color:#B45309;min-height:32px;display:flex;align-items:center}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 0;border-bottom:1px solid #FEF3C7;font-size:13.5px}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m:last-child{border-bottom:0}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m b{min-width:64px;color:#92400E}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m small{color:#B45309;font-weight:500}
 html:not(#q):not(#w):not(#e) body:not(#r) .rk-hall{background:linear-gradient(180deg,#FFFBEB,#fff)!important;border:1px solid #FDE68A!important;border-radius:20px!important;padding:14px 14px 12px!important}
 html:not(#q):not(#w):not(#e) body:not(#r) .rk-hall[hidden]{display:none!important}
 html:not(#q):not(#w):not(#e) body:not(#r) .rk-hall-h{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#92400E;margin-bottom:10px}
