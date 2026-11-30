@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx2kj7se">
+  <meta name="ry-build" content="mx2nng6e">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -9709,7 +9709,7 @@ video {
       if (SP.data) spApplyWant();
       spLoad(!!SP.data);
     }
-    function closeSetPage() {
+    function closeSetPage() { try { mdFlush(); } catch (eF) {}
       var pg = document.getElementById('setPage');
       pg.classList.remove('on'); pg.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('sp-open');
@@ -9930,10 +9930,10 @@ video {
           return '<div class="md-row"><span class="md-ph">' + (st.photo ? '<img src="' + escapeHtml(st.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '🎁') + '</span>'
             + '<span class="md-nm"><b>' + escapeHtml(st.name) + '</b>' + (st.box ? '<i>📦 ' + escapeHtml(st.box) + '</i>' : '<i class="no">박스 번호 없음</i>') + '<em class="md-by" id="mdBy' + i + '">' + mdByTxt(x.id) + '</em>' + ssBadge(x.id) + '</span>'
             + '<input type="number" inputmode="numeric" min="0" max="999" class="md-q" data-i="' + i + '" value="' + (x.q || '') + '" placeholder="개수"' + (lk ? ' disabled' : ' oninput="MD.list[' + i + '].q=parseInt(this.value,10)||0;mdSum();mdAuto()" onchange="mdAuto(true)"') + ' aria-label="' + escapeHtml(st.name) + ' 만든 개수">'
-            + (lk ? '' : '<button type="button" class="md-x" onclick="MD.list.splice(' + i + ',1);mdRender();mdAuto(true)" aria-label="빼기">✕</button>') + '</div>';
+            + (lk ? '' : '<button type="button" class="md-x" onclick="(MD.removed=MD.removed||[]).push(MD.list[' + i + '].id);MD.list.splice(' + i + ',1);mdRender();mdAuto(true)" aria-label="빼기">✕</button>') + '</div>';
         }).join('') : '<div class="md-empty">' + (lk ? '적은 세트가 없어요' : '아직 적은 세트가 없어요<br>아래 <b>[＋ 세트 추가]</b>로 만든 세트를 골라 주세요') + '</div>')
         + (lk ? '<div class="md-lock">🔒 ' + escapeHtml(lk) + '</div>' : '<button type="button" class="md-add" onclick="mdPick()">＋ 세트 추가</button><div id="mdPick"></div>') + '</div>'
-        + '<div class="md-foot"><span id="mdSum"></span><em class="md-st" id="mdSt">' + (lk ? '' : '숫자를 넣으면 바로 저장돼요') + '</em></div>';   // 1023 MJ '저장 버튼이 있으니까 헷갈려 — 세트 추가하고 숫자 넣으면 자동 저장'
+        + '<div class="md-foot"><span id="mdSum"></span><em class="md-st" id="mdSt">' + (lk ? '' : (MD.savedKey && MD.savedKey.indexOf(d.date + sl) === 0 ? '✓ 저장됨' : '숫자를 넣으면 자동 저장 · 끝나면 [저장] 한 번 더')) + '</em>' + (lk ? '' : '<button type="button" class="md-save" id="mdSaveBtn" onclick="mdSave(true)">저장</button>') + '</div>';   // 1130 MJ '저장 버튼으로 저장이 확실하게'   // 1023 MJ '저장 버튼이 있으니까 헷갈려 — 세트 추가하고 숫자 넣으면 자동 저장'
       mdSum();
     }
     /* 1022 MJ '캘린더 형식이면 며칠에 뭘 만들었는지 바로' — 날짜 칸에 그날 합계 · 누르면 그날 기록 */
@@ -10051,9 +10051,11 @@ video {
     /* 1023 MJ '누가 한 건지도 나오게' — 줄마다 처음 적은 사람 · 시각 */
     function mdByTxt(id) { var r = MD.data && (MD.data.rows || []).filter(function (x) { return x.slot === MD.slot && x.id === id; })[0]; return r && r.by ? '✍️ ' + escapeHtml(r.by) + (r.at ? ' ' + escapeHtml(String(r.at).slice(11, 16)) : '') : ''; }
     var _mdT = 0;
-    function mdAuto(now) { clearTimeout(_mdT); if (now) mdSave(); else _mdT = setTimeout(mdSave, 900); }
-    function mdSave() {
-      clearTimeout(_mdT);
+    function mdAuto(now) { clearTimeout(_mdT); if (now) mdSave(); else { MD.pending = true; _mdT = setTimeout(mdSave, 900); } }
+    function mdFlush() { if (MD.pending) { try { mdSave(); } catch (e) {} } }   // 1130 숫자 넣고 0.9초 안에 창을 닫거나 폰을 끄면 저장이 안 되던 것
+    document.addEventListener('visibilitychange', function () { if (document.hidden) mdFlush(); }); window.addEventListener('pagehide', mdFlush);
+    function mdSave(force) {
+      clearTimeout(_mdT); MD.pending = false;
       if (!MD.data || mdLocked(MD.data.date, MD.slot)) return;
       if (!currentSelectedMember || currentSelectedMember === '미선택') { checkMemberSelectedOrAlert(); return; }
       if (!(DUTY_OK[currentSelectedMember] && Date.now() - DUTY_OK[currentSelectedMember] < 300000)) {   // 1028 MJ 세트 상품 입력도 근무 중인 사람만 (아니면 그때 알림)
@@ -10061,11 +10063,12 @@ video {
         dutyGate(mdSave); return;
       }
       if (MD.saving) { MD.again = true; return; }   // 저장 중에 또 바꾸면 끝나고 한 번 더
-      var list = (MD.list || []).filter(function (x) { return x.q > 0; }), date = MD.data.date, slot = MD.slot, key = JSON.stringify(list);
-      if (MD.savedKey === date + slot + key) return;
-      var st = document.getElementById('mdSt'); if (st) { st.className = 'md-st'; st.textContent = '✓ 저장했어요'; }   // 1029 바로 끝난 것처럼 (안 되면 아래에서 '저장 안 됨')
+      try { document.querySelectorAll('#spBody .md-q').forEach(function (inp) { var i = +inp.getAttribute('data-i'); if (MD.list && MD.list[i]) MD.list[i].q = parseInt(inp.value, 10) || 0; }); } catch (eQ) {}   // 1130 화면에 적힌 숫자 그대로 다시 읽음
+      var list = (MD.list || []).filter(function (x) { return x.q > 0; }), date = MD.data.date, slot = MD.slot, key = JSON.stringify(list), removed = (MD.removed || []).concat((MD.list || []).filter(function (x) { return !(x.q > 0); }).map(function (x) { return x.id; }));   // 숫자를 지워 0이 된 세트도 지움
+      if (!force && MD.savedKey === date + slot + key && !removed.length) return;
+      var st = document.getElementById('mdSt'), sb = document.getElementById('mdSaveBtn'); if (st) { st.className = 'md-st'; st.textContent = '저장 중…'; } if (sb) { sb.disabled = true; sb.textContent = '저장 중…'; }   // 1130 '✓ 저장했어요'를 먼저 띄우던 것 → 실제로 끝나야 ✓
       MD.saving = true;
-      var done = function () { MD.saving = false; if (MD.again) { MD.again = false; mdSave(); } };
+      var done = function () { MD.saving = false; var sb2 = document.getElementById('mdSaveBtn'); if (sb2) { sb2.disabled = false; sb2.textContent = '저장'; } if (MD.again) { MD.again = false; mdSave(); } };
       google.script.run.withSuccessHandler(function (r) {
         var st2 = document.getElementById('mdSt');
         if (r && r.toSlot === 'pm' && slot === 'am' && MD.data.date === date) {   // 오후 담당이 오전 칸에 적음 → 오후 칸에 합쳐서 다시 저장
@@ -10074,7 +10077,8 @@ video {
           MD.slot = 'pm'; MD.slotPicked = false; MD.list = pmL; MD.listKey = date + 'pm'; MD.saving = false; mdRender(); showToast('오후 세트 담당이라 오후 칸으로 옮겨 적었어요', 3000); mdSave(); return;
         }
         if (!r || !r.success) { done(); if (st2) { st2.className = 'md-st bad'; st2.textContent = '저장 안 됨 · ' + ((r && r.message) || ''); } if (r && r.locked) showToast((r && r.message) || '', 3500); return; }
-        MD.savedKey = date + slot + key;
+        MD.savedKey = date + slot + key; MD.removed = (MD.removed || []).filter(function (id) { return removed.indexOf(id) < 0; });
+        if (r.merged && MD.data.date === date && MD.slot === slot) { var mine = {}; list.forEach(function (x) { mine[x.id] = 1; }); (r.rows || []).forEach(function (x) { if (!mine[x.id] && !MD.list.some(function (y) { return y.id === x.id; })) MD.list.push({ id: x.id, q: x.q }); }); if ((r.rows || []).length > list.length) setTimeout(mdRender, 0); }   // 1130 다른 폰이 같은 칸에 적은 세트도 목록에 보이게
         try { if (ssAllowed()) { SS.at = 0; ssLoad(); } } catch (eSS) {}   // 1110 지금 만들 세트: 만든 개수가 바로 매대 추정에 들어가게
         var got = r.rows || list.map(function (x) { return { id: x.id, q: x.q, by: currentSelectedMember, at: '' }; });
         MD.data.rows = MD.data.rows.filter(function (x) { return x.slot !== slot; }).concat(got.map(function (x) { return { d: date, slot: slot, id: x.id, q: x.q, by: x.by, at: x.at }; }));
@@ -10085,10 +10089,11 @@ video {
           (MD.list || []).forEach(function (x, i) { var e = document.getElementById('mdBy' + i); if (e) e.innerHTML = mdByTxt(x.id); });
           var ids = {}, bx = {}; list.forEach(function (x) { ids[x.id] = 1; }); MD.data.sets.forEach(function (s0) { if (ids[s0.id] && s0.box) bx[String(s0.box).replace(/\s|번/g, '')] = 1; });
           var left = (r.boxes || []).filter(function (o) { return bx[o.box]; }).map(function (o) { return o.box + '번 ' + (o.left == null ? '?' : o.left + '개 남음'); });
+          if (force) showToast('✓ 만든 세트 저장됐어요', 2200);
           if (st2) { st2.className = 'md-st ok'; st2.textContent = '✓ 저장됨 ' + new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16) + (left.length ? ' · ' + left.join(' · ') : ''); }
         }
         done();
-      }).withFailureHandler(function (e) { done(); var st3 = document.getElementById('mdSt'); if (st3) { st3.className = 'md-st bad'; st3.textContent = '저장 오류 · 인터넷 확인 후 숫자를 다시 넣어 주세요'; } }).saveSetMade(date, slot, list, currentSelectedMember);
+      }).withFailureHandler(function (e) { done(); var st3 = document.getElementById('mdSt'); if (st3) { st3.className = 'md-st bad'; st3.textContent = '⚠️ 저장 안 됨 · 인터넷 확인 후 [저장]을 다시 눌러 주세요'; } showToast('⚠️ 만든 세트가 저장되지 않았어요 · [저장]을 다시 눌러 주세요', 4000); }).saveSetMade(date, slot, list, currentSelectedMember, removed);
     }
     /* ── 1110 MJ '세트가 매대에 진열돼 있는데 어떤 세트가 부족한지 몰라 — 자동으로 알고 보고 만들게' — 🧺 지금 만들 세트 (세트 상품 맨 위) + 🧮 매대 개수 세기
        서버 getSetShelf: 매대 추정 = 센 개수 + 그 뒤 만든 − 그 뒤 POS 판매 · 남은 예상 판매 = 4주 같은 요일 평균 × 남은 비율 · setShelfSave 누구나 ── */
@@ -21018,6 +21023,7 @@ html:not(#q):not(#w):not(#e) body:not(#r) .mb-msg button{margin-top:12px;min-hei
 @media (prefers-reduced-motion:no-preference){ html:not(#q):not(#w):not(#e) body:not(#r) .mb-rd:not([hidden]){animation:mbIn .22s cubic-bezier(.2,.7,.3,1)} @keyframes mbIn{from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:none}} }
 /* 발주왕: 지난달 확정 · 진행 중 · 어제 대비 */
 html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist{margin-top:10px;border-top:1px dashed #FDE68A;padding-top:8px}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist summary{cursor:pointer;font-size:13px;font-weight:700;color:#B45309;min-height:32px;display:flex;align-items:center}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 0;border-bottom:1px solid #FEF3C7;font-size:13.5px}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m:last-child{border-bottom:0}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m b{min-width:64px;color:#92400E}html:not(#q):not(#w):not(#e) body:not(#r) .rk-hist-m small{color:#B45309;font-weight:500}
+html:not(#q):not(#w):not(#e) body:not(#r) .md-save{margin-left:10px;min-height:40px;padding:0 18px;border-radius:12px;border:0;background:#155EEF;color:#fff;font-size:15px;font-weight:800;cursor:pointer}html:not(#q):not(#w):not(#e) body:not(#r) .md-save:disabled{opacity:.6}html:not(#q):not(#w):not(#e) body:not(#r) .md-foot{display:flex;align-items:center;gap:6px}
 html:not(#q):not(#w):not(#e) body:not(#r) .rk-hall{background:linear-gradient(180deg,#FFFBEB,#fff)!important;border:1px solid #FDE68A!important;border-radius:20px!important;padding:14px 14px 12px!important}
 html:not(#q):not(#w):not(#e) body:not(#r) .rk-hall[hidden]{display:none!important}
 html:not(#q):not(#w):not(#e) body:not(#r) .rk-hall-h{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#92400E;margin-bottom:10px}
