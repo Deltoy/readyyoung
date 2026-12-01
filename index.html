@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx4e7bhi">
+  <meta name="ry-build" content="mx4igjzc">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -16589,7 +16589,7 @@ video {
       var L = ryBcList(it.bc); if (L.some(bcfRetail)) return false;
       if (L.length && L.every(bcfOwnCode)) { BCF.own++; return false; }
       var s15 = parseFloat(String(it.sales15 || '').replace(/[^0-9.]/g, '')) || 0;
-      if (/^비품/.test(String(it.category || '')) || /\[?비품\]?/.test(String(it.note || '')) || (s15 === 0 && BCF_SUP.test(it.name))) { BCF.sup++; return false; }
+      if (/^(비품|전문의약품|증정품)/.test(String(it.category || '')) ||   /* 1201 MJ '전문의약품이라 바코드가 따로 없어 · 증정품 버튼도' */ /\[?비품\]?/.test(String(it.note || '')) || (s15 === 0 && BCF_SUP.test(it.name))) { BCF.sup++; return false; }
       return true;
     }
     function bcfLastIn() { var o = {}; (cachedHistoryItems || []).forEach(function (h) { var d = stkDay(h.inboundDate); if (d != null && (o[h.rowNumber] == null || d > o[h.rowNumber])) o[h.rowNumber] = d; }); return o; }
@@ -16648,7 +16648,7 @@ video {
           + (dup ? '<div class="bcf-dup"><b>이 바코드(' + escapeHtml(dup.code) + ')는 이미 「' + escapeHtml(boxNm(dup.other.name).a) + '」에 있어요 · 어느 게 맞아요?</b><button type="button" onclick="bcfDupGo(1)">이 상품이 맞아요 (저쪽에서 빼기)</button><button type="button" onclick="bcfDupGo(0)">저쪽이 맞아요 (저장 안 함)</button><button type="button" onclick="bcfDupGo(2)">둘 다 같은 바코드예요</button></div>' : '')
           + '<div class="bcf-act"><button type="button" class="bcf-cam" onclick="bcfScan(' + r + ')">📷 바코드</button><input type="text" inputmode="numeric" placeholder="숫자로 적기" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); bcfSave(' + r + ', this.value); }"><button type="button" class="bcf-ok" onclick="bcfSave(' + r + ', this.previousElementSibling.value)">저장</button></div>'
           + (cs.length ? '<div class="bcf-pos"><small>POS에 이런 상품이 있어요</small>' + cs.map(function (c) { return '<button type="button" onclick="bcfSave(' + r + ', \'' + escapeHtml(c.c) + '\')"><span>' + escapeHtml(c.n) + '<small>' + escapeHtml(c.c) + '</small></span><b>이거예요</b></button>'; }).join('') + '</div>' : '')
-          + '<button type="button" class="bcf-sup" onclick="bcfSupply(' + r + ')">비품이라 바코드 없음</button></div>';
+          + '<button type="button" class="bcf-sup" onclick="bcfSupply(' + r + ')">비품이라 바코드 없음</button><button type="button" class="bcf-sup" onclick="bcfSupply(' + r + ',\'전문의약품\')">전문의약품</button><button type="button" class="bcf-sup" onclick="bcfSupply(' + r + ',\'증정품\')">증정품</button></div>';
       }).join('');
       if (nIn) h += '<button type="button" class="bx-cam2" onclick="BCF.all = !BCF.all; bcfDraw()">' + (BCF.all ? '안 팔리는 상품 ' + nIn + '개 접기' : '안 팔리고 60일 동안 입고도 없는 상품 ' + nIn + '개 더 보기') + '</button>';
       b.innerHTML = h; b.scrollTop = y;
@@ -16676,11 +16676,11 @@ video {
       var rest = ryBcList(d.other.bc).filter(function (b) { return ryGtin(b) !== d.code; }).join('|');
       ryBcSaveQ(d.other, rest, function (ok, msg) { if (!ok) { showToast('⚠ 저쪽 바코드를 못 뺐어요 · ' + (msg || ''), 3000); return; } bcfSave(d.row, d.code, true); });
     }
-    function bcfSupply(r) {
-      var it = bcfItem(r); if (!it) return;
-      ryConfirm({ title: '비품으로 둘까요?', items: [{ d: boxNm(it.name).a + ' — 분류를 비품으로 바꾸고 이 목록에서 빼요' }], ok: '비품이에요' }).then(function (y) { if (!y) return;
+    function bcfSupply(r, kind) {
+      var it = bcfItem(r); if (!it) return; kind = kind || '비품';
+      ryConfirm({ title: kind + '(으)로 둘까요?', items: [{ d: boxNm(it.name).a + ' — 분류를 ' + kind + '(으)로 바꾸고 이 목록에서 빼요' }], ok: kind + '이에요' }).then(function (y) { if (!y) return;
         BCF.done[r] = 1; bcfDraw(); bcfBadge();
-        google.script.run.withSuccessHandler(function (x) { if (x && x.success) { it.category = '비품'; try { ryCatSave(); } catch (e) {} showToast('비품으로 바꿨어요', 1800); } else { delete BCF.done[r]; bcfDraw(); showToast('⚠ ' + ((x && x.message) || '안 됐어요'), 2600); } }).withFailureHandler(function () { delete BCF.done[r]; bcfDraw(); }).setCategory(r, it.name, '비품');
+        google.script.run.withSuccessHandler(function (x) { if (x && x.success) { it.category = kind; try { ryCatSave(); } catch (e) {} showToast(kind + '(으)로 바꿨어요', 1800); } else { delete BCF.done[r]; bcfDraw(); showToast('⚠ ' + ((x && x.message) || '안 됐어요'), 2600); } }).withFailureHandler(function () { delete BCF.done[r]; bcfDraw(); }).setCategory(r, it.name, kind);
       });
     }
     /* ═══ 1120 [🧾 명세서 한꺼번에 대조] (🧪) — 바코드로 먼저 받고, 나중에 한 사람이 명세서 여러 장을 한 번에 찍으면 받은 것과 맞춰 봄 · 다른 것만 노랑
