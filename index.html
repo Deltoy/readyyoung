@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx4dy04h">
+  <meta name="ry-build" content="mx4e7bhi">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -16605,7 +16605,7 @@ video {
     function bcfNorm(n) {
       var t = String(n || '').split('\n').join(' ');
       for (var i = 0; i < 3; i++) t = t.replace(/^\s*[\(\[](?:[^\)\]]*(?:\+|증정|sample|샘플|리필|기획|행사|이벤트|특가)[^\)\]]*)[\)\]]\s*/i, '');
-      t = t.replace(/\s*\([^\)0-9]*\)\s*$/, '').replace(/_\(.*$/, '');
+      t = t.replace(/\(([^\)0-9]{4,})\)/g, '').replace(/\([^\)0-9]*$/, '').replace(/\s*\([^\)0-9]*\)\s*$/, '').replace(/_\(.*$/, '');   // 성분 괄호(4글자↑·숫자 없음)는 어디 있든 · POS 이름이 잘려 괄호가 안 닫힌 것도
       return t.replace(/\s+/g, '').toLowerCase();
     }
     function bcfNums(t) { return (String(t).match(/\d+(?:\.\d+)?/g) || []).map(Number); }
@@ -16618,8 +16618,8 @@ video {
         if (used[ryGtin(p[0])] || !bcfRetail(p[0])) return;
         var B = p.B || (p.B = bcfBig(p.t || (p.t = bcfNorm(p[1])))), hit = 0, bn = 0;
         for (var g in B) { bn += B[g]; if (A[g]) hit += Math.min(A[g], B[g]); }
-        var sc = 2 * hit / (an + bn); if (sc < 0.45) return;
-        var nb = bcfNums(p.t); na.forEach(function (n) { sc += nb.indexOf(n) >= 0 ? 0.08 : -0.12; });   // 크기·개수가 같으면 위로 (30관 ≠ 60관)
+        var sc = 2 * hit / (an + bn); if (sc < 0.45) return; if (a.slice(0, 3) === p.t.slice(0, 3)) sc += 0.25;   // 앞 글자(브랜드)가 같으면 위로
+        var nb = bcfNums(p.t), xb = nb.some(function (n) { return na.indexOf(n) < 0; }); na.forEach(function (n) { sc += nb.indexOf(n) >= 0 ? 0.05 : xb ? -0.12 : 0; });   // 크기·개수가 같으면 위로 (30관 ≠ 60관)
         out.push({ c: p[0], n: p[1], s: sc });
       });
       return out.sort(function (x, y) { return y.s - x.s; }).slice(0, 3);
