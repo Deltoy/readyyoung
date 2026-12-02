@@ -235,8 +235,9 @@
       [].forEach.call(el.querySelectorAll('.hg-c>span'), function (i) { i.style.backgroundSize = i.getAttribute('data-w') + '% 3px'; });
     }); });
   }
-  function hgSpot(el) {   // 응원 줄 바로 아래 (응원 줄이 없으면 본문 맨 위)
+  function hgSpot(el) {   // 1202 MJ '검색바를 판매목표보다 위쪽에' → 검색창 바로 아래 (검색창이 없으면 예전처럼 응원 줄 아래 · 본문 맨 위)
     var mn = slot(), say = D.getElementById('ryHeatSay'); if (!mn) return;
+    var sb = mn.querySelector(':scope > .ry25-search'); if (sb) { if (el.previousSibling !== sb) mn.insertBefore(el, sb.nextSibling); return; }
     if (say && say.parentNode === mn) { if (el.previousSibling !== say) mn.insertBefore(el, say.nextSibling); }
     else if (el.parentNode !== mn) mn.insertBefore(el, mn.firstChild);
   }
