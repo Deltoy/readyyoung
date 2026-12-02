@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx5kw6yx">
+  <meta name="ry-build" content="mx5yknoo">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -97,6 +97,15 @@
   /* 1029 MJ '저장이 실패하는 상황이 없게 · 실패하면 알아서 다시' — 연결이 끊기면(Failed to fetch 등) 쓰기도 같은 요청 번호(rid)로 다시 보낸다.
      서버가 같은 번호는 한 번만 실행하고 처음 결과를 돌려줘서 두 번 저장되지 않는다. 1.5 · 4 · 10 · 20 · 40초 뒤 (앱이 뒤로 가 있으면 다시 보일 때 바로) */
   var RETRY_MS = [1500, 4000, 10000, 20000, 40000];
+  /* 1202 MJ '첫 화면 준비까지 시간이 걸려' (plans/20261202_firstload_speed) — 앱을 열면 8초 안에 24~32개를 한꺼번에 물어 대시보드가 늦었다.
+     ① 첫 대시보드 답이 올 때까지(최대 8초) 첫 화면 '위젯 읽기'(아래 이름만)는 줄 세움 ② 같은 읽기가 가는 중이면 그 답을 같이 받음 ③ 대시보드는 머리에서 바로 출발.
+     쓰기·검색·입고(박스 입고 getBoxToday·rcvq*·npq*)는 절대 안 잡음. 이 폰만 끄기 ?fb=0 · 다시 켜기 ?fb=1 (기기에 기억) */
+  var FB = true; try { var fq = q.get('fb'); if (fq === '0' || fq === '1') localStorage.setItem('ry_fb', fq); FB = localStorage.getItem('ry_fb') !== '0'; } catch (e) {}
+  var BOOT_HOLD = /^(getWeather|getHolidayInfo|getSetDuty|getMorningBrief|getLocations|getBoxStatus|listNotices|getLeadTimeStats|getSetChallenge|listRules|getRejectStats|getDelayReasons|getEdu|getReorderForecast|getStockCounts|getInvoiceLinks|getInboundMemos|getSearchRanking|getMonthlySales|getSalesTrend|getPriceMap|getMakerRoute|getCatalogIndex|dutyRequests)$/;
+  var bootQ = FB ? [] : null, same = {};
+  function bootOpen() { var l = bootQ; bootQ = null; (l || []).forEach(function (f, i) { setTimeout(f, i * 100); }); }
+  if (bootQ) setTimeout(bootOpen, 8000);   // ponytail: 8초 상한 — 서버가 대시보드를 새로 계산(11~17초)하는 날엔 위젯이 8초에 먼저 감
+  var pre = FB && k && !vv && !/KAKAOTALK/i.test(navigator.userAgent || '') ? post('getAllDashboardData', [false], k) : null;
   function newRid() { var a = ''; try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < u.length; i++) a += ('0' + u[i].toString(16)).slice(-2); } catch (e) { a = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } return a; }
   function later(ms, f) {
     var t = setTimeout(go, ms), done = false;
@@ -107,10 +116,24 @@
     if (fn === 'getWebAppUrl') { setTimeout(function () { ok && ok(location.origin + location.pathname, uo); }); return; }   /* 전용 링크는 이 화면 주소로 */
     if (locked || !(k || vv)) { showGate(); return; }
     n = n || 0;
+    if (!n && BOOT_HOLD.test(fn)) {   /* 1202 첫 화면: 줄 세우기 · 같은 읽기 함께 받기 */
+      if (bootQ) { bootQ.push(function () { send(fn, args, ok, fail, uo); }); return; }
+      var sk = fn + '|' + JSON.stringify(args);
+      if (same[sk]) { same[sk].push([ok, fail, uo]); return; }
+      var w = same[sk] = [[ok, fail, uo]];
+      ok = function (j) { delete same[sk]; w.forEach(function (c) { if (c[0]) c[0](j, c[2]); }); };
+      fail = function (e) { delete same[sk]; w.forEach(function (c) { if (c[1]) c[1](e, c[2]); else console.error(fn, e); }); };
+    }
+    if (!n && fn === 'getAllDashboardData' && bootQ) {   // 대시보드 답을 그린 다음 줄 선 위젯 출발
+      var ok0 = ok, fail0 = fail;
+      ok = function (j, u) { try { if (ok0) ok0(j, u); } finally { setTimeout(bootOpen, 0); } };
+      fail = function (e, u) { try { if (fail0) fail0(e, u); else console.error(fn, e); } finally { setTimeout(bootOpen, 0); } };
+    }
+    var pp = null; if (!n && pre && fn === 'getAllDashboardData' && args.length === 1 && args[0] === false) { pp = pre; pre = null; }   // 머리에서 미리 보낸 답을 한 번만 씀
     if (!rid && !/^(get|list|search)/.test(fn)) rid = newRid();   // 읽기는 번호 없이 (다시 해도 안전)
     t0 = t0 || Date.now();   /* 1202 G1 폰이 잠겨 몇 시간 뒤 다시 보내는 건 그만 (서버 같은 번호 기억 = 6시간) → 실패로 알리고 사람이 입고내역 확인 */
     var again = function (e) { if (n >= RETRY_MS.length || Date.now() - t0 > 5 * 3600e3) { if (fail) fail(e, uo); else console.error(fn, e); return; } later(RETRY_MS[n], function () { send(fn, args, ok, fail, uo, n + 1, rid, t0); }); };
-    post(fn, args, k, 0, rid).then(function (j) {
+    (pp || post(fn, args, k, 0, rid)).then(function (j) {
       if (j && j.__auth) { locked = true; showGate(j.__err); return; }
       if (j && j.__ro) { roToast(); return; }   // 보기 전용 — 저장 안 됨 (실패 창 대신 안내 한 번)
       if (j && j.__busy) { again(new Error(j.__err)); return; }   // 앞의 같은 요청이 아직 처리 중
@@ -241,7 +264,7 @@
     if (me !== '문준') return;
     /* 1122 업그레이드 S1 시각 정돈(s1.js, unslop 대신) — 문준 화면에만. 끄기 ?s1=0 · 다시 켜기 ?s1=1 (기기에 기억) */
     var s1 = q.get('s1'); if (s1 === '0' || s1 === '1') localStorage.setItem('ry_s1', s1);
-    var src = localStorage.getItem('ry_s1') !== '0' ? 's1.js?v=1202u' : localStorage.getItem('ry_unslop') === '0' ? '' : 'unslop.js?v=1110s';
+    var src = localStorage.getItem('ry_s1') !== '0' ? 's1.js?v=1202fl' : localStorage.getItem('ry_unslop') === '0' ? '' : 'unslop.js?v=1110s';
     if (!src) return;
     var go = function () { var s = document.createElement('script'); s.src = src; document.body.appendChild(s); };
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
@@ -12247,7 +12270,7 @@ video {
           
           renderAllViews();
           renderDropdownItems();
-          renderMonthlyRankingView();
+          if (currentTab === 'ranking') renderMonthlyRankingView(); else { try { renderMyRejectBanner(); } catch (eRj) {} }   /* 1202 첫 화면 빠르게: 순위 탭 자료(검색 순위·월별·추이 3개)는 탭을 열 때만 (switchTab 이 그림) · 내 반려 배너는 그대로 */
         }
       } catch(e) {}
 
@@ -23173,7 +23196,7 @@ function eduLoad(localOnly) {
     if (!r || !r.ok) return;
     if ((EDU.wroteAt || 0) > t0) return;   /* 요청 보낸 뒤 여기서 저장·삭제했으면 옛 응답은 버림 (지운 카드가 되살아나지 않게) */
     var d = eduMerge(r);
-    try { if (d.seed) localStorage.removeItem('ry_edu_v1'); else localStorage.setItem('ry_edu_v1', JSON.stringify(d)); } catch (e) {}
+    try { if (d.seed) localStorage.removeItem('ry_edu_v1'); else localStorage.setItem('ry_edu_v1', JSON.stringify(d)); localStorage.setItem('ry_edu_at', String(Date.now())); } catch (e) {}
     eduSet(d, d.seed ? 'seed' : 'server');
   }).withFailureHandler(function () {}).getEdu();
 }
@@ -24247,7 +24270,7 @@ document.addEventListener('keydown', function (e) {
   if (z && !z.hidden) eduZoomClose(); else if (rd && !rd.hidden) eduBack();
 });
 eduLoad(true);   // 기본 자료로 바로 (점 표시) · 서버는 조금 뒤 한 번
-setTimeout(function () { EDU.loadedAt = Date.now(); eduLoad(); }, 5000);
+setTimeout(function () { var at = 0; try { at = +localStorage.getItem('ry_edu_at') || 0; } catch (e) {} if (Date.now() - at < 1800000) return; EDU.loadedAt = Date.now(); eduLoad(); }, 5000);   /* 1202 첫 화면 빠르게: 폰 저장본이 30분 안이면 앱 열 때 안 받음(180KB) · 자료실을 열면 그때 5분 기준으로 받음 */
 </script>
 <!-- ==================== 1016 숙지사항 (일하면서 알아야 할 규칙 · 주제별 · 공지와 따로) ==================== -->
 <style>

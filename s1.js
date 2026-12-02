@@ -99,7 +99,7 @@
   var RAD = ['border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius'];
   function fixDecl(s, sel) {
     var sc = sel && /\.(sc|scf)-|#scFan|#slPage/.test(sel);   // 판매 목표 색은 plan §5 대로 그대로
-    var pr = function (p) { return s.getPropertyPriority(p); }, set = function (p, v) { if (v != null && s.getPropertyValue(p).trim() !== v) s.setProperty(p, v, pr(p)); };
+    var pr = function (p) { return s.getPropertyPriority(p); }, set = function (p, v) { if (v != null && s.getPropertyValue(p).trim() !== v) { if (WQ) WQ.push([s, p, v, pr(p)]); else s.setProperty(p, v, pr(p)); } };
     var f = s.getPropertyValue('font-size').trim(), m = f.match(/^([\d.]+)(px|rem)$/);
     if (m) { var px = +m[1] * (m[2] === 'rem' ? 16 : 1); if (px >= 9 && px <= 40) set('font-size', snapSize(px) + 'px'); }
     if (+s.getPropertyValue('font-weight') >= 700) set('font-weight', '600');
@@ -109,7 +109,9 @@
     PAD.forEach(function (p) { var v = s.getPropertyValue(p); if (/^\d+px$/.test(v)) { var n = parseInt(v, 10); if (n > 2 && n % 2) set(p, (n + 1) + 'px'); } });
   }
   function walk(rules) { for (var i = 0; i < rules.length; i++) { var r = rules[i]; try { if (r.style) fixDecl(r.style, r.selectorText || ''); if (r.cssRules) walk(r.cssRules); } catch (e) {} } }
-  function sheets() { for (var i = 0; i < D.styleSheets.length; i++) { var s = D.styleSheets[i]; if (s.__us || s.ownerNode === st) continue; try { walk(s.cssRules); s.__us = 1; } catch (e) {} } }
+  /* 1202 첫 화면: 규칙마다 바로 쓰면 7천 번 스타일 무효화(폰 1.3~7초 멈춤) → 다 읽고, 시트를 잠깐 끈 채 한꺼번에 쓰기 (결과 CSS 같음 — plans/20261202_firstload_speed) */
+  var WQ = null;
+  function sheets() { WQ = []; var ds = []; for (var i = 0; i < D.styleSheets.length; i++) { var s = D.styleSheets[i]; if (s.__us || s.ownerNode === st) continue; try { walk(s.cssRules); s.__us = 1; ds.push(s); } catch (e) {} } var q = WQ; WQ = null; if (!q.length) return; ds.forEach(function (s) { s.__d = s.disabled; s.disabled = true; }); q.forEach(function (w) { w[0].setProperty(w[1], w[2], w[3]); }); ds.forEach(function (s) { s.disabled = s.__d; }); }
   function inline(rootEl) { if (rootEl.nodeType !== 1) return; var l = rootEl.matches('[style]') ? [rootEl] : []; l = l.concat([].slice.call(rootEl.querySelectorAll('[style]'))); l.forEach(function (el) { fixDecl(el.style, el.closest('[class*="sc-"],#slPage') ? '.sc-x' : ''); }); }
   /* 규칙에 안 잡힌 글자 크기(em·% 등)만 계산값으로 한 번 더 — 색은 상태마다 바뀌니 계산값으로는 안 건드림 */
   function sizePass(rootEl) {

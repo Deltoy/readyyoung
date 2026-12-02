@@ -91,6 +91,15 @@
   /* 1029 MJ '저장이 실패하는 상황이 없게 · 실패하면 알아서 다시' — 연결이 끊기면(Failed to fetch 등) 쓰기도 같은 요청 번호(rid)로 다시 보낸다.
      서버가 같은 번호는 한 번만 실행하고 처음 결과를 돌려줘서 두 번 저장되지 않는다. 1.5 · 4 · 10 · 20 · 40초 뒤 (앱이 뒤로 가 있으면 다시 보일 때 바로) */
   var RETRY_MS = [1500, 4000, 10000, 20000, 40000];
+  /* 1202 MJ '첫 화면 준비까지 시간이 걸려' (plans/20261202_firstload_speed) — 앱을 열면 8초 안에 24~32개를 한꺼번에 물어 대시보드가 늦었다.
+     ① 첫 대시보드 답이 올 때까지(최대 8초) 첫 화면 '위젯 읽기'(아래 이름만)는 줄 세움 ② 같은 읽기가 가는 중이면 그 답을 같이 받음 ③ 대시보드는 머리에서 바로 출발.
+     쓰기·검색·입고(박스 입고 getBoxToday·rcvq*·npq*)는 절대 안 잡음. 이 폰만 끄기 ?fb=0 · 다시 켜기 ?fb=1 (기기에 기억) */
+  var FB = true; try { var fq = q.get('fb'); if (fq === '0' || fq === '1') localStorage.setItem('ry_fb', fq); FB = localStorage.getItem('ry_fb') !== '0'; } catch (e) {}
+  var BOOT_HOLD = /^(getWeather|getHolidayInfo|getSetDuty|getMorningBrief|getLocations|getBoxStatus|listNotices|getLeadTimeStats|getSetChallenge|listRules|getRejectStats|getDelayReasons|getEdu|getReorderForecast|getStockCounts|getInvoiceLinks|getInboundMemos|getSearchRanking|getMonthlySales|getSalesTrend|getPriceMap|getMakerRoute|getCatalogIndex|dutyRequests)$/;
+  var bootQ = FB ? [] : null, same = {};
+  function bootOpen() { var l = bootQ; bootQ = null; (l || []).forEach(function (f, i) { setTimeout(f, i * 100); }); }
+  if (bootQ) setTimeout(bootOpen, 8000);   // ponytail: 8초 상한 — 서버가 대시보드를 새로 계산(11~17초)하는 날엔 위젯이 8초에 먼저 감
+  var pre = FB && k && !vv && !/KAKAOTALK/i.test(navigator.userAgent || '') ? post('getAllDashboardData', [false], k) : null;
   function newRid() { var a = ''; try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < u.length; i++) a += ('0' + u[i].toString(16)).slice(-2); } catch (e) { a = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } return a; }
   function later(ms, f) {
     var t = setTimeout(go, ms), done = false;
@@ -101,10 +110,24 @@
     if (fn === 'getWebAppUrl') { setTimeout(function () { ok && ok(location.origin + location.pathname, uo); }); return; }   /* 전용 링크는 이 화면 주소로 */
     if (locked || !(k || vv)) { showGate(); return; }
     n = n || 0;
+    if (!n && BOOT_HOLD.test(fn)) {   /* 1202 첫 화면: 줄 세우기 · 같은 읽기 함께 받기 */
+      if (bootQ) { bootQ.push(function () { send(fn, args, ok, fail, uo); }); return; }
+      var sk = fn + '|' + JSON.stringify(args);
+      if (same[sk]) { same[sk].push([ok, fail, uo]); return; }
+      var w = same[sk] = [[ok, fail, uo]];
+      ok = function (j) { delete same[sk]; w.forEach(function (c) { if (c[0]) c[0](j, c[2]); }); };
+      fail = function (e) { delete same[sk]; w.forEach(function (c) { if (c[1]) c[1](e, c[2]); else console.error(fn, e); }); };
+    }
+    if (!n && fn === 'getAllDashboardData' && bootQ) {   // 대시보드 답을 그린 다음 줄 선 위젯 출발
+      var ok0 = ok, fail0 = fail;
+      ok = function (j, u) { try { if (ok0) ok0(j, u); } finally { setTimeout(bootOpen, 0); } };
+      fail = function (e, u) { try { if (fail0) fail0(e, u); else console.error(fn, e); } finally { setTimeout(bootOpen, 0); } };
+    }
+    var pp = null; if (!n && pre && fn === 'getAllDashboardData' && args.length === 1 && args[0] === false) { pp = pre; pre = null; }   // 머리에서 미리 보낸 답을 한 번만 씀
     if (!rid && !/^(get|list|search)/.test(fn)) rid = newRid();   // 읽기는 번호 없이 (다시 해도 안전)
     t0 = t0 || Date.now();   /* 1202 G1 폰이 잠겨 몇 시간 뒤 다시 보내는 건 그만 (서버 같은 번호 기억 = 6시간) → 실패로 알리고 사람이 입고내역 확인 */
     var again = function (e) { if (n >= RETRY_MS.length || Date.now() - t0 > 5 * 3600e3) { if (fail) fail(e, uo); else console.error(fn, e); return; } later(RETRY_MS[n], function () { send(fn, args, ok, fail, uo, n + 1, rid, t0); }); };
-    post(fn, args, k, 0, rid).then(function (j) {
+    (pp || post(fn, args, k, 0, rid)).then(function (j) {
       if (j && j.__auth) { locked = true; showGate(j.__err); return; }
       if (j && j.__ro) { roToast(); return; }   // 보기 전용 — 저장 안 됨 (실패 창 대신 안내 한 번)
       if (j && j.__busy) { again(new Error(j.__err)); return; }   // 앞의 같은 요청이 아직 처리 중
@@ -235,7 +258,7 @@
     if (me !== '문준') return;
     /* 1122 업그레이드 S1 시각 정돈(s1.js, unslop 대신) — 문준 화면에만. 끄기 ?s1=0 · 다시 켜기 ?s1=1 (기기에 기억) */
     var s1 = q.get('s1'); if (s1 === '0' || s1 === '1') localStorage.setItem('ry_s1', s1);
-    var src = localStorage.getItem('ry_s1') !== '0' ? 's1.js?v=1202u' : localStorage.getItem('ry_unslop') === '0' ? '' : 'unslop.js?v=1110s';
+    var src = localStorage.getItem('ry_s1') !== '0' ? 's1.js?v=1202fl' : localStorage.getItem('ry_unslop') === '0' ? '' : 'unslop.js?v=1110s';
     if (!src) return;
     var go = function () { var s = document.createElement('script'); s.src = src; document.body.appendChild(s); };
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
