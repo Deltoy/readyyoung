@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx5gawve">
+  <meta name="ry-build" content="mx5kw6yx">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -103,12 +103,13 @@
     function go() { if (done) return; if (document.hidden) return; done = true; clearTimeout(t); document.removeEventListener('visibilitychange', go); f(); }
     document.addEventListener('visibilitychange', go);   // 폰에서 앱이 뒤로 가 있으면 타이머가 멈추니, 다시 보이면 바로
   }
-  function send(fn, args, ok, fail, uo, n, rid) {
+  function send(fn, args, ok, fail, uo, n, rid, t0) {
     if (fn === 'getWebAppUrl') { setTimeout(function () { ok && ok(location.origin + location.pathname, uo); }); return; }   /* 전용 링크는 이 화면 주소로 */
     if (locked || !(k || vv)) { showGate(); return; }
     n = n || 0;
     if (!rid && !/^(get|list|search)/.test(fn)) rid = newRid();   // 읽기는 번호 없이 (다시 해도 안전)
-    var again = function (e) { if (n >= RETRY_MS.length) { if (fail) fail(e, uo); else console.error(fn, e); return; } later(RETRY_MS[n], function () { send(fn, args, ok, fail, uo, n + 1, rid); }); };
+    t0 = t0 || Date.now();   /* 1202 G1 폰이 잠겨 몇 시간 뒤 다시 보내는 건 그만 (서버 같은 번호 기억 = 6시간) → 실패로 알리고 사람이 입고내역 확인 */
+    var again = function (e) { if (n >= RETRY_MS.length || Date.now() - t0 > 5 * 3600e3) { if (fail) fail(e, uo); else console.error(fn, e); return; } later(RETRY_MS[n], function () { send(fn, args, ok, fail, uo, n + 1, rid, t0); }); };
     post(fn, args, k, 0, rid).then(function (j) {
       if (j && j.__auth) { locked = true; showGate(j.__err); return; }
       if (j && j.__ro) { roToast(); return; }   // 보기 전용 — 저장 안 됨 (실패 창 대신 안내 한 번)
@@ -15388,7 +15389,7 @@ video {
           .partialInbound(r, nm0, g, currentSelectedMember, '', null, '명세서'); };
       var INB1G = {}, nmOf0 = {}; diff.forEach(function (r) { INB1G[r] = INB1.got[r]; nmOf0[r] = nmOf(r); });
       if (diff.length) { pNext(); setTimeout(function () { try { loadAllData(true, true, true); } catch (e) {} }, 4000 + diff.length * 1500); }
-      adds.forEach(function (a) { google.script.run.withSuccessHandler(function (r) { if (!r || !r.success) showToast('입고 안 됨: ' + a.name + ' · ' + ((r && r.message) || ''), 3500); }).withFailureHandler(function (e) { showToast('입고 오류: ' + a.name, 3000); }).quickInbound({ name: a.name, row: a.row || 0, qty: a.qty, reason: '', custom: false, photo: '', isNew: !!a.isNew, prodPhoto: a.isNew ? a.photo || '' : '' }, currentSelectedMember); });   // 1023 ③ 주문 안 한 것 (명세서 없음) = 바로 입고와 같은 길
+      adds.forEach(function (a) { qinSend({ name: a.name, row: a.row || 0, qty: a.qty, reason: '', custom: false, photo: '', isNew: !!a.isNew, prodPhoto: a.isNew ? a.photo || '' : '' }, '[' + String(a.name).split('\n')[0] + '] ' + a.qty + '개'); });   /* 1202 G2·G3 */   // 1023 ③ 주문 안 한 것 (명세서 없음) = 바로 입고와 같은 길
       adds.forEach(function (a) { if (!a.isNew && a.row && a.photo) google.script.run.withFailureHandler(function () {}).uploadProductPhoto(a.row, a.photo, a.name); });   // 사진 없던 기존 상품에 찍은 사진
       if (adds.length) RY_IVL = null;
       if (okOnly) { var _rs = rows.concat(diff); INVS.forEach(function (r) { (r.lines || []).forEach(function (l) { if (l.row && _rs.indexOf(l.row) !== -1) { l.recvd = 1; l.recvBy = currentSelectedMember; } }); }); invSave(); invYay(_rs.length); if (invLeftAny()) invRender(); else invClose(true); }
@@ -16277,33 +16278,44 @@ video {
     var RY_SCAN = { mode: '', stream: null, det: null, timer: 0, last: '', lastT: 0, pick: null };
     function ryScanOpen(mode) {
       if (mode === 'rcv') mode = 'box';   /* 1201 옛 🧪 바로 입고(주문 수량 5초 자동 저장) → 박스 입고 수량판으로 */
-      RY_SCAN.mode = mode === 'inb1' || mode === 'np' || mode === 'stf' || mode === 'rcv' || mode === 'box' || mode === 'bcf' ? mode : 'find';   /* 1120 'rcv' = 바코드로 바로 입고 (테스트) */   /* 1118 'stf' = 직원가 탭 (찍으면 바로 담기, 창은 열린 채) */   /* 1118 'np' = 새 상품 창의 [바코드 찍기] */
-      var sh = document.getElementById('scanSheet'), dm = document.getElementById('scanDim'), ib = RY_SCAN.mode === 'inb1' || RY_SCAN.mode === 'rcv' || RY_SCAN.mode === 'box' || RY_SCAN.mode === 'bcf';
+      RY_SCAN.mode = mode === 'inb1' || mode === 'np' || mode === 'stf' || mode === 'rcv' || mode === 'box' || mode === 'bcf' || mode === 'npt' ? mode : 'find';   /* 1202 'npt' = 새 상품 카드 · 박스 바코드 미리 */   /* 1120 'rcv' = 바코드로 바로 입고 (테스트) */   /* 1118 'stf' = 직원가 탭 (찍으면 바로 담기, 창은 열린 채) */   /* 1118 'np' = 새 상품 창의 [바코드 찍기] */
+      var sh = document.getElementById('scanSheet'), dm = document.getElementById('scanDim'), ib = RY_SCAN.mode === 'inb1' || RY_SCAN.mode === 'rcv' || RY_SCAN.mode === 'box' || RY_SCAN.mode === 'bcf' || RY_SCAN.mode === 'npt';
       sh.classList.toggle('np', mode === 'np'); dm.classList.toggle('np', mode === 'np');
       sh.classList.toggle('inb1', ib); dm.classList.toggle('inb1', ib);   /* 1119 입고하기 창(z 10050) 위로 */
-      document.getElementById('scanTitle').textContent = RY_SCAN.mode === 'bcf' ? '🏷️ 이 상품 바코드 찍기' : RY_SCAN.mode === 'box' ? '📦 박스 입고 · 상품 바코드' : RY_SCAN.mode === 'rcv' ? '📷 바코드로 바로 입고 🧪' : ib ? '📷 바코드로 담기' : RY_SCAN.mode === 'stf' ? '직원가 · 바코드로 담기' : '바코드 찍기';
+      document.getElementById('scanTitle').textContent = RY_SCAN.mode === 'npt' ? '📦 박스 겉 바코드 찍기' : RY_SCAN.mode === 'bcf' ? '🏷️ 이 상품 바코드 찍기' : RY_SCAN.mode === 'box' ? '📦 박스 입고 · 상품 바코드' : RY_SCAN.mode === 'rcv' ? '📷 바코드로 바로 입고 🧪' : ib ? '📷 바코드로 담기' : RY_SCAN.mode === 'stf' ? '직원가 · 바코드로 담기' : '바코드 찍기';
       dm.classList.add('on'); sh.classList.add('on'); if (!ib) ryLockScroll(true);   /* 입고하기 창이 이미 잠가 둠 — 여기서 풀면 안 됨 */
       ryScanMsg(ib ? '상품 바코드를 하나씩 찍어 주세요 · 이어서 여러 개 찍고 [닫기] → 수량 적고 [입고확인]' : '상품 바코드를 네모 안에 비춰 주세요');
       var inp = document.getElementById('scanIn'); inp.value = '';
-      RY_SCAN.pick = null; ryScanPickDraw(); if (RY_SCAN.mode === 'box') ryScanMsg('박스 안 상품 바코드를 하나 찍어 주세요 → 수량'); if (RY_SCAN.mode === 'rcv') { ryScanMsg('상품 바코드를 하나씩 찍어 주세요 · 주문 있는 건 찍는 순간 입고돼요'); RCV.view = ''; rcvDraw(); rcvqLoad(); }
+      RY_SCAN.pick = null; ryScanPickDraw(); if (RY_SCAN.mode === 'box') { ryScanMsg('박스 안 상품 바코드를 하나 찍어 주세요 → 수량'); RY_SCAN.lastT = Date.now(); boxScanBar(); }   /* 1202 방금 찍은 박스가 아직 화면에 있으면 1.5초 빠져야 다시 셈 */ if (RY_SCAN.mode === 'rcv') { ryScanMsg('상품 바코드를 하나씩 찍어 주세요 · 주문 있는 건 찍는 순간 입고돼요'); RCV.view = ''; rcvDraw(); rcvqLoad(); }
       var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
       if (coarse) ryScanCam(); else { document.getElementById('scanCam').hidden = true; document.getElementById('scanCamBtn').hidden = false; setTimeout(function () { inp.focus(); }, 60); }   /* PC = 스캐너 칸에 커서 · 카메라는 버튼으로 */
     }
     function ryScanClose() {
-      var m = RY_SCAN.mode; ryScanStop(); if (m === 'rcv') { rcvFlush(); document.getElementById('scanList').innerHTML = ''; }
-      document.getElementById('scanDim').classList.remove('on'); document.getElementById('scanSheet').classList.remove('on'); if (m !== 'inb1' && m !== 'rcv' && m !== 'box' && m !== 'bcf') ryLockScroll(false);
+      var m = RY_SCAN.mode; ryScanStop(); if (m === 'rcv') { rcvFlush(); document.getElementById('scanList').innerHTML = ''; } if (m === 'box') document.getElementById('scanList').innerHTML = '';
+      document.getElementById('scanDim').classList.remove('on'); document.getElementById('scanSheet').classList.remove('on'); if (m !== 'inb1' && m !== 'rcv' && m !== 'box' && m !== 'bcf' && m !== 'npt') ryLockScroll(false);
       RY_SCAN.mode = ''; RY_SCAN.pick = null; ryScanPickDraw();
       if (m === 'inb1') inb1ScanFocus(INB1.lastScan);   /* 마지막에 찍은 줄 수량칸으로 (없으면 [바코드] 버튼) */
     }
     function ryScanStop() {
-      clearTimeout(RY_SCAN.timer); RY_SCAN.timer = 0;
+      clearTimeout(RY_SCAN.timer); RY_SCAN.timer = 0; clearTimeout(RY_SCAN.idleT); RY_SCAN.tick = null;
       if (RY_SCAN.stream) { try { RY_SCAN.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} RY_SCAN.stream = null; }
       var v = document.getElementById('scanVideo'); if (v) v.srcObject = null;
     }
+    /* 1202 D1 박스 입고: 찍히면 카메라를 끄지 않고 감지만 멈춤 + 창만 숨김 → 다음 박스 때 0초 · 60초 아무것도 없으면·화면 숨기면 끔 (되돌리기 = boxScan 의 ryScanPause → ryScanClose 한 줄) */
+    function ryScanPause() {
+      clearTimeout(RY_SCAN.timer); RY_SCAN.timer = 0; RY_SCAN.mode = ''; RY_SCAN.pick = null;
+      document.getElementById('scanDim').classList.remove('on'); document.getElementById('scanSheet').classList.remove('on'); document.getElementById('scanList').innerHTML = '';
+      clearTimeout(RY_SCAN.idleT); RY_SCAN.idleT = setTimeout(function () { if (!RY_SCAN.mode) ryScanStop(); }, 60000);
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden && !RY_SCAN.mode && RY_SCAN.stream) ryScanStop(); });
     function ryScanMsg(t, bad) { var m = document.getElementById('scanMsg'); if (m) { m.textContent = t; m.classList.toggle('bad', !!bad); } }
     async function ryScanCam() {
       var cam = document.getElementById('scanCam'), btn = document.getElementById('scanCamBtn'), v = document.getElementById('scanVideo');
       btn.hidden = true; cam.hidden = false;
+      if (RY_SCAN.stream && RY_SCAN.tick && RY_SCAN.stream.getTracks().some(function (t) { return t.readyState === 'live'; })) {   /* 1202 D1 켜 둔 카메라 — 다시 안 켬 */
+        clearTimeout(RY_SCAN.idleT); if (v.srcObject !== RY_SCAN.stream) v.srcObject = RY_SCAN.stream; try { await v.play(); } catch (eP) {}
+        clearTimeout(RY_SCAN.timer); RY_SCAN.tick(); return;
+      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cam.hidden = true; ryScanMsg('이 화면에서는 카메라를 쓸 수 없어요 · 스캐너로 찍거나 숫자로 적어 주세요', true); return; }
       try {
         var Det = window.BarcodeDetector, fm = [];
@@ -16320,7 +16332,7 @@ video {
           try { var r = await RY_SCAN.det.detect(v); if (r && r[0] && r[0].rawValue) ryScanGot(r[0].rawValue, 'cam'); } catch (e1) {}
           RY_SCAN.timer = setTimeout(tick, 220);
         };
-        tick();
+        RY_SCAN.tick = tick; tick();
       } catch (e) {
         ryScanStop(); cam.hidden = true; btn.hidden = false;
         ryScanMsg(/Permission|NotAllowed/i.test(String(e && e.name || e)) ? '카메라 허용이 꺼져 있어요 · 주소창 옆 자물쇠에서 카메라를 허용해 주세요' : '카메라를 못 켰어요 · 스캐너로 찍거나 숫자로 적어 주세요', true);
@@ -16337,7 +16349,8 @@ video {
       if (how === 'cam' && code === RY_SCAN.last && now - RY_SCAN.lastT < 1500) { RY_SCAN.lastT = now; return; }   /* 카메라가 같은 상자를 계속 비추는 동안은 한 번 — 화면에서 1.5초 빠져야 다시 셈 */
       RY_SCAN.last = code; RY_SCAN.lastT = now;
       if (RY_SCAN.mode === 'bcf') return bcfGot(code);   /* 1201 바코드 확인 필요 */
-      if (RY_SCAN.mode === 'box' || (!RY_SCAN.mode && BOX.on)) return boxScan(code);   /* 1201 박스 입고 */
+      if (RY_SCAN.mode === 'npt') return npqTeachGot(code);   /* 1202 박스 바코드 미리 */
+      if (RY_SCAN.mode === 'box' || (!RY_SCAN.mode && BOX.on)) { BOX.snap = RY_SCAN.mode === 'box' ? boxSnap() : ''; return boxScan(code); }   /* 1201 박스 입고 · 1202 찍힌 순간 사진 한 장 */
       if (RY_SCAN.mode === 'rcv') return rcvScan(code);   /* 1120 바로 입고 (테스트) */
       if (RY_SCAN.mode === 'inb1' || (!RY_SCAN.mode && INB1.on && document.getElementById('invDim'))) return inb1Scan(code);   /* 1119 [📦 입고하기] 안 (스캐너는 창 없이도) */
       if (RY_SCAN.mode === 'np') { ryScanClose(); npBcCheck(code); return; }
@@ -16419,8 +16432,7 @@ video {
       var it = RCV.unord, qi = document.getElementById('rcvUq'), q = parseInt(qi && qi.value, 10) || 0; if (!it) return; if (!(q > 0)) { rcvSay('몇 개 왔는지 적어 주세요', true); return; }
       var nm = String(it.name).split('\n')[0], e = { row: it.rowNumber, nm: nm, q: q, u: '개', st: 'send', unord: 1, id: Date.now() };
       RCV.recent.unshift(e); RCV.unord = null; RCV.view = ''; rcvDraw();
-      google.script.run.withSuccessHandler(function (r) { e.st = r && r.success ? 'ok' : 'fail'; e.msg = r && !r.success ? r.message || '' : ''; rcvDraw(); setTimeout(function () { try { loadAllData(true, true, true); } catch (er) {} }, 1500); }).withFailureHandler(function (er) { e.st = 'fail'; e.msg = String(er && er.message || er); rcvDraw(); })
-        .quickInbound({ name: nm, row: it.rowNumber, qty: q, reason: '바코드 입고', custom: false, photo: '', isNew: false, prodPhoto: '' }, currentSelectedMember);
+      qinSend({ name: nm, row: it.rowNumber, qty: q, reason: '바코드 입고', custom: false, photo: '', isNew: false, prodPhoto: '' }, '[' + nm + '] ' + q + '개', function () { e.st = 'ok'; rcvDraw(); setTimeout(function () { try { loadAllData(true, true, true); } catch (er) {} }, 1500); });   /* 1202 G2·G3 (옛 rcv 길) */
     }
     function rcvqLoad() { if (typeof google === 'undefined' || !google.script || typeof google.script.run.rcvqList !== 'function') return; google.script.run.withSuccessHandler(function (r) { RCV.q = (r && r.items) || []; rcvDraw(); }).withFailureHandler(function () {}).rcvqList(); }
     function rcvqPhoto(code) {
@@ -16453,41 +16465,50 @@ video {
     /* ═══ 1201 MJ '그냥 그 물건 하나 찍고 박스 안 수량 적어서 입고 끝 · 다음 박스' — 📦 박스 입고
        찍기(또는 이름 검색) → 수량판(숫자 · [방금 그 수] · [1박스]) → 그 자리에서 입고 (서버 boxAdd: op 번호로 두 번 안 들어감 · 여러 폰 같이 더하기만)
        주문 있는 상품은 합계가 주문 수량에 닿으면 자동 입고완료 · 오늘 받은 것 목록은 모든 폰이 같이 봄(5초마다) · 내 것만 되돌리기 ═══ */
-    var BOX = { on: false, it: null, q: '', box: 1, rows: [], ord: {}, pend: [], t: 0, s: '', pick: null, msg: '', code: '', last: null, refT: 0, codes: {}, carton: null, ctPend: '', unk: '', unkPos: '', nq: [] };
+    var BOX = { on: false, it: null, q: '', box: 1, prevBox: 0, rows: [], ord: {}, pend: [], t: 0, s: '', pick: null, msg: '', code: '', last: null, refT: 0, codes: {}, carton: null, ctPend: '', nq: [], snap: '' };
     function boxDayStr() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
     function boxSave() { try { localStorage.setItem('ry_box', JSON.stringify({ d: boxDayStr(), m: currentSelectedMember, box: BOX.box, pend: BOX.pend })); } catch (e) {} }
     function boxLoad() { try { var x = JSON.parse(localStorage.getItem('ry_box') || 'null') || {}; BOX.pend = x.pend || []; BOX.box = x.d === boxDayStr() && x.m === currentSelectedMember ? x.box || 1 : 1; } catch (e) { BOX.pend = []; } }
     function boxOpen() {
       if (!checkMemberSelectedOrAlert()) return;
       try { ryCatLoad(); } catch (e) {}
-      boxLoad(); BOX.on = true; BOX.it = null; BOX.pick = null; BOX.msg = ''; BOX.s = ''; BOX.unk = ''; BOX.ctPend = ''; boxNqLoad();
+      boxLoad(); BOX.on = true; BOX.it = null; BOX.pick = null; BOX.msg = ''; BOX.s = ''; BOX.ctPend = ''; BOX.last = null;
       var d = document.getElementById('boxDim');
       if (!d) { d = document.createElement('div'); d.id = 'boxDim'; d.innerHTML = '<div id="boxBox" role="dialog" aria-modal="true" aria-label="박스 입고"></div>'; document.body.appendChild(d); }
-      ryLockScroll(true); boxDraw(); boxPull(); BOX.pend.forEach(boxPost);
+      ryLockScroll(true); boxDraw(); boxPull(); BOX.pend.forEach(function (e) { e.tries = 0; boxPost(e); });
       clearInterval(BOX.t); BOX.t = setInterval(function () { if (BOX.on && !document.hidden && !BOX.it) boxPull(); }, 5000);
+      ryScanOpen('box');   /* 1202 D2 [박스 입고] 누르면 카메라 바로 (같은 탭 안 — 카메라 허용 그대로) */
     }
     function boxClose() {
       BOX.on = false; clearInterval(BOX.t); var d = document.getElementById('boxDim'); if (d) d.remove();
+      if (!RY_SCAN.mode) ryScanStop();   /* 1202 D1 켜 둔 카메라 끄기 */
       if (!document.getElementById('invDim')) ryLockScroll(false);
     }
-    function boxPull() { google.script.run.withSuccessHandler(function (r) { if (!r || !r.success) return; BOX.rows = r.rows || []; BOX.ord = r.ord || {}; BOX.codes = r.codes || BOX.codes; if (BOX.on && !BOX.it) boxDraw(); }).withFailureHandler(function () {}).getBoxToday(); }
+    function boxPull() { google.script.run.withSuccessHandler(function (r) { if (!r || !r.success) return; BOX.rows = r.rows || []; BOX.ord = r.ord || {}; BOX.codes = r.codes || BOX.codes; if (r.nq) BOX.nq = r.nq; if (BOX.on && !BOX.it) boxDraw(); }).withFailureHandler(function () {}).getBoxToday(); }
     function boxNm(n) { var a = String(n || '').split('\n'); return { a: a[0], b: a.slice(1).join(' ').trim() }; }
-    /* 1201 MJ '박스 상자 바코드를 찍으면 그 상품이 입고' — ① 기억한 박스 바코드(_박스바코드_) ② 상품 바코드 그대로 ③ GTIN-14(ITF-14, 앞자리 1~8) → 낱개 EAN-13 으로 바꿔 찾기 ④ 처음 보는 것 = 상품 고르고 박스당 개수 → 다음부턴 자동 */
+    /* 1201 MJ '박스 상자 바코드를 찍으면 그 상품이 입고' — ① 기억한 박스 바코드(_박스바코드_) ② 상품 바코드 그대로 ③ GTIN-14(ITF-14, 앞자리 1~8) → 낱개 EAN-13 으로 바꿔 찾기 ④ 처음 보는 것 = 모르는 바코드처럼 (1202 물류관리자가 카드에서 박스 바코드로 이음) */
     function boxGtin13(c) {
       c = String(c || ''); if (!/^[1-8]\d{13}$/.test(c)) return '';
       var s = 0, i; for (i = 0; i < 13; i++) s += +c[i] * (i % 2 ? 1 : 3); if ((10 - s % 10) % 10 !== +c[13]) return '';   // 14자리 검사 숫자가 틀리면 잘못 읽은 것
       var b = c.slice(1, 13); s = 0; for (i = 0; i < 12; i++) s += +b[i] * (i % 2 ? 3 : 1); return b + (10 - s % 10) % 10;
     }
+    /* 1202 A1 찍힌 순간 카메라 화면 한 장 (카메라 앱 안 열고) — 360px jpeg · 모르는 바코드의 사진 */
+    function boxSnap() {
+      var v = document.getElementById('scanVideo'); if (!v || !v.videoWidth) return '';
+      try { var s = 360 / Math.max(v.videoWidth, v.videoHeight), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.6); } catch (e) { return ''; }
+    }
     function boxScan(code) {
-      if (RY_SCAN.mode === 'box') ryScanClose();
-      code = ryGtin(code); BOX.unk = ''; BOX.msg = '';
+      if (RY_SCAN.mode === 'box') ryScanPause();   /* 1202 D1 카메라는 켠 채로 (다음 박스 때 다시 안 켬) */
+      code = ryGtin(code); BOX.msg = '';
       var mem = BOX.codes[code], mi = mem ? (RY_CAT && RY_CAT.items || []).filter(function (x) { return boxKey(x.name) === boxKey(mem.n); })[0] : null;
       if (mi && mem.q > 0) { ryBcBeep(true); return boxPick(mi.rowNumber, { c: code, q: mem.q, known: 1 }); }
       var hits = ryBcFind(code); BOX.code = code;
       if (hits && !hits.length && boxGtin13(code)) { var h2 = ryBcFind(boxGtin13(code)); if (h2 && h2.length === 1) { ryBcBeep(true); return boxPick(h2[0].rowNumber, { c: code, q: parseInt(h2[0].boxUnit, 10) > 1 ? parseInt(h2[0].boxUnit, 10) : 0 }); } }
       if (!hits) { BOX.msg = '상품 목록 받는 중이에요 · 잠시 뒤 다시 찍어 주세요'; try { ryCatLoad(true); } catch (e) {} return boxDraw(); }
-      if (!hits.length) { ryBcBeep(false); BOX.it = null; BOX.unk = code; BOX.unkPos = ''; boxDraw();
-        google.script.run.withSuccessHandler(function (r) { if (BOX.unk === code && r && r.name) { BOX.unkPos = r.name; if (!BOX.it) boxDraw(); } }).withFailureHandler(function () {}).posNameByBarcode(code); return; }
+      if (!hits.length) {   /* 1202 MJ '처음 보는 바코드는 사진 1장 + 수량만 → [입고] → 다음 박스' — 아는 상품과 같은 수량판 */
+        ryBcBeep(true); boxUnkPick(code, BOX.snap, '');
+        google.script.run.withSuccessHandler(function (r) { var it = BOX.it; if (it && it.unk && it.code === code && r && r.name) { it.pos = r.name; boxDraw(); } }).withFailureHandler(function () {}).posNameByBarcode(code); return;
+      }
       ryBcBeep(true);
       if (hits.length > 1) { var lv = boxLive(), w = hits.filter(function (x) { return lv[x.rowNumber]; }); if (w.length === 1) hits = w; }
       if (hits.length > 1) { BOX.pick = hits; BOX.msg = '같은 바코드 상품이 ' + hits.length + '개예요 · 맞는 걸 눌러 주세요'; return boxDraw(); }
@@ -16498,48 +16519,65 @@ video {
     function boxPick(row, ct) {
       var it = boxItem(row); if (!it) return;
       if (!ct && BOX.ctPend) ct = { c: BOX.ctPend, q: 0 }; BOX.ctPend = '';
-      BOX.it = it; BOX.carton = ct || null; BOX.q = ct && ct.q ? String(ct.q) : ''; BOX.fresh = !!BOX.q; BOX.pick = null;   /* 미리 넣은 박스 개수는 숫자를 누르면 새로 */ BOX.msg = ''; BOX.s = ''; BOX.unk = ''; boxDraw();
+      BOX.it = it; BOX.carton = ct || null; BOX.q = ct && ct.q ? String(ct.q) : ''; BOX.fresh = !!BOX.q; BOX.pick = null;   /* 미리 넣은 박스 개수는 숫자를 누르면 새로 */ BOX.msg = ''; BOX.s = ''; boxDraw();
     }
-    function boxNqLoad() { google.script.run.withSuccessHandler(function (r) { var td = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '.'); BOX.nq = ((r && r.items) || []).filter(function (q) { return String(q.t).indexOf(td) === 0; }); if (BOX.on && !BOX.it) boxDraw(); }).withFailureHandler(function () {}).rcvqList(); }
-    function boxNew(photo) {   /* 앱에 없는 바코드 → '확인 필요'(새 상품 칸)에 — 막지 않고 다음 박스로 */
-      var code = BOX.unk, pos = BOX.unkPos, put = function (u) { google.script.run.withSuccessHandler(function (r) { showToast(r && r.success ? '🆕 새 상품 칸에 넣었어요 · 나중에 등록' : '못 넣었어요 · ' + ((r && r.message) || ''), 2600); boxNqLoad(); }).withFailureHandler(function () { showToast('연결이 끊겼어요 · 다시 눌러 주세요', 2600); }).rcvqAdd(currentSelectedMember, { code: code, qty: 0, photo: u || '', note: pos ? 'POS: ' + pos : '박스 입고' }); };
-      BOX.unk = ''; boxDraw();
-      if (!photo) return put('');
+    /* 1202 모르는 상품 = { unk, code, photo, pos(POS 이름), name(검색어) } — 수량판만, 등록은 물류관리자 카드 */
+    function boxUnkPick(code, photo, name) { BOX.it = { unk: 1, code: code || '', photo: photo || '', pos: '', name: name || '', rowNumber: 0 }; BOX.carton = null; BOX.q = ''; BOX.fresh = false; BOX.pick = null; BOX.msg = ''; BOX.ctPend = ''; boxDraw(); }
+    function boxUnkPhoto(name, retake) {   /* 바코드 없는 새 상품 · 사진 다시 — 폰 카메라 */
       var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.style.display = 'none';
-      f.onchange = function () { var x = f.files && f.files[0]; f.remove(); if (!x) return put(''); resizeImageFile(x, 360, 0.6).then(put, function () { put(''); }); }; document.body.appendChild(f); f.click();
+      f.onchange = function () { var x = f.files && f.files[0]; f.remove(); if (!x) return; resizeImageFile(x, 360, 0.6).then(function (u) { if (retake && BOX.it && BOX.it.unk) { BOX.it.photo = u; boxDraw(); } else boxUnkPick('', u, name); }, function () { if (!retake) boxUnkPick('', '', name); }); };
+      document.body.appendChild(f); f.click();
     }
-    function boxMine(k) { var me = currentSelectedMember, L = BOX.pend.concat(BOX.rows.slice().reverse()).filter(function (x) { return x.k === k && x.by === me && !x.x; }); return L[0] ? L[0].q : 0; }
+    function boxUnkKey(code, id) { return 'u:' + (code || id); }
+    function boxUnkName(x) { return x.pos || x.name || (x.code ? '바코드 ' + x.code : '바코드 없는 상품'); }
+    function boxMine(k) { var me = currentSelectedMember, L = BOX.pend.slice().reverse().concat(BOX.rows.slice().reverse(), (BOX.nq || []).slice().reverse().map(function (q) { return { k: boxUnkKey(q.code, q.id), by: q.by, q: q.qty }; })).filter(function (x) { return x.k === k && x.by === me && !x.x; }); return L[0] ? L[0].q : 0; }
     function boxKey(n) { return String(n || '').replace(/\s+/g, '').toLowerCase(); }
     function boxOrd(k) { var o = null; Object.keys(BOX.ord).forEach(function (x) { if (x.indexOf(k + '|') === 0 && !BOX.ord[x].done) o = BOX.ord[x]; }); return o; }
     function boxKey1(d) { if (BOX.fresh && /\d/.test(d)) BOX.q = ''; BOX.fresh = false; if (d === 'del') BOX.q = BOX.q.slice(0, -1); else if (d === 'c') BOX.q = ''; else if (BOX.q.length < 5) BOX.q = (BOX.q + d).replace(/^0+/, ''); boxDrawPad(); }
     function boxGo(q) {
       var it = BOX.it; q = parseInt(q, 10) || 0; if (!it || !(q > 0)) { showToast('몇 개인지 숫자를 눌러 주세요', 1800); return; }
-      var e = { op: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), r: it.rowNumber, n: it.name, k: boxKey(it.name), q: q, box: BOX.box, by: currentSelectedMember, code: BOX.code || '', t: new Date().toTimeString().slice(0, 5), st: 'send' };
-      if (BOX.carton) { e.carton = BOX.carton.c; e.cq = q; }
-      BOX.pend.push(e); boxSave(); BOX.last = { n: boxNm(it.name).a, q: q, box: BOX.box }; BOX.it = null; BOX.carton = null; BOX.code = ''; BOX.msg = ''; boxDraw(); boxPost(e);
+      var op = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), e;
+      if (it.unk) e = { op: op, unk: 1, code: it.code, photo: it.photo || '', pos: it.pos || '', hint: it.name || '', n: boxUnkName(it), k: boxUnkKey(it.code, op), q: q, box: BOX.box, by: currentSelectedMember, t: new Date().toTimeString().slice(0, 5), st: 'send' };
+      else { e = { op: op, r: it.rowNumber, n: it.name, k: boxKey(it.name), q: q, box: BOX.box, by: currentSelectedMember, code: BOX.code || '', t: new Date().toTimeString().slice(0, 5), st: 'send' }; if (BOX.carton) { e.carton = BOX.carton.c; e.cq = q; } }
+      BOX.pend.push(e); BOX.last = { n: it.unk ? '🆕 ' + boxUnkName(it) : boxNm(it.name).a, q: q, box: BOX.box };
+      BOX.prevBox = BOX.box; BOX.box++;   /* 1202 D2 박스 하나 = 입고 하나 → 다음 박스로 (같은 박스면 스캐너의 작은 링크) */
+      boxSave(); BOX.it = null; BOX.carton = null; BOX.code = ''; BOX.msg = ''; boxDraw(); boxPost(e);
+      if (BOX.on) ryScanOpen('box');   /* 같은 탭 안에서 바로 카메라 (켜 둔 스트림이면 0초) */
+    }
+    function boxSameBox() { if (BOX.prevBox) { BOX.box = BOX.prevBox; BOX.prevBox = 0; boxSave(); } boxScanBar(); boxDraw(); }
+    function boxScanBar() {   /* 1202 스캐너 아래: 방금 입고 + 같은 박스 링크 + 이름으로 찾기 */
+      var b = document.getElementById('scanList'); if (!b || RY_SCAN.mode !== 'box') return;
+      var L = BOX.last, h = '<div class="bx-sb">';
+      if (L) h += '<div class="bx-ok">✓ <b>' + escapeHtml(String(L.n).slice(0, 24)) + '</b> ' + L.q + '개 입고 <small>박스 ' + L.box + '</small></div>';
+      h += '<div class="bx-sb2"><span class="bx-no">지금 박스 ' + BOX.box + '</span>' + (BOX.prevBox ? '<button type="button" class="bx-lnk" onclick="boxSameBox()">같은 박스예요 (박스 ' + BOX.prevBox + ' 그대로)</button>' : '') + '<button type="button" class="bx-lnk" onclick="ryScanClose(); setTimeout(function () { var s = document.querySelector(\'.bx-s\'); if (s) s.focus(); }, 80)">🔎 바코드 없으면 이름으로</button></div></div>';
+      b.innerHTML = h;
     }
     function boxPost(e) {
-      e.st = 'send';
-      google.script.run.withSuccessHandler(function (r) {
-        if (r && r.success) { BOX.pend = BOX.pend.filter(function (x) { return x.op !== e.op; }); boxSave(); if (r.doneNow) showToast('✅ ' + boxNm(r.name).a.slice(0, 20) + ' 주문 수량 다 받았어요 · 입고완료', 3500); boxPull(); boxRefresh(); return; }
+      e.st = 'send'; e.tries = (e.tries || 0) + 1;
+      if (e.tries > 30) { e.st = 'fail'; e.msg = '연결이 안 돼요 · 와이파이 확인 후 박스 입고를 다시 열어 주세요'; boxSave(); if (BOX.on && !BOX.it) boxDraw(); return; }   /* 1202 멈춤 조건: 같은 op 30번(≈2분) */
+      var ok = function (r) {
+        if (r && r.success) { BOX.pend = BOX.pend.filter(function (x) { return x.op !== e.op; }); boxSave(); if (r.doneNow) showToast('✅ ' + boxNm(r.name).a.slice(0, 20) + ' 주문 수량 다 받았어요 · 입고완료', 3500); boxPull(); if (!e.unk) boxRefresh(); return; }
         if (r && r.busy) { setTimeout(function () { boxPost(e); }, 2500); return; }
         e.st = 'fail'; e.msg = (r && r.message) || '안 됐어요'; boxSave(); if (BOX.on && !BOX.it) boxDraw(); showToast('⚠ 입고 안 됨 · ' + e.msg, 3500);
-      }).withFailureHandler(function () { e.st = 'wait'; if (BOX.on && !BOX.it) boxDraw(); setTimeout(function () { if (BOX.pend.indexOf(e) >= 0) boxPost(e); }, 4000); })
-        .boxAdd(currentSelectedMember, { op: e.op, row: e.r, name: e.n, qty: e.q, box: e.box, code: e.code, carton: e.carton || '', cq: e.cq || 0 });
+      }, bad = function () { e.st = 'wait'; if (BOX.on && !BOX.it) boxDraw(); setTimeout(function () { if (BOX.pend.indexOf(e) >= 0) boxPost(e); }, 4000); };
+      if (e.unk) google.script.run.withSuccessHandler(ok).withFailureHandler(bad).rcvqAdd(currentSelectedMember, { op: e.op, code: e.code, qty: e.q, box: e.box, photo: e.photo, note: e.pos ? 'POS: ' + e.pos : e.hint ? '이름: ' + e.hint : '박스 입고' });   /* 바코드 없는 상품은 직원이 검색한 말을 이름 힌트로 */   /* 1202 모르는 상품 → 새 상품 카드 (수량 그대로) */
+      else google.script.run.withSuccessHandler(ok).withFailureHandler(bad).boxAdd(currentSelectedMember, { op: e.op, row: e.r, name: e.n, qty: e.q, box: e.box, code: e.code, carton: e.carton || '', cq: e.cq || 0 });
     }
     function boxRefresh() { clearTimeout(BOX.refT); BOX.refT = setTimeout(function () { RY_IVL = null; try { loadAllData(true, true, true); } catch (e) {} }, 4000); }   /* 추정 재고·입고내역 다시 */
-    function boxUndo(op) {
-      ryConfirm({ title: '이 박스를 되돌릴까요?', items: [{ d: '입고에서 빠져요 (기록은 남아요)' }], ok: '되돌리기' }).then(function (y) { if (!y) return;
-        google.script.run.withSuccessHandler(function (r) { showToast(r && r.success ? '되돌렸어요' : '⚠ ' + ((r && r.message) || '안 됐어요'), 2600); boxPull(); boxRefresh(); }).withFailureHandler(function () { showToast('연결이 끊겼어요 · 다시 눌러 주세요', 2600); }).boxCancel(currentSelectedMember, op); });
+    function boxUndo(op, unk) {
+      ryConfirm({ title: '이 박스를 되돌릴까요?', items: [{ d: unk ? '새 상품 칸에서 빠져요' : '입고에서 빠져요 (기록은 남아요)' }], ok: '되돌리기' }).then(function (y) { if (!y) return;
+        var done = function (r) { showToast(r && r.success ? '되돌렸어요' : '⚠ ' + ((r && r.message) || '안 됐어요'), 2600); boxPull(); if (!unk) boxRefresh(); }, fail = function () { showToast('연결이 끊겼어요 · 다시 눌러 주세요', 2600); };
+        if (unk) google.script.run.withSuccessHandler(done).withFailureHandler(fail).rcvqDone(currentSelectedMember, op, '지움');
+        else google.script.run.withSuccessHandler(done).withFailureHandler(fail).boxCancel(currentSelectedMember, op); });
     }
-    function boxNext() { BOX.box++; boxSave(); BOX.last = null; ryScanOpen('box'); }
     function boxSearch(q) {
-      BOX.s = q; var box = document.getElementById('boxR'); if (!box) return; q = String(q || '').replace(/\s+/g, '').toLowerCase();
+      BOX.s = q; var box = document.getElementById('boxR'); if (!box) return; var q0 = String(q || '').trim(); q = q0.replace(/\s+/g, '').toLowerCase();
       if (q.length < 2) { box.innerHTML = ''; return; }
       if (!RY_CAT || !RY_CAT.items) { try { ryCatLoad(true); } catch (e) {} box.innerHTML = '<div class="inv-n">상품 목록 불러오는 중… 다시 쳐 주세요</div>'; return; }
       var lv = boxLive(), hit = RY_CAT.items.filter(function (x) { return String(x.name).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0 && !/취급안함/.test(String(x.note || '')); }).sort(function (a, b) { return (lv[b.rowNumber] ? 1 : 0) - (lv[a.rowNumber] ? 1 : 0); }).slice(0, 30);
-      box.innerHTML = hit.length ? hit.map(function (x) { var nm = boxNm(x.name), o = lv[x.rowNumber], im = invImgOf(x);
-        return '<button type="button" onclick="boxPick(' + x.rowNumber + ')">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (o ? '<em>주문 있음 · ' + escapeHtml(String(o.targetQty || '') + (o.unit || '개')) + '</em>' : '') + '</span></button>'; }).join('') : '<div class="inv-n">앱에 없는 상품이에요</div>';
+      var nw = '<button type="button" class="bx-new" onclick="boxUnkPhoto(' + escapeHtml(JSON.stringify(q0.slice(0, 40))) + ')">📷 앱에 없는 상품 · 사진 찍고 수량<small>등록은 물류관리자가 해요</small></button>';   /* 1202 A6 */
+      box.innerHTML = (hit.length ? hit.map(function (x) { var nm = boxNm(x.name), o = lv[x.rowNumber], im = invImgOf(x);
+        return '<button type="button" onclick="boxPick(' + x.rowNumber + ')">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (o ? '<em>주문 있음 · ' + escapeHtml(String(o.targetQty || '') + (o.unit || '개')) + '</em>' : '') + '</span></button>'; }).join('') : '<div class="inv-n">앱에 없는 상품이에요</div>') + nw;
     }
     function boxDrawPad() {
       var it = BOX.it, el = document.getElementById('boxPadQ'), go = document.getElementById('boxPadGo'); if (!it || !el) return;
@@ -16549,33 +16587,145 @@ video {
       var b = document.getElementById('boxBox'); if (!b) return; var me = currentSelectedMember, h = '';
       h += '<div class="bx-hd"><h3>📦 박스 입고</h3><span class="bx-no">박스 ' + BOX.box + '</span><button type="button" class="bx-x" onclick="boxClose()" aria-label="닫기">✕</button></div>';
       if (BOX.it) {
-        var it = BOX.it, nm = boxNm(it.name), k = boxKey(it.name), lv = boxLive()[it.rowNumber], o = boxOrd(k), bu = parseInt(it.boxUnit, 10) || 0, last = boxMine(k), im = invImgOf(it);
+        var it = BOX.it, pad = '<div class="bx-qd"><span id="boxPadQ" class="z">0</span><small>개</small></div><div class="bx-kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'c', '0', 'del'].map(function (d) { return '<button type="button" onclick="boxKey1(\'' + d + '\')"' + (d === 'c' || d === 'del' ? ' class="f"' : '') + '>' + (d === 'c' ? '지움' : d === 'del' ? '⌫' : d) + '</button>'; }).join('') + '</div>'
+          + '<button type="button" id="boxPadGo" class="bx-go" disabled onclick="boxGo(BOX.q)">수량을 눌러 주세요</button>';
+        if (it.unk) {   /* 1202 모르는 상품 — 무엇(사진·바코드) + 몇 개 만 */
+          var lu = boxMine(boxUnkKey(it.code, '')) || 0;
+          h += '<div class="bx-it bx-itu">' + (it.photo ? '<img src="' + escapeHtml(it.photo) + '" alt="찍힌 상품">' : '<i class="inv-noimg">🆕</i>') + '<div><b>' + escapeHtml(it.pos || it.name || '처음 보는 상품') + '</b><small>' + escapeHtml(it.code ? '바코드 ' + it.code : '바코드 없음') + '</small><em class="no">🆕 수량만 넣으면 돼요 · 등록은 물류관리자가 해요</em></div></div>';
+          if (lu && it.code) h += '<div class="bx-qb"><button type="button" class="bx-same" onclick="boxGo(' + lu + ')">방금 그 수 <b>' + lu + '개</b></button></div>';
+          h += pad + '<div class="bx-lnks"><button type="button" class="bx-lnk" onclick="boxUnkPhoto(\'\', 1)">📷 사진 다시</button>' + (it.code ? '<button type="button" class="bx-lnk" onclick="BOX.ctPend = BOX.it.code; BOX.it = null; BOX.msg = \'📦 어떤 상품의 박스인가요? 이름으로 찾아 주세요\'; boxDraw()">📦 이건 박스 바코드예요</button>' : '') + '<button type="button" class="bx-lnk" onclick="BOX.it = null; boxDraw(); ryScanOpen(\'box\')">취소</button></div>';
+          b.innerHTML = h; boxDrawPad(); return;
+        }
+        var nm = boxNm(it.name), k = boxKey(it.name), lv = boxLive()[it.rowNumber], o = boxOrd(k), bu = parseInt(it.boxUnit, 10) || 0, last = boxMine(k), im = invImgOf(it);
         var oq = lv ? (parseInt(lv.targetQty, 10) || 0) * (lv.unit === '박스' && bu > 1 ? bu : 1) : 0, got = o ? o.recv : 0;
         h += '<div class="bx-it">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<div><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (oq ? '<em>주문 ' + oq + '개 · 받음 ' + got + ' · 남음 ' + Math.max(0, oq - got) + '</em>' : '<em class="no">주문 없음 · 받은 만큼 입고돼요</em>') + '</div></div>';
         var qb = (last ? '<button type="button" class="bx-same" onclick="boxGo(' + last + ')">방금 그 수 <b>' + last + '개</b></button>' : '') + (bu > 1 ? '<button type="button" class="bx-one" onclick="boxGo(' + bu + ')">1박스 = <b>' + bu + '개</b></button>' : '');
         if (BOX.carton) { qb = ''; h += '<div class="bx-ct">📦 박스 바코드 · ' + (BOX.carton.q ? '1박스 = <b>' + BOX.carton.q + '개</b>' + (BOX.carton.known ? '' : ' <small>(1박스 개수 · 다르면 고쳐 주세요)</small>') : '<b>처음 보는 박스예요</b> · 한 박스에 몇 개인지 눌러 주세요 <small>다음부터는 찍기만 하면 돼요</small>') + '</div>'; }
         if (qb) h += '<div class="bx-qb">' + qb + '</div>';
-        h += '<div class="bx-qd"><span id="boxPadQ" class="z">0</span><small>개</small></div><div class="bx-kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'c', '0', 'del'].map(function (d) { return '<button type="button" onclick="boxKey1(\'' + d + '\')"' + (d === 'c' || d === 'del' ? ' class="f"' : '') + '>' + (d === 'c' ? '지움' : d === 'del' ? '⌫' : d) + '</button>'; }).join('') + '</div>';
-        h += '<button type="button" id="boxPadGo" class="bx-go" disabled onclick="boxGo(BOX.q)">수량을 눌러 주세요</button><button type="button" class="bx-cancel" onclick="BOX.it = null; boxDraw()">취소 · 다른 상품</button>';
+        h += pad + '<button type="button" class="bx-cancel" onclick="BOX.it = null; boxDraw(); ryScanOpen(\'box\')">취소 · 다른 상품</button>';
         b.innerHTML = h; boxDrawPad(); return;
       }
-      if (BOX.last) h += '<div class="bx-ok">✓ <b>' + escapeHtml(BOX.last.n.slice(0, 24)) + '</b> ' + BOX.last.q + '개 입고 <small>박스 ' + BOX.last.box + '</small></div><button type="button" class="bx-go" onclick="boxNext()">📦 다음 박스 찍기</button><button type="button" class="bx-cam2" onclick="BOX.last = null; ryScanOpen(\'box\')">같은 박스 · 다른 상품 찍기</button>';
-      else h += '<button type="button" class="bx-go" onclick="ryScanOpen(\'box\')">📷 바코드 찍기</button>';
+      if (BOX.last) h += '<div class="bx-ok">✓ <b>' + escapeHtml(String(BOX.last.n).slice(0, 24)) + '</b> ' + BOX.last.q + '개 입고 <small>박스 ' + BOX.last.box + '</small></div>';
+      h += '<button type="button" class="bx-go" onclick="ryScanOpen(\'box\')">📷 ' + (BOX.last ? '다음 박스 찍기' : '바코드 찍기') + '</button>';
       if (BOX.msg) h += '<div class="bx-msg">' + escapeHtml(BOX.msg) + '</div>';
-      if (BOX.unk) h += '<div class="bx-unk"><b>❓ 앱에 없는 바코드</b><span>' + escapeHtml(BOX.unk) + (BOX.unkPos ? ' · POS 이름: ' + escapeHtml(BOX.unkPos) : '') + '</span><button type="button" class="bx-u1" onclick="BOX.ctPend = BOX.unk; BOX.unk = \'\'; BOX.msg = \'📦 어떤 상품의 박스인가요? 상품 바코드를 찍거나 이름으로 찾아 주세요\'; boxDraw()">📦 박스 바코드예요 → 어떤 상품인지 고르기</button><div class="bx-u2"><button type="button" onclick="boxNew(1)">📷 사진 찍고 새 상품 칸에</button><button type="button" onclick="boxNew(0)">사진 없이 넣기</button></div><small>새 상품은 나중에 한 번에 등록해요 · 입고는 계속하세요</small></div>';
       if (BOX.ctPend) h += '<div class="bx-ct">📦 박스 바코드 ' + escapeHtml(BOX.ctPend) + ' · 상품을 고르면 기억해요 <button type="button" onclick="BOX.ctPend = \'\'; BOX.msg = \'\'; boxDraw()">취소</button></div>';
       if (BOX.pick) h += '<div class="bx-r">' + BOX.pick.map(function (x) { var nm = boxNm(x.name); return '<button type="button" onclick="boxPick(' + x.rowNumber + ')"><span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
       h += '<input type="search" class="bx-s" placeholder="바코드 없으면 이름으로 찾기 (2글자↑)" value="' + escapeHtml(BOX.s || '') + '" oninput="boxSearch(this.value)" enterkeyhint="search"><div id="boxR" class="bx-r"></div>';
-      /* 오늘 받은 것 (모든 폰) — 상품마다 합계 + 누가·박스별 */
-      var all = BOX.rows.concat(BOX.pend.filter(function (p) { return !BOX.rows.some(function (r) { return r.id === p.op; }); }).map(function (p) { return { id: p.op, t: p.t, by: p.by, box: p.box, k: p.k, n: p.n, q: p.q, pend: p.st }; })), G = {}, order = [];
-      all.forEach(function (x) { if (!G[x.k]) { G[x.k] = { n: x.n, k: x.k, L: [], tot: 0 }; order.push(x.k); } G[x.k].L.push(x); if (!x.x) G[x.k].tot += x.q; });
+      /* 오늘 받은 것 (모든 폰) — 상품마다 합계 + 누가·박스별 · 1202 처음 보는 상품(🆕 등록 대기)도 같이 */
+      var ids = {}; BOX.rows.forEach(function (r) { ids[r.id] = 1; });
+      var nq = (BOX.nq || []).filter(function (q) { ids[q.id] = 1; return !q.st || /^처리중/.test(q.st); }).map(function (q) { return { id: q.id, t: String(q.t).slice(11, 16), by: q.by, box: q.box, k: boxUnkKey(q.code, q.id), n: boxUnkName(q), q: q.qty, unk: 1 }; });
+      var all = BOX.rows.concat(nq, BOX.pend.filter(function (p) { return !ids[p.op]; }).map(function (p) { return { id: p.op, t: p.t, by: p.by, box: p.box, k: p.k, n: p.unk ? p.n : p.n, q: p.q, pend: p.st, unk: p.unk }; })), G = {}, order = [];
+      all.forEach(function (x) { if (!G[x.k]) { G[x.k] = { n: x.n, k: x.k, L: [], tot: 0, unk: x.unk }; order.push(x.k); } G[x.k].L.push(x); if (!x.x) G[x.k].tot += x.q; });
       h += '<div class="bx-th">오늘 받은 것 <b>' + order.length + '개 상품</b><small>같이 받는 폰 것도 5초마다 보여요</small></div>';
-      if (BOX.nq.length) h += '<details class="bx-nq"><summary>🆕 새 상품 칸 <b>' + BOX.nq.length + '개</b> <small>나중에 등록</small></summary>' + BOX.nq.map(function (q) { return '<div class="bx-l">' + (q.photo ? '<img src="' + escapeHtml(q.photo) + '" alt="">' : '') + '<span>' + escapeHtml((q.code || '바코드 없음') + ' · ' + (q.note || '') + ' · ' + q.by) + '</span></div>'; }).join('') + '</details>';
-      h += order.length ? order.reverse().map(function (k) { var g = G[k], nm = boxNm(g.n), o = null; Object.keys(BOX.ord).forEach(function (x) { if (x.indexOf(k + '|') === 0) o = BOX.ord[x]; });
-        return '<div class="bx-g"><div class="bx-gh"><span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (o ? '<em class="' + (o.done ? 'ok' : '') + '">' + (o.done ? '✅ 주문 ' + o.oq + '개 다 받음' : '주문 ' + o.oq + '개 중 ' + o.recv + '개 받음') + '</em>' : '') + '</span><strong>' + g.tot + '<small>개</small></strong></div>'
-          + g.L.map(function (x) { return '<div class="bx-l' + (x.x ? ' x' : '') + '"><span>' + escapeHtml(x.by) + ' · 박스' + x.box + ' · ' + escapeHtml(x.t || '') + '</span><b>+' + x.q + '</b>' + (x.x ? '<i>되돌림</i>' : x.pend ? '<i>' + (x.pend === 'fail' ? '⚠ 안 됨' : '보내는 중…') + '</i>' : x.by === me ? '<button type="button" onclick="boxUndo(\'' + escapeHtml(x.id) + '\')">되돌리기</button>' : '') + '</div>'; }).join('') + '</div>'; }).join('') : '<div class="inv-n">아직 없어요 · 박스를 까고 상품 바코드를 찍어 주세요</div>';
+      h += order.length ? order.reverse().map(function (k) { var g = G[k], nm = g.unk ? { a: '🆕 ' + g.n, b: '' } : boxNm(g.n), o = null; if (!g.unk) Object.keys(BOX.ord).forEach(function (x) { if (x.indexOf(k + '|') === 0) o = BOX.ord[x]; });
+        return '<div class="bx-g' + (g.unk ? ' bx-gu' : '') + '"><div class="bx-gh"><span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (g.unk ? '<em>등록 대기 · 물류관리자가 정리해요</em>' : o ? '<em class="' + (o.done ? 'ok' : '') + '">' + (o.done ? '✅ 주문 ' + o.oq + '개 다 받음' : '주문 ' + o.oq + '개 중 ' + o.recv + '개 받음') + '</em>' : '') + '</span><strong>' + g.tot + '<small>개</small></strong></div>'
+          + g.L.map(function (x) { return '<div class="bx-l' + (x.x ? ' x' : '') + '"><span>' + escapeHtml(x.by) + ' · 박스' + x.box + ' · ' + escapeHtml(x.t || '') + '</span><b>+' + x.q + '</b>' + (x.x ? '<i>되돌림</i>' : x.pend ? '<i>' + (x.pend === 'fail' ? '⚠ 안 됨' : '보내는 중…') + '</i>' : x.by === me ? '<button type="button" onclick="boxUndo(\'' + escapeHtml(x.id) + '\'' + (x.unk ? ', 1' : '') + ')">되돌리기</button>' : '') + '</div>'; }).join('') + '</div>'; }).join('') : '<div class="inv-n">아직 없어요 · 박스를 까고 상품 바코드를 찍어 주세요</div>';
       var se = document.activeElement && document.activeElement.classList.contains('bx-s');
       b.innerHTML = h; if (BOX.s) boxSearch(BOX.s); if (se) { var n = b.querySelector('.bx-s'); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(n.value.length, n.value.length); } }
+      boxScanBar();
+    }
+    /* ═══ 1202 MJ '처음 보는 바코드는 사진+수량만 → 물류관리자(문준) 화면 위 카드 「🆕 새 상품 N개 들어왔어요」'
+       [✅ 등록] = 상품 만들기 + 받은 수량을 박스 입고와 같은 길로 바로 재고에 (서버 npqDo) · [기존 상품이에요] = 바코드 잇고 수량 · 처리할 때까지 안 사라짐
+       같은 바코드 여러 박스 = 한 줄(합계) · 앱에 이미 있는 바코드(텔레그램으로 먼저 등록 등) = [수량만 넣기] · 맨 아래 📦 박스 바코드 미리 알려 주기 ═══ */
+    var NPQ = { L: [], cat: {}, link: {}, dup: {}, busy: {}, teach: null };
+    function npqAdm() { var m = String(currentSelectedMember || '').trim(); return m === '문준' || m === '물류관리자'; }
+    function npqJs(x) { return escapeHtml(JSON.stringify(String(x))); }
+    function npqGroups() {
+      var G = {}, out = [];
+      NPQ.L.forEach(function (q) { var k = q.code || q.id, g = G[k]; if (!g) { g = G[k] = { k: k, code: q.code, ids: [], rows: [], qty: 0, photo: '', pos: '', t: q.t }; out.push(g); } g.ids.push(q.id); g.rows.push(q); g.qty += q.qty; if (!g.photo && q.photo) g.photo = q.photo; if (!g.pos && q.pos) g.pos = q.pos; if (q.t < g.t) g.t = q.t; });
+      out.forEach(function (g) { var h = g.code ? (ryBcFind(g.code) || []) : []; g.have = h.length === 1 ? h[0] : null; });
+      return out;
+    }
+    function npqPop() {
+      var host = document.getElementById('ryTopPops'), el = document.getElementById('npqPop');
+      if (!host || !npqAdm() || document.hidden || typeof google === 'undefined' || !google.script || typeof google.script.run.rcvqList !== 'function') { if (el && !npqAdm()) el.hidden = true; return; }
+      google.script.run.withSuccessHandler(function (r) {
+        NPQ.L = (r && r.items) || []; var G = npqGroups(); el = document.getElementById('npqPop');
+        if (document.getElementById('npqDim')) npqDraw();
+        if (!G.length || !npqAdm()) { if (el) el.hidden = true; return; }
+        if (!el) { el = document.createElement('div'); el.id = 'npqPop'; el.setAttribute('role', 'status'); host.appendChild(el); }
+        el.innerHTML = '<div class="tp-txt"><b class="t">🆕 새 상품 ' + G.length + '개 들어왔어요</b><div class="npq-th">' + G.slice(0, 4).map(function (g) { return g.photo ? '<img src="' + escapeHtml(g.photo) + '" alt="">' : '<i>🆕</i>'; }).join('') + '</div><p>' + escapeHtml(G[0].pos || G[0].code || '바코드 없는 상품') + (G.length > 1 ? ' 외 ' + (G.length - 1) + '개' : '') + ' · 등록하면 받은 수량이 바로 재고로</p></div>'
+          + '<button type="button" class="tp-go" onclick="npqOpen()">보기</button>';
+        el.hidden = false;
+      }).withFailureHandler(function () {}).rcvqList();
+    }
+    setInterval(npqPop, 60000); setTimeout(npqPop, 7000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') npqPop(); });
+    function npqOpen() {
+      if (!npqAdm()) return; try { ryCatLoad(); } catch (e) {}
+      var d = document.getElementById('npqDim');
+      if (!d) { d = document.createElement('div'); d.id = 'npqDim'; d.innerHTML = '<div id="npqBox" role="dialog" aria-modal="true" aria-label="새 상품 정리"></div>'; document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d) npqClose(); }); }
+      ryLockScroll(true); npqDraw(); npqPop();
+    }
+    function npqClose() { var d = document.getElementById('npqDim'); if (d) d.remove(); ryLockScroll(false); }
+    function npqCatFor(g, nm) {   /* 분류 미리보기 (이름마다 한 번 · 등록 때 그대로 보냄) */
+      if (!nm || NPQ.cat[nm] !== undefined) return; NPQ.cat[nm] = '';
+      google.script.run.withSuccessHandler(function (r) { NPQ.cat[nm] = (r && r.category) || ''; var el = document.getElementById('npqC_' + g.k); if (el) el.textContent = NPQ.cat[nm] ? '분류: ' + NPQ.cat[nm] : ''; }).withFailureHandler(function () {}).classifyNewName(nm);
+    }
+    function npqLinkList(g) {
+      var lk = NPQ.link[g.k], q = String(lk.s || '').replace(/\s+/g, '').toLowerCase(); if (!RY_CAT || !RY_CAT.items) return '<div class="inv-n">상품 목록 불러오는 중…</div>';
+      if (q.length < 2) return '<div class="inv-n">2글자↑ 적어 주세요</div>';
+      var hit = RY_CAT.items.filter(function (x) { return String(x.name).replace(/\s+/g, '').toLowerCase().indexOf(q) >= 0 && !isHiddenItem(x); })
+        .sort(function (a, b) { return (bcfNeed(b) ? 1 : 0) - (bcfNeed(a) ? 1 : 0); }).slice(0, 8);   /* 바코드 없는 상품 먼저 (바코드 확인 탭 대상) */
+      return hit.length ? '<div class="bx-r">' + hit.map(function (x) { var nm = boxNm(x.name), im = invImgOf(x); return '<button type="button" onclick="npqGo(' + npqJs(g.k) + ', \'link\', ' + x.rowNumber + ')">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (bcfNeed(x) ? '<em>바코드 없음</em>' : '') + '</span></button>'; }).join('') + '</div>' : '<div class="inv-n">못 찾았어요 · 다른 낱말로</div>';
+    }
+    function npqDraw() {
+      var b = document.getElementById('npqBox'); if (!b) return; var G = npqGroups(), y = b.scrollTop, fa = document.activeElement, fid = fa && fa.id;
+      var h = '<div class="bx-hd"><h3>🆕 새 상품 정리</h3><span class="bx-no">' + G.length + '개</span><button type="button" class="bx-x" onclick="npqClose()" aria-label="닫기">✕</button></div>';
+      h += '<div class="bcf-sub">입고 때 직원이 찍고 수량만 넣은 상품이에요 · [등록]하면 받은 수량이 바로 재고로 들어가요</div>';
+      if (!G.length) h += '<div class="inv-n">다 정리했어요 👍</div>';
+      h += G.map(function (g) {
+        var nmv = NPQ.link[g.k] && NPQ.link[g.k].nm != null ? NPQ.link[g.k].nm : (g.pos || ''), who = g.rows.map(function (q) { return q.by + (q.box ? ' 박스' + q.box : '') + ' +' + q.qty; }).join(' · ');
+        var r = '<div class="npq-r" id="npqR_' + escapeHtml(g.k) + '"><div class="bcf-top">' + (g.photo ? '<img src="' + escapeHtml(g.photo) + '" alt="찍힌 상품">' : '<i class="inv-noimg">🆕</i>') + '<div><b>' + escapeHtml(g.pos || '이름 모름 (POS 에 없음)') + '</b><small>' + escapeHtml(g.code ? '바코드 ' + g.code : '바코드 없음') + '</small><em>받음 ' + g.qty + '개 · ' + escapeHtml(who) + ' · ' + escapeHtml(String(g.t).slice(5, 16).replace('.', '/')) + '</em></div></div>';
+        if (NPQ.busy[g.k]) return r + '<div class="inv-n">처리 중… (등록 3~6초 + 재고)</div></div>';
+        if (g.have) return r + '<div class="npq-have">이미 앱에 있어요: <b>' + escapeHtml(boxNm(g.have.name).a) + '</b><button type="button" class="npq-ok" onclick="npqGo(' + npqJs(g.k) + ', \'link\', ' + g.have.rowNumber + ')">수량만 넣기 (' + g.qty + '개)</button></div><button type="button" class="npq-back" onclick="npqGo(' + npqJs(g.k) + ', \'back\')">반품 · 안 받음</button></div>';
+        var dp = NPQ.dup[g.k];
+        if (dp) r += '<div class="npq-have">같은 이름이 이미 있어요: <b>' + escapeHtml(boxNm(dp.name).a) + '</b><button type="button" class="npq-ok" onclick="npqGo(' + npqJs(g.k) + ', \'link\', ' + dp.row + ')">이 상품에 잇기</button></div>';
+        npqCatFor(g, nmv);
+        r += '<input type="text" class="npq-nm" id="npqN_' + escapeHtml(g.k) + '" value="' + escapeHtml(nmv) + '" placeholder="상품에 적힌 이름" maxlength="80" oninput="(NPQ.link[' + npqJs(g.k) + '] = NPQ.link[' + npqJs(g.k) + '] || {}).nm = this.value" onchange="npqCatFor({ k: ' + npqJs(g.k) + ' }, this.value.trim())"><small class="npq-cat" id="npqC_' + escapeHtml(g.k) + '">' + (NPQ.cat[nmv] ? '분류: ' + escapeHtml(NPQ.cat[nmv]) : '') + '</small>';
+        r += '<div class="npq-act"><button type="button" class="npq-ok" onclick="npqGo(' + npqJs(g.k) + ', \'new\')">✅ 등록</button><button type="button" onclick="npqLinkOpen(' + npqJs(g.k) + ')">기존 상품이에요</button></div>';
+        var lk = NPQ.link[g.k];
+        if (lk && lk.on) r += '<div class="npq-lk"><input type="search" class="bx-s" id="npqS_' + escapeHtml(g.k) + '" value="' + escapeHtml(lk.s || '') + '" placeholder="어떤 상품이에요? 이름으로 찾기" oninput="NPQ.link[' + npqJs(g.k) + '].s = this.value; npqDraw()">' + (g.code ? '<label class="npq-ct"><input type="checkbox"' + (lk.carton ? ' checked' : '') + ' onchange="NPQ.link[' + npqJs(g.k) + '].carton = this.checked"> 📦 박스 바코드로 기억 (1박스 = ' + Math.max.apply(null, g.rows.map(function (q) { return q.qty; })) + '개)</label>' : '') + npqLinkList(g) + '</div>';
+        return r + '<button type="button" class="npq-back" onclick="npqGo(' + npqJs(g.k) + ', \'back\')">반품 · 안 받음</button></div>';
+      }).join('');
+      var T = NPQ.teach;   /* D4 박스 바코드 미리 알려 주기 */
+      h += '<details class="npq-teach"' + (T ? ' open' : '') + ' ontoggle="if (this.open && !NPQ.teach) { NPQ.teach = { code: \'\', q: \'\', s: \'\' }; npqDraw(); }"><summary>📦 박스 바코드 미리 알려 주기 <small>직원은 찍기만 하면 돼요</small></summary>';
+      if (T) {
+        h += '<div class="npq-trow"><input type="text" inputmode="numeric" id="npqTc" placeholder="박스 겉 바코드" value="' + escapeHtml(T.code) + '" oninput="NPQ.teach.code = this.value.trim()"><button type="button" onclick="ryScanOpen(\'npt\')">📷</button></div>'
+          + '<div class="npq-trow"><input type="number" inputmode="numeric" id="npqTq" placeholder="1박스 몇 개" value="' + escapeHtml(T.q) + '" oninput="NPQ.teach.q = this.value"></div>'
+          + '<input type="search" class="bx-s" id="npqTs" placeholder="어떤 상품? 이름으로 찾기" value="' + escapeHtml(T.s) + '" oninput="NPQ.teach.s = this.value; npqDraw()">';
+        var tq = String(T.s || '').replace(/\s+/g, '').toLowerCase();
+        if (tq.length >= 2 && RY_CAT && RY_CAT.items) h += '<div class="bx-r">' + RY_CAT.items.filter(function (x) { return String(x.name).replace(/\s+/g, '').toLowerCase().indexOf(tq) >= 0 && !isHiddenItem(x); }).slice(0, 8).map(function (x) { var nm = boxNm(x.name); return '<button type="button" onclick="npqTeachSave(' + x.rowNumber + ')"><span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (parseInt(x.boxUnit, 10) > 1 ? '<em>1박스 ' + parseInt(x.boxUnit, 10) + '개</em>' : '') + '</span></button>'; }).join('') + '</div>';
+      }
+      h += '</details>';
+      b.innerHTML = h; b.scrollTop = y;
+      if (fid) { var n = document.getElementById(fid); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } }
+    }
+    function npqLinkOpen(k) { var lk = NPQ.link[k] = NPQ.link[k] || {}; var g = npqGroups().filter(function (x) { return x.k === k; })[0]; lk.on = !lk.on; if (lk.s == null) lk.s = String((g && g.pos) || '').split(/\s+/)[0] || ''; if (lk.carton == null) lk.carton = !!(g && /^\d{14}$/.test(g.code)); npqDraw(); }
+    function npqGo(k, mode, row) {
+      var g = npqGroups().filter(function (x) { return x.k === k; })[0]; if (!g || NPQ.busy[k]) return;
+      var nmEl = document.getElementById('npqN_' + k), nm = nmEl ? nmEl.value.trim() : (g.pos || ''), lk = NPQ.link[k] || {};
+      if (mode === 'new' && !nm) { showToast('상품 이름을 적어 주세요', 2000); if (nmEl) nmEl.focus(); return; }
+      var o = { mode: mode, name: nm, row: row || 0, carton: mode === 'link' && !g.have && !!lk.carton, category: NPQ.cat[nm] || '' };
+      if (mode === 'link' && row) { var it = (RY_CAT && RY_CAT.items || []).filter(function (x) { return x.rowNumber === row; })[0]; if (it) o.name = String(it.name).split('\n')[0]; }
+      NPQ.busy[k] = 1; npqDraw();
+      google.script.run.withSuccessHandler(function (r) {
+        delete NPQ.busy[k];
+        if (r && r.done) showToast('👌 ' + r.message, 3000);
+        else if (r && r.duplicate) { NPQ.dup[k] = { row: r.rowNumber, name: r.name }; npqDraw(); return; }
+        else if (!r || !r.success) { showToast('⚠ ' + ((r && r.message) || '안 됐어요'), 3500); npqDraw(); return; }
+        else showToast(mode === 'back' ? '반품 · 안 받음으로 뺐어요' : '✅ ' + String(r.name || '').split('\n')[0].slice(0, 18) + ' · ' + r.qty + '개 재고에 넣었어요', 3000);
+        NPQ.L = NPQ.L.filter(function (q) { return g.ids.indexOf(q.id) < 0; }); delete NPQ.dup[k]; delete NPQ.link[k]; npqDraw(); npqPop();
+        if (mode !== 'back') { try { ryCatLoad(true); } catch (e) {} RY_IVL = null; try { loadAllData(true, true, true); } catch (e2) {} }
+      }).withFailureHandler(function () { delete NPQ.busy[k]; npqDraw(); showToast('연결이 끊겼어요 · 다시 눌러도 두 번 안 들어가요', 3000); }).npqDo(currentSelectedMember, g.ids, o);
+    }
+    function npqTeachGot(code) { if (RY_SCAN.mode === 'npt') ryScanClose(); if (NPQ.teach) { NPQ.teach.code = ryGtin(code) || code; npqDraw(); } }
+    function npqTeachSave(row) {
+      var T = NPQ.teach; if (!T) return; var q = parseInt(T.q, 10) || 0, it = (RY_CAT.items || []).filter(function (x) { return x.rowNumber === row; })[0];
+      if (!/^[0-9A-Za-z-]{8,30}$/.test(String(T.code))) { showToast('박스 겉 바코드를 찍거나 적어 주세요', 2200); return; }
+      if (!(q > 0)) { showToast('1박스 몇 개인지 적어 주세요', 2200); return; }
+      google.script.run.withSuccessHandler(function (r) { if (r && r.success) { showToast('📦 기억했어요 · ' + String(r.name).split('\n')[0].slice(0, 16) + ' 1박스 ' + r.q + '개', 3000); NPQ.teach = { code: '', q: '', s: '' }; BOX.codes[String(T.code)] = { r: r.row, n: r.name, q: r.q }; npqDraw(); } else showToast('⚠ ' + ((r && r.message) || '안 됐어요'), 3000); })
+        .withFailureHandler(function () { showToast('연결이 끊겼어요 · 다시', 2500); }).boxCodeTeach(currentSelectedMember, T.code, row, it ? String(it.name).split('\n')[0] : '', q);
     }
     /* ═══ 1201 MJ '바코드 확인 필요 탭 — 최근 입고·잘 팔리는 상품 위주, 옆 버튼으로 바로 찍어서 그 상품에 바코드' + '헷갈리는 것도 다 넣어줘, 내가 잡아줄게' + '키친타올·종이컵은 비품이라 바코드 없어'
        대상 = 바코드가 비었거나 판매용 번호(8·12~14자리)가 아닌 상품 · 가게 자체 코드(R…·BAR…·11자리 50000…)는 맞는 것으로 봄 · 판매종료·취급안함·(합침)·비품 숨김
@@ -17231,6 +17381,16 @@ video {
       t.textContent = '사진 줄이는 중…';
       resizeImageFile(f, 1400, 0.8).then(function (u) { if (!QIN) return; QIN.photo = u; t.innerHTML = '<img src="' + u + '" alt="고른 사진"> ✓ 사진 넣었어요 · 다시 찍으려면 누르기'; }, function () { t.textContent = '사진을 못 읽었어요 · 다시 눌러 주세요'; });
     }
+    /* 1202 G2·G3 MJ '왜 두 번 들어갔는지 확인하고 이런 오류 안 나오게' — 같은 상품을 오늘 이미 '주문 없이 입고'했으면 서버가 dupAsk → 물어보고 [또 들어왔어요]일 때만 again
+       실패·응답 없음 = '다시 눌러 주세요' 대신 입고내역 먼저 확인 (서버엔 저장됐는데 응답만 끊긴 경우가 있어서) + 목록 다시 읽기 */
+    function qinSend(payload, label, onOk) {
+      var chk = function () { RY_IVL = null; try { loadAllData(true, true, true); } catch (e) {} };
+      google.script.run.withSuccessHandler(function (r) {
+        if (r && r.dupAsk) { ryConfirm({ title: '또 들어온 거예요?', icon: 'warn', items: [{ h: label, d: '오늘 ' + (r.at || '') + '에 ' + (r.by || '') + '님이 ' + (r.qty || '') + '개 넣었어요' }], ok: '또 들어왔어요', cancel: '아니요' }).then(function (y) { if (y) { payload.again = true; qinSend(payload, label, onOk); } else { showToast('안 넣었어요 · 먼저 넣은 것만 남아요', 2600); chk(); } }); return; }
+        if (!r || !r.success) { alert(label + ' 입고가 안 됐어요: ' + ((r && r.message) || '') + '\n저장됐는지 입고내역에서 먼저 확인하고, 없을 때만 다시 넣어 주세요.'); chk(); return; }
+        if (onOk) onOk(r);
+      }).withFailureHandler(function (e) { alert(label + ' 입고가 저장됐는지 확인이 안 돼요: ' + (e && e.message ? e.message : e) + '\n저장됐는지 입고내역에서 먼저 확인하고, 없을 때만 다시 넣어 주세요.'); chk(); }).quickInbound(payload, currentSelectedMember);
+    }
     function qinGo() { if (QIN) dutyGate(qinGo_); }   // 1023 근무 중인 사람만
     function qinGo_() {
       if (!QIN) return;
@@ -17246,12 +17406,10 @@ video {
       /* 1029 MJ '누르면 바로 끝난 것처럼' — 창을 먼저 닫고 입고는 뒤에서 (같은 입고는 서버가 두 번 안 넣음) · 안 되면 무엇이 안 됐는지 알림 */
       qinClose(); RY_IVL = null; if (custom) QIN_EXTRA = null;
       showToast('✓ ' + name + ' ' + n + '개 입고했어요' + (q.row ? '' : ' · 새 상품 등록'), 3200);
-      google.script.run.withSuccessHandler(function (r) {
-        if (!r || !r.success) { alert('[' + name + '] ' + n + '개 입고가 저장되지 않았어요: ' + (r && r.message || '') + '\n검색해서 [📦 바로 입고]를 다시 눌러 주세요.'); return; }
+      qinSend({ name: name, row: q.row || 0, qty: n, reason: why, custom: custom, photo: q.photo, isNew: !q.row, prodPhoto: q.row ? '' : q.photo }, '[' + name + '] ' + n + '개', function () {
         try { if (!q.row) ryCatLoad(true); } catch (e) {}
         try { loadAllData(true, true, true); } catch (e) {}
-      }).withFailureHandler(function (e) { alert('[' + name + '] ' + n + '개 입고가 저장되지 않았어요: ' + (e && e.message ? e.message : e) + '\n검색해서 [📦 바로 입고]를 다시 눌러 주세요.'); })
-        .quickInbound({ name: name, row: q.row || 0, qty: n, reason: why, custom: custom, photo: q.photo, isNew: !q.row, prodPhoto: q.row ? '' : q.photo }, currentSelectedMember);   /* 1109 새 상품은 찍은 사진을 상품 사진으로도 (듀얼소닉 알토 사진 빠짐 → 사진 넣으려다 입고 3번) */
+      });   /* 1109 새 상품은 찍은 사진을 상품 사진으로도 (듀얼소닉 알토 사진 빠짐 → 사진 넣으려다 입고 3번) */
     }
     /* ═══ 1113 MJ '입고를 잘못했을 때 삭제하거나 수정할 수 있게' — 입고내역 '📦 주문 없이 입고' 줄 [수정]·[삭제] → 서버 editQuickInbound
        누가: 입고한 본인(그날만) · 관리약사·팀장·물류관리자(언제나 · 서버 dutyAdm_ 가 최종 판단) · 주문 입고는 그대로 [⏪ 되돌리기]
@@ -24185,6 +24343,21 @@ html body [lang=ja],html body [lang=zh]{word-break:normal!important;line-break:s
 #rlSheet .rl-archb{margin-top:10px;width:100%;min-height:44px;border-radius:14px!important;border:1px solid #E4E7EC;background:#fff;color:#475467;font-size:14px;font-weight:700}
 #dtPop,#dtNote{border-color:#B2CCFF!important}
 #dvPop{pointer-events:auto;background:#fff;border:1px solid #B2CCFF;box-shadow:0 12px 32px rgba(16,24,40,.18)!important;display:flex!important;align-items:center;gap:10px;padding:8px 8px 8px 14px!important;border-radius:16px!important}#dvPop[hidden]{display:none!important}#dvPop .tp-txt{flex:1;min-width:0}#dvPop .tp-txt p{margin:2px 0 0;font-size:12.5px;color:#475467;line-height:1.4}#dvPop .tp-no{background:#F2F4F7!important;color:#344054!important}
+#npqPop{pointer-events:auto;background:#fff;border:1.5px solid #FEC84B;box-shadow:0 12px 32px rgba(16,24,40,.18)!important;display:flex!important;align-items:center;gap:10px;padding:8px 8px 8px 14px!important;border-radius:16px!important}#npqPop[hidden]{display:none!important}#npqPop .tp-txt{flex:1;min-width:0}#npqPop .tp-go{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:12px;color:#fff;font-weight:800}
+.npq-th{display:flex;align-items:center;gap:4px;margin:6px 0 2px}.npq-th img,.npq-th i{width:28px;height:28px;border-radius:6px;object-fit:cover;flex:none;font-style:normal;background:#FFFAEB;display:inline-flex;align-items:center;justify-content:center}#npqPop .tp-txt p{margin:2px 0 0;font-size:12.5px;color:#475467;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npqDim{position:fixed;inset:0;z-index:10055;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center}#npqBox{background:#fff;width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overscroll-behavior:contain}@media(min-width:720px){#npqDim{align-items:center}#npqBox{border-radius:20px}}
+.npq-r{border:1.5px solid #FEC84B;background:#FFFCF5;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:grid;gap:8px}.npq-r .bcf-top img,.npq-r .bcf-top .inv-noimg{width:72px;height:72px}
+.npq-nm{width:100%;min-height:48px;border:1.5px solid #D0D5DD;border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box}.npq-cat{font-size:12.5px;color:#155EEF}.npq-cat:empty{display:none}
+.npq-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}.npq-act button,.npq-have button{min-height:48px;border-radius:12px;border:1.5px solid #D0D5DD;background:#fff;font-size:15px;font-weight:800;color:#344054}.npq-act .npq-ok,.npq-have .npq-ok{border:0;background:#155EEF;color:#fff}
+.npq-have{display:grid;gap:6px;background:#ECFDF3;border-radius:12px;padding:10px;font-size:14px;color:#05603A}
+.npq-back{justify-self:start;min-height:36px;border:0;background:none;color:#667085;font-size:13px;text-decoration:underline;padding:0 4px}
+.npq-lk{display:grid;gap:6px}.npq-ct{display:flex;align-items:center;gap:6px;font-size:14px;color:#1849A9}.npq-ct input{width:20px;height:20px}
+.npq-teach{border:1.5px dashed #D0D5DD;border-radius:14px;padding:10px 12px;margin:6px 0 0}.npq-teach summary{font-weight:800;font-size:15px;cursor:pointer;min-height:32px}.npq-teach summary small{font-weight:500;color:#667085;margin-left:6px;font-size:12.5px}
+.npq-trow{display:flex;gap:6px;margin:8px 0}.npq-trow input{flex:1;min-width:0;min-height:48px;border:1.5px solid #D0D5DD;border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box}.npq-trow button{width:52px;min-height:48px;border:1px solid #155EEF;border-radius:12px;background:#fff;font-size:20px}
+.bx-lnk{min-height:40px;border:0;background:none;color:#155EEF;font-size:14px;font-weight:700;text-decoration:underline;padding:0 6px}.bx-lnks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 0 6px}
+.bx-sb{margin-top:6px}.bx-sb .bx-ok{margin:0 0 6px}.bx-sb2{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.bx-r .bx-new{flex-direction:column;align-items:flex-start;border:1.5px dashed #FDB022;background:#FFFAEB;font-weight:800;color:#93370D;font-size:15px}.bx-new small{font-weight:500;color:#B54708;font-size:12.5px}
+.bx-itu img{border:2px solid #FEC84B}.bx-gu{border-color:#FEC84B;background:#FFFCF5}
 html.dv-lock,html.dv-lock body{overflow:hidden!important}
 #dvGate{position:fixed;inset:0;z-index:2147483000;background:#F7F8FA;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(48px,env(safe-area-inset-top)) 16px 32px}
 #dvGate .dv-card{width:min(440px,100%);background:#fff;border:1px solid #EAECF0;border-radius:20px;padding:28px 20px 20px;box-shadow:0 12px 32px rgba(16,24,40,.08);text-align:left}

@@ -97,12 +97,13 @@
     function go() { if (done) return; if (document.hidden) return; done = true; clearTimeout(t); document.removeEventListener('visibilitychange', go); f(); }
     document.addEventListener('visibilitychange', go);   // 폰에서 앱이 뒤로 가 있으면 타이머가 멈추니, 다시 보이면 바로
   }
-  function send(fn, args, ok, fail, uo, n, rid) {
+  function send(fn, args, ok, fail, uo, n, rid, t0) {
     if (fn === 'getWebAppUrl') { setTimeout(function () { ok && ok(location.origin + location.pathname, uo); }); return; }   /* 전용 링크는 이 화면 주소로 */
     if (locked || !(k || vv)) { showGate(); return; }
     n = n || 0;
     if (!rid && !/^(get|list|search)/.test(fn)) rid = newRid();   // 읽기는 번호 없이 (다시 해도 안전)
-    var again = function (e) { if (n >= RETRY_MS.length) { if (fail) fail(e, uo); else console.error(fn, e); return; } later(RETRY_MS[n], function () { send(fn, args, ok, fail, uo, n + 1, rid); }); };
+    t0 = t0 || Date.now();   /* 1202 G1 폰이 잠겨 몇 시간 뒤 다시 보내는 건 그만 (서버 같은 번호 기억 = 6시간) → 실패로 알리고 사람이 입고내역 확인 */
+    var again = function (e) { if (n >= RETRY_MS.length || Date.now() - t0 > 5 * 3600e3) { if (fail) fail(e, uo); else console.error(fn, e); return; } later(RETRY_MS[n], function () { send(fn, args, ok, fail, uo, n + 1, rid, t0); }); };
     post(fn, args, k, 0, rid).then(function (j) {
       if (j && j.__auth) { locked = true; showGate(j.__err); return; }
       if (j && j.__ro) { roToast(); return; }   // 보기 전용 — 저장 안 됨 (실패 창 대신 안내 한 번)
