@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx5yknoo">
+  <meta name="ry-build" content="mx63gy4a">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -9231,7 +9231,7 @@ video {
       if (r <= 0) return scStamp(m.tv, m.dg, se, m.s && m.s.kind === 'item') + (se === 'newyear' ? '<b class="sc-tc win">🎆</b>' : '');
       return r <= 3 ? '<b class="sc-tc near">' + (se === 'xmas' ? '❄️ ' + r + '개만 더면 눈사람!' : '🔥 ' + r + '개만 더!') + '</b>' : '<b class="sc-tc go">오늘 ' + r + '개 남음</b>';
     }
-    function scShort(l) { l = String(l || ''); if (/^세트\s*전체/.test(l)) return '전체'; if (/total/i.test(l)) return '토탈'; if (/smart/i.test(l)) return '스마트'; var m = (l.match(/[가-힣]+/g) || []).filter(function (w) { return !/종$/.test(w); }); return (m.length ? m[m.length - 1] : l).slice(0, 3); }
+    function scShort(l) { l = String(l || ''); if (/^세트\s*전체/.test(l)) return '전체'; if (/total/i.test(l)) return '토탈'; if (/smart/i.test(l)) return '스마트'; var dz = l.match(/\d+\s*days/i); if (dz) return dz[0].replace(/\s+/g, '').toLowerCase(); /* 1202 MJ '프로그 말고 7days' */ var m = (l.match(/[가-힣]+/g) || []).filter(function (w) { return !/종$/.test(w); }); return (m.length ? m[m.length - 1] : l).slice(0, 3); }
     function scWxCls(w) { var c = +w[0], k = c <= 1 ? 'sun' : c === 2 ? 'part' : c === 45 || c === 48 ? 'fog' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 51 ? 'rain' : 'cloud'; return ' wx-' + k + (+w[1] <= 5 ? ' cold' : ''); }   /* 1109 날씨 = 칸 배경 · 최고 5° 이하 = 추운 날(얼음 테두리) */
     function scWxIc(c) { c = +c; return c <= 1 ? ['☀️', '맑음'] : c === 2 ? ['⛅', '구름 조금'] : c === 3 ? ['☁️', '흐림'] : c === 45 || c === 48 ? ['🌫️', '안개'] : (c >= 71 && c <= 77) || c === 85 || c === 86 ? ['❄️', '눈'] : c >= 95 ? ['🌧️', '뇌우'] : c >= 51 ? ['🌧️', c <= 57 ? '이슬비' : '비'] : ['☁️', '흐림']; }
     function scWxGet() { if (!SC.wx) { try { SC.wx = JSON.parse(localStorage.getItem('ry_sc_wx') || 'null'); } catch (e) {} if (!SC.wx || !SC.wx.d) SC.wx = { d: {}, at: 0 }; } return SC.wx; }   /* {d: {날짜: [날씨코드, 최고, 최저, 강수mm]}, at} */
