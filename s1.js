@@ -237,7 +237,11 @@
   }
   function hgSpot(el) {   // 1202 MJ '검색바를 판매목표보다 위쪽에' → 검색창 바로 아래 (검색창이 없으면 예전처럼 응원 줄 아래 · 본문 맨 위)
     var mn = slot(), say = D.getElementById('ryHeatSay'); if (!mn) return;
-    var sb = mn.querySelector(':scope > .ry25-search'); if (sb) { if (el.previousSibling !== sb) mn.insertBefore(el, sb.nextSibling); return; }
+    var sb = mn.querySelector(':scope > .ry25-search');
+    if (sb) {   // 1202 MJ '세트담당이 판매목표 위 검색바 밑으로' → 검색창 · 세트 담당 · 판매목표 순
+      var sd = D.getElementById('sdCard'); if (sd && sd.parentNode === mn && sd.previousSibling !== sb) mn.insertBefore(sd, sb.nextSibling);
+      var at = sd && sd.parentNode === mn ? sd : sb; if (el.previousSibling !== at) mn.insertBefore(el, at.nextSibling); return;
+    }
     if (say && say.parentNode === mn) { if (el.previousSibling !== say) mn.insertBefore(el, say.nextSibling); }
     else if (el.parentNode !== mn) mn.insertBefore(el, mn.firstChild);
   }
