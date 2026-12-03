@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx6zz344">
+  <meta name="ry-build" content="mx75rfa8">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -11558,7 +11558,7 @@ video {
         }
         err.textContent = msg; err.classList.add('on'); showToast(name + ' 등록 못 했어요');
       };
-      closeNewProduct(); showToast('⏳ ' + name + ' 등록하는 중이에요' + (snap.req ? ' · 끝나면 1차 검토에 바로 떠요' : ''), 3000);   /* 1103 MJ '등록하고 1차 검토로 오게 했는데 안 떠' — 끝나기 전 '들어갔어요'라고 해서 헷갈림 */   // 1029 MJ '누르면 바로 끝난 것처럼' (뒤에서 등록, 안 되면 창을 다시 엶)
+      var npK = 'np' + Date.now(); closeNewProduct(); ryProgStart(npK, '새 상품 등록하는 중 · ' + String(name).split('\n')[0].slice(0, 18) + (snap.req ? ' · 끝나면 1차 검토에' : ''), 'np');   /* 1203 MJ '새 상품 등록할 때도 사진 등록처럼 진행률 — 언제 끝나는지' (옛 '⏳ 등록하는 중' 토스트 대신) */   /* 1103 MJ '등록하고 1차 검토로 오게 했는데 안 떠' — 끝나기 전 '들어갔어요'라고 해서 헷갈림 */   // 1029 MJ '누르면 바로 끝난 것처럼' (뒤에서 등록, 안 되면 창을 다시 엶)
       var NP_PL = {
           name: name,
           boxRef: document.getElementById('npBox').value.trim(),
@@ -11579,7 +11579,7 @@ video {
       var npDone = function () { try { localStorage.removeItem('ry_np_pending'); } catch (eR) {} };
       google.script.run
         .withSuccessHandler(function (res) {
-          npDone();
+          npDone(); ryProgDone(npK, !!(res && res.success !== false), res && res.success !== false ? '등록했어요' : '등록 못 했어요');
           if (!res || res.success === false) { reopen((res && res.message) ? res.message : '등록에 실패했어요.'); return; }
           if (res.requested) ry25TrackRequest(res.rowNumber, res.name, parseInt(document.getElementById('npQty').value, 10) || 1);   /* 0925: 하단 요약 바 */
           closeNewProduct();
@@ -11591,7 +11591,7 @@ video {
           loadAllData(true, true, true);
         })
         .withFailureHandler(function (e) {
-          npDone();
+          npDone(); ryProgDone(npK, false, '등록 못 했어요');
           reopen('등록되지 않았어요 — 적은 내용 그대로 다시 등록하기를 눌러 주세요. (' + (e && e.message || '') + ')');
         })
         .addNewProduct(NP_PL);
@@ -11614,13 +11614,14 @@ video {
       }
       if (!ryAsk('⏳ 새 상품 등록이 끝나지 않았어요\n\n[' + pd.pl.name + ']\n\n앱이 중간에 새로 고쳐져서 서버에 못 갔어요. 지금 다시 등록할까요?' + (pd.pl.photo ? '' : '\n(사진은 다시 찍어 주세요)'), npPendingCheck, { ok: '다시 등록' })) return;   /* ryAsk 는 먼저 false 를 돌려주고 [다시 등록]을 누르면 이 함수를 다시 부름 · 안 누르면 1시간 뒤 저절로 지워짐 */
       try { localStorage.removeItem('ry_np_pending'); } catch (e) {}
-      showToast('⏳ ' + pd.pl.name + ' 다시 등록하는 중이에요', 3000);
+      var npK2 = 'np' + Date.now(); ryProgStart(npK2, '새 상품 다시 등록하는 중 · ' + String(pd.pl.name).slice(0, 18), 'np');   // 1203 진행 카드
       google.script.run.withSuccessHandler(function (res) {
+        ryProgDone(npK2, !!(res && res.success !== false), res && res.success !== false ? '등록했어요' : '등록 못 했어요');
         if (!res || res.success === false) { alert('등록 못 했어요: ' + ((res && res.message) || '') + '\n새 상품 등록에서 다시 해 주세요.'); return; }
         showToast('✓ ' + res.name + ' 등록했어요' + (res.requested ? ' · 1차 검토에 올라왔어요' : ''), 3000);
         try { if (RY_CAT && RY_CAT.items) RY_CAT.items.push({ rowNumber: res.rowNumber, name: res.name, category: res.category || '', imgUrl: (res.photo && res.photo.ok && res.photo.url) || '', uses: res.uses || [], note: '', sales15: '-', status: res.requested ? 'REVIEW' : 'IDLE' }); } catch (eC) {}
         loadAllData(true, true, true);
-      }).withFailureHandler(function (e) { alert('등록 못 했어요: ' + (e && e.message || '') + '\n새 상품 등록에서 다시 해 주세요.'); }).addNewProduct(pd.pl);
+      }).withFailureHandler(function (e) { ryProgDone(npK2, false, '등록 못 했어요'); alert('등록 못 했어요: ' + (e && e.message || '') + '\n새 상품 등록에서 다시 해 주세요.'); }).addNewProduct(pd.pl);
     }
     setTimeout(function () { try { if (currentSelectedMember) npPendingCheck(); } catch (e) {} }, 6000);
 
@@ -18065,7 +18066,7 @@ video {
     }
     /* 1103 MJ '바뀌고 있는지 아닌지 잘 모르겠어 · 진행 상태가 필요한 건 다' — 위쪽 떠 있는 진행 카드 (몇 %·남은 시간·막대) · 여러 개면 쌓임
        ryProgStart(key, 제목, kind[, 예상ms]) → ryProgDone(key, 성공?, 끝 문구) · 걸린 시간은 kind 별로 기억해서 다음 예상에 씀 */
-    var RYP = {}, RYP_DEF = { ph: 8000, set: 8000, ava: 6000, inv: 12000, s15: 9000, edu: 7000, web: 6000 };
+    var RYP = {}, RYP_DEF = { ph: 8000, set: 8000, ava: 6000, inv: 12000, s15: 9000, edu: 7000, web: 6000, np: 15000 };
     function rypEst(kind) { var v = 0; try { v = +localStorage.getItem('ry_pg_' + kind) || 0; } catch (e) {} return v || RYP_DEF[kind] || 8000; }
     function rypDraw() {   // 카드는 한 번 만들고 글자·막대만 바꿈 (매번 새로 그리면 나타나는 효과가 계속 다시 돌아서 흐려 보였음)
       var box = document.getElementById('ryProg'); if (!box) { box = document.createElement('div'); box.id = 'ryProg'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
