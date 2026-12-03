@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx7a2nen">
+  <meta name="ry-build" content="mx7b2te4">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -5117,6 +5117,19 @@ html:not(#q):not(#w):not(#e) body:not(#r) #globalSearchInput{padding-right:168px
 <style>/* 1203 MJ '지연 탭 필요 없을 것 같아' — 입고 대기 10일 넘으면 자동 품절(@773)이라 지연(7일↑) 칸 숨김 · 남은 3칸(입고내역·품절·도구)을 한 줄 3칸으로 */
 html:not(#q):not(#w):not(#e):not(#t) body:not(#r):not(#y) #tabBtnDelayed{display:none!important}
 html:not(#q):not(#w):not(#e):not(#t) body:not(#r):not(#y) #subtabTray{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+</style>
+<style>/* 1203 MJ '물류 파이프라인 좀 더 심플하게 — 칸이 너무 커' : 아이콘 왼쪽·글자 2줄(이름·숫자), 설명 줄·단계 칩 숨김 → 높이 PC 179→103 · 폰 240→166 */
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-pipe-h,html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-stage,html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #subtabTray .subtab small,html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #subtabTray .subtab .st-h{display:none!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-pipes{padding:6px!important;gap:6px!important;border-radius:16px!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-pipe{display:grid!important;grid-template-columns:auto 1fr!important;grid-template-rows:auto auto!important;column-gap:10px!important;row-gap:0!important;align-items:center!important;justify-items:start!important;text-align:left!important;padding:10px 14px!important;min-height:0!important;height:auto!important;border-radius:12px!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-pipe-top{grid-row:1/3!important;grid-column:1!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-pipe-top svg{width:20px!important;height:20px!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-pipe-l{grid-column:2!important;grid-row:1!important;font-size:12px!important;line-height:1.2!important;margin:0!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-pipe-n{grid-column:2!important;grid-row:2!important;font-size:20px!important;line-height:1.15!important;margin:0!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-arrow{width:14px!important;min-width:14px!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #subtabTray{padding:6px!important;gap:6px!important;align-self:stretch!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #subtabTray .subtab{min-height:0!important;padding:8px 10px!important;flex-direction:row!important;gap:6px!important}
+html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) .ry25-st-h{display:none!important}
 </style>
 <style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — ~/bin/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
 *, ::before, ::after {
