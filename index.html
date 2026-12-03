@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx7bd0fu">
+  <meta name="ry-build" content="mx7bzhe6">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -6860,7 +6860,7 @@ video {
       </div>
       <div id="subtabTray" role="group" aria-label="운영 현황">
         <button type="button" id="tabBtnHistory" onclick="switchTab('history')" class="subtab">
-          <svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span class="ry25-st-l">입고내역</span><span id="tabHistoryBadge" class="subtab-badge">0</span><span class="ry25-st-h">완료 기록</span>
+          <svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span class="ry25-st-l">오늘 입고</span><span id="tabHistoryBadge" class="subtab-badge">0</span><span class="ry25-st-h">완료 기록</span>
         </button>
         <button type="button" id="tabBtnSoldOut" onclick="switchTab('soldOut')" class="subtab">
           <svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span class="ry25-st-l">품절</span><span id="tabSoldOutBadge" class="subtab-badge">0</span><span class="ry25-st-h">긴급 확인</span>
@@ -13047,7 +13047,11 @@ video {
         IN_MEMO_ITEMS = [];
         refreshInMemos(false);
         const badgeEl = document.getElementById('tabHistoryBadge');
-        setSubBadge('tabHistoryBadge', allItems.length, false);
+        (function () {   /* 1203 MJ '입고내역 2391은 의미 없어 — 오늘 입고된 상품 종류 수' */
+          var t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ''), seen = {};
+          allItems.forEach(function (it) { if (String(it.inboundDate || '').replace(/\D/g, '').slice(0, 8) === t) seen[String(it.name || '').split('\n')[0].replace(/\s+/g, '')] = 1; });
+          setSubBadge('tabHistoryBadge', Object.keys(seen).length, false);
+        })();
 
         const container = document.getElementById('historyGroupContainer');
         const emptyMsg = document.getElementById('historyEmpty');
