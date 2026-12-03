@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx63gy4a">
+  <meta name="ry-build" content="mx6xe303">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -15282,7 +15282,12 @@ video {
     function invQtyNow(l) { return Number(l.bundle ? l.qty : (l.appQty != null ? l.appQty : l.qty)) || 0; }
     function invQtyEditHtml(r, l, j, i) {
       if (r.wrongStore || (l.doneName && !l.doneSkip)) return '';
-      return '<span class="inv-qe">입고 수량 <input type="number" inputmode="numeric" min="1" max="99999" value="' + invQtyNow(l) + '" aria-label="입고 수량" onclick="event.stopPropagation()" onfocus="this.select()" onkeydown="if (event.key === \'Enter\') { event.preventDefault(); this.blur(); }" onchange="invQtyEdit(' + j + ',' + i + ',this.value)">' + escapeHtml(l.unit || '개') + (l.qtyEdited ? '<small>✏️ 고침</small>' : '') + '</span>';
+      var rd = l.qtyRead != null ? l.qtyRead : l.qty, now = invQtyNow(l);   /* 1203 MJ '명세서 읽기로 했어도 수량은 변경 가능하게' — 숫자 누름 → 큰 수량판 */
+      return '<button type="button" class="inv-qb' + (l.qtyEdited ? ' ed' : '') + '" aria-label="입고 수량 ' + now + ' 고치기" onclick="event.preventDefault(); event.stopPropagation(); invQtyPad(' + j + ',' + i + ')"><span>입고 수량</span><b>' + now + '</b>' + escapeHtml(l.unit || '개') + (l.qtyEdited ? '<small>명세서 ' + escapeHtml(String(rd)) + ' → ' + now + ' (' + escapeHtml(l.qtyBy || '고침') + ')</small>' : '') + '<i>✏️ 고치기</i></button>';
+    }
+    function invQtyPad(j, i) {
+      var l = INVS[j] && INVS[j].lines[i]; if (!l) return;
+      ryQtyPad({ t: String(l.appName || l.name || '').split('\n')[0], sub: '명세서 수량 ' + (l.qtyRead != null ? l.qtyRead : l.qty) + (l.unit || '개'), v: invQtyNow(l), o: l.qtyRead != null ? l.qtyRead : l.qty, ol: '명세서', u: l.unit || '개' }, function (n) { invQtyEdit(j, i, n); });
     }
     function invQtyEdit(j, i, v) {
       var l = INVS[j] && INVS[j].lines[i], n = parseInt(String(v).replace(/[^0-9]/g, ''), 10); if (!l) return;
@@ -15290,7 +15295,7 @@ video {
       if (n === invQtyNow(l)) return;
       if (l.qtyRead == null) l.qtyRead = l.qty;   // 명세서에서 읽은 숫자는 남겨 둠
       if (l.bundle) l.qty = n; else { l.qty = n; l.appQty = n; l.packK = 0; }   // 고친 숫자 = 실제로 온 앱 단위 수량
-      l.qtyEdited = n;
+      l.qtyEdited = n; l.qtyBy = currentSelectedMember;   // 1203 누가 고쳤는지
       var oq = parseFloat(String(l.orderQty || '').replace(/[^0-9.]/g, '')) || 0; l.qtyOk = oq > 0 && n === oq;
       invSave(); invRender(); invCount();
       showToast('수량을 ' + n + (l.unit || '개') + '로 고쳤어요' + (oq && n !== oq ? ' · 주문 ' + oq + '과 달라서 온 수량으로 입고돼요' : ''), 2600);
@@ -16310,7 +16315,7 @@ video {
       dm.classList.add('on'); sh.classList.add('on'); if (!ib) ryLockScroll(true);   /* 입고하기 창이 이미 잠가 둠 — 여기서 풀면 안 됨 */
       ryScanMsg(ib ? '상품 바코드를 하나씩 찍어 주세요 · 이어서 여러 개 찍고 [닫기] → 수량 적고 [입고확인]' : '상품 바코드를 네모 안에 비춰 주세요');
       var inp = document.getElementById('scanIn'); inp.value = '';
-      RY_SCAN.pick = null; ryScanPickDraw(); if (RY_SCAN.mode === 'box') { ryScanMsg('박스 안 상품 바코드를 하나 찍어 주세요 → 수량'); RY_SCAN.lastT = Date.now(); boxScanBar(); }   /* 1202 방금 찍은 박스가 아직 화면에 있으면 1.5초 빠져야 다시 셈 */ if (RY_SCAN.mode === 'rcv') { ryScanMsg('상품 바코드를 하나씩 찍어 주세요 · 주문 있는 건 찍는 순간 입고돼요'); RCV.view = ''; rcvDraw(); rcvqLoad(); }
+      RY_SCAN.pick = null; ryScanPickDraw(); var bxs = document.getElementById('bxSteps'); if (bxs) bxs.hidden = RY_SCAN.mode !== 'box'; if (RY_SCAN.mode === 'box') { ryScanMsg('박스 안 상품 바코드를 하나 찍어 주세요 → 수량'); RY_SCAN.lastT = Date.now(); BOX.done = null; BOX.view = ''; boxScanBar(); }   /* 1202 방금 찍은 박스가 아직 화면에 있으면 1.5초 빠져야 다시 셈 */ if (RY_SCAN.mode === 'rcv') { ryScanMsg('상품 바코드를 하나씩 찍어 주세요 · 주문 있는 건 찍는 순간 입고돼요'); RCV.view = ''; rcvDraw(); rcvqLoad(); }
       var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
       if (coarse) ryScanCam(); else { document.getElementById('scanCam').hidden = true; document.getElementById('scanCamBtn').hidden = false; setTimeout(function () { inp.focus(); }, 60); }   /* PC = 스캐너 칸에 커서 · 카메라는 버튼으로 */
     }
@@ -16489,14 +16494,14 @@ video {
     /* ═══ 1201 MJ '그냥 그 물건 하나 찍고 박스 안 수량 적어서 입고 끝 · 다음 박스' — 📦 박스 입고
        찍기(또는 이름 검색) → 수량판(숫자 · [방금 그 수] · [1박스]) → 그 자리에서 입고 (서버 boxAdd: op 번호로 두 번 안 들어감 · 여러 폰 같이 더하기만)
        주문 있는 상품은 합계가 주문 수량에 닿으면 자동 입고완료 · 오늘 받은 것 목록은 모든 폰이 같이 봄(5초마다) · 내 것만 되돌리기 ═══ */
-    var BOX = { on: false, it: null, q: '', box: 1, prevBox: 0, rows: [], ord: {}, pend: [], t: 0, s: '', pick: null, msg: '', code: '', last: null, refT: 0, codes: {}, carton: null, ctPend: '', nq: [], snap: '' };
+    var BOX = { on: false, it: null, q: '', box: 1, prevBox: 0, rows: [], ord: {}, pend: [], t: 0, s: '', pick: null, msg: '', code: '', last: null, refT: 0, codes: {}, carton: null, ctPend: '', nq: [], snap: '', done: null, view: '', sess: 0, mine: {}, nT: 0, nS: '', nOn: false };
     function boxDayStr() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
     function boxSave() { try { localStorage.setItem('ry_box', JSON.stringify({ d: boxDayStr(), m: currentSelectedMember, box: BOX.box, pend: BOX.pend })); } catch (e) {} }
     function boxLoad() { try { var x = JSON.parse(localStorage.getItem('ry_box') || 'null') || {}; BOX.pend = x.pend || []; BOX.box = x.d === boxDayStr() && x.m === currentSelectedMember ? x.box || 1 : 1; } catch (e) { BOX.pend = []; } }
     function boxOpen() {
       if (!checkMemberSelectedOrAlert()) return;
       try { ryCatLoad(); } catch (e) {}
-      boxLoad(); BOX.on = true; BOX.it = null; BOX.pick = null; BOX.msg = ''; BOX.s = ''; BOX.ctPend = ''; BOX.last = null;
+      boxLoad(); BOX.on = true; BOX.it = null; BOX.pick = null; BOX.msg = ''; BOX.s = ''; BOX.ctPend = ''; BOX.last = null; BOX.done = null; BOX.view = ''; BOX.sess = 0;
       var d = document.getElementById('boxDim');
       if (!d) { d = document.createElement('div'); d.id = 'boxDim'; d.innerHTML = '<div id="boxBox" role="dialog" aria-modal="true" aria-label="박스 입고"></div>'; document.body.appendChild(d); }
       ryLockScroll(true); boxDraw(); boxPull(); BOX.pend.forEach(function (e) { e.tries = 0; boxPost(e); });
@@ -16504,7 +16509,7 @@ video {
       ryScanOpen('box');   /* 1202 D2 [박스 입고] 누르면 카메라 바로 (같은 탭 안 — 카메라 허용 그대로) */
     }
     function boxClose() {
-      BOX.on = false; clearInterval(BOX.t); var d = document.getElementById('boxDim'); if (d) d.remove();
+      BOX.on = false; clearInterval(BOX.t); clearTimeout(BOX.nT); BOX.nS = ''; var d = document.getElementById('boxDim'); if (d) d.remove(); var bs = document.getElementById('bxSteps'); if (bs) bs.hidden = true;
       if (!RY_SCAN.mode) ryScanStop();   /* 1202 D1 켜 둔 카메라 끄기 */
       if (!document.getElementById('invDim')) ryLockScroll(false);
     }
@@ -16564,13 +16569,115 @@ video {
       if (it.unk) e = { op: op, unk: 1, code: it.code, photo: it.photo || '', pos: it.pos || '', hint: it.name || '', n: boxUnkName(it), k: boxUnkKey(it.code, op), q: q, box: BOX.box, by: currentSelectedMember, t: new Date().toTimeString().slice(0, 5), st: 'send' };
       else { e = { op: op, r: it.rowNumber, n: it.name, k: boxKey(it.name), q: q, box: BOX.box, by: currentSelectedMember, code: BOX.code || '', t: new Date().toTimeString().slice(0, 5), st: 'send' }; if (BOX.carton) { e.carton = BOX.carton.c; e.cq = q; } }
       BOX.pend.push(e); BOX.last = { n: it.unk ? '🆕 ' + boxUnkName(it) : boxNm(it.name).a, q: q, box: BOX.box };
+      e.img = it.unk ? '' : invImgOf(it); BOX.mine[op] = e; BOX.done = e; BOX.sess++;   /* 1203 MJ '확인창이 없어서 헷갈려' → 성공 카드 + [다음 박스 찍기]·[입고 끝내기] */
       BOX.prevBox = BOX.box; BOX.box++;   /* 1202 D2 박스 하나 = 입고 하나 → 다음 박스로 (같은 박스면 스캐너의 작은 링크) */
-      boxSave(); BOX.it = null; BOX.carton = null; BOX.code = ''; BOX.msg = ''; boxDraw(); boxPost(e);
-      if (BOX.on) ryScanOpen('box');   /* 같은 탭 안에서 바로 카메라 (켜 둔 스트림이면 0초) */
+      boxSave(); BOX.it = null; BOX.carton = null; BOX.code = ''; BOX.msg = ''; try { if (navigator.vibrate) navigator.vibrate(60); } catch (eV) {} boxDraw(); boxPost(e);
     }
+    function boxNext() { BOX.done = null; BOX.view = ''; boxDraw(); ryScanOpen('box'); }
+    function boxFinish() { if (RY_SCAN.mode === 'box') ryScanClose(); BOX.it = null; BOX.done = null; BOX.view = 'sum'; boxDraw(); boxPull(); }   /* 1203 MJ '다음 찍을 거 없으면 닫기를 눌러야 해서 헷갈려' → 한 번에 카메라 끄고 정리 화면 */
+    /* 1203 단계 줄 ① 찍기 → ② 몇 개 → ③ 입고 (지금 단계 진하게) */
+    function boxSteps(n) {
+      var L = [BOX.sess ? '다음 박스 찍기' : '바코드 찍기', '몇 개? 숫자', '입고 누르기'];
+      return '<ol class="bx-st" aria-label="박스 입고 순서">' + L.map(function (t, i) { var k = i + 1; return '<li class="' + (k < n ? 'd' : k === n ? 'on' : '') + '"' + (k === n ? ' aria-current="step"' : '') + '><i>' + (k < n ? '✓' : '①②③'.charAt(i)) + '</i><span>' + t + '</span></li>'; }).join('') + '</ol>';
+    }
+    function boxKp(fn) { return '<div class="bx-kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'c', '0', 'del'].map(function (d) { return '<button type="button" onclick="' + fn + '(\'' + d + '\')"' + (d === 'c' || d === 'del' ? ' class="f"' : '') + '>' + (d === 'c' ? '지움' : d === 'del' ? '⌫' : d) + '</button>'; }).join('') + '</div>'; }
+    /* 1203 MJ '바코드 찍고 그냥 보고 있는 경우도' — 4초 아무것도 안 누르면 다음 누를 곳을 살짝 깜빡 (소리 없음 · 움직임 줄이기면 테두리만) */
+    function boxNudge(s) {
+      if (s && s === BOX.nS) { if (BOX.nOn) boxNudgeOn(s); return; }   /* 같은 화면을 다시 그림(5초 새로 받기) → 타이머 그대로 */
+      clearTimeout(BOX.nT); BOX.nS = s; BOX.nOn = false;
+      if (s) BOX.nT = setTimeout(function () { if (BOX.nS !== s || !BOX.on) return; BOX.nOn = true; boxNudgeOn(s); }, 4000);
+    }
+    function boxNudgeOn(s) {
+      var g = function (x) { return document.querySelector('#boxBox ' + x); }, nd = g('#boxNud'), hi = g('#boxHint');
+      if (s === 'p:') { var kp = g('.bx-kp'); if (kp) kp.classList.add('nudge'); if (hi) { hi.classList.add('nudge'); hi.textContent = '👇 박스 안에 몇 개 있는지 숫자를 눌러 주세요'; } }
+      else if (/^p:\d/.test(s)) { var go = g('#boxPadGo'); if (go) go.classList.add('nudge'); if (nd) nd.hidden = false; }
+      else if (/^d:/.test(s)) { var nx = g('.bx-next'); if (nx) nx.classList.add('nudge'); if (nd) nd.hidden = false; }
+    }
+    /* 1203 성공 카드 — 저장 상태 · 수량 고치기 · 되돌리기 · [다음 박스 찍기] · [입고 끝내기] */
+    function boxSaveSt(e) {
+      var p = BOX.pend.filter(function (x) { return x.op === e.op; })[0];
+      if (e.undone) return { c: 'u', t: '↩ 되돌렸어요' };
+      if (!p) return { c: 'ok', t: '✓ 저장됨', ok: 1 };
+      if (p.st === 'fail') return { c: 'bad', t: '⚠ 입고 안 됨 · ' + (p.msg || '다시 넣어 주세요') };
+      if (p.st === 'wait' || p.tries > 1 || Date.now() - (p.s0 || Date.now()) > 6000) return { c: 'bad', t: '⚠ 아직 안 보내짐 — 자동으로 다시 보내요' };
+      return { c: 'w', t: '저장 중…' };
+    }
+    function boxDoneHtml() {
+      var e = BOX.done, st = boxSaveSt(e), nm = e.unk ? '🆕 ' + boxUnkName(e) : boxNm(e.n).a, im = e.unk ? e.photo : e.img, js = escapeHtml(JSON.stringify(e.op));
+      return '<div class="bx-suc' + (e.undone ? ' x' : '') + '" role="status" aria-live="polite"><div class="bx-suc1">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="bx-ck">✓</i>') + '<div><b>' + escapeHtml(nm) + '</b><span>박스 ' + e.box + ' · 입고됐어요</span></div></div>'
+        + '<button type="button" class="bx-sqb" onclick="boxEditQ(' + js + ')"' + (e.undone ? ' disabled' : '') + '><b>' + e.q + '</b>개<small>' + (e.was ? e.was + '개 → ' + e.q + '개로 고침 · ' : '') + '✏️ 수량 고치기</small></button>'
+        + '<div class="bx-sst ' + st.c + '">' + escapeHtml(st.t) + (st.ok ? '<button type="button" class="bx-lnk" onclick="boxUndo(' + js + (e.unk ? ', 1' : '') + ')">되돌리기</button>' : '') + '</div></div>'
+        + '<div id="boxNud" class="bx-nud" hidden>👇 다음 박스를 까고 눌러 주세요</div>'
+        + '<button type="button" class="bx-go bx-next" onclick="boxNext()">📦 다음 박스 찍기</button>'
+        + '<button type="button" class="bx-fin" onclick="boxFinish()">✅ 입고 끝내기 <small>' + BOX.sess + '박스 넣음</small></button>';
+    }
+    /* 1203 입고 끝내기 — 오늘 내가 넣은 것 (상품·개수·박스 · 줄마다 수량 고치기·되돌리기) */
+    function boxSumHtml(me) {
+      var ids = {}, L = [];
+      BOX.rows.forEach(function (r) { ids[r.id] = 1; if (r.by === me) L.push({ id: r.id, n: boxNm(r.n).a, k: r.k, q: r.q, box: r.box, t: r.t, x: r.x }); });
+      (BOX.nq || []).forEach(function (q) { ids[q.id] = 1; if (q.by === me && (!q.st || /^처리중/.test(q.st))) L.push({ id: q.id, n: '🆕 ' + boxUnkName(q), k: boxUnkKey(q.code, q.id), q: q.qty, box: q.box, t: String(q.t).slice(11, 16), unk: 1 }); });
+      BOX.pend.forEach(function (p) { if (!ids[p.op] && p.by === me) L.push({ id: p.op, n: p.unk ? '🆕 ' + p.n : boxNm(p.n).a, k: p.k, q: p.q, box: p.box, t: p.t, unk: p.unk, pend: p.st }); });
+      L.sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
+      var K = {}, B = {}, n = 0; L.forEach(function (x) { if (x.x) return; K[x.k] = 1; B[x.box] = 1; n += x.q; });
+      var h = '<div class="bx-sum"><b>✅ 오늘 내가 넣은 것</b><div class="bx-sumn"><span><b>' + Object.keys(K).length + '</b>상품</span><span><b>' + Object.keys(B).length + '</b>박스</span><span><b>' + n + '</b>개</span></div><small>수량이 다르면 숫자를 눌러 고쳐요</small></div>';
+      h += L.length ? L.map(function (x) { var js = escapeHtml(JSON.stringify(x.id));
+        return '<div class="bx-sl' + (x.x ? ' x' : '') + '"><span><b>' + escapeHtml(x.n) + '</b><small>박스 ' + x.box + ' · ' + escapeHtml(x.t || '') + '</small></span>'
+          + (x.x ? '<i>되돌림</i>' : x.pend ? '<em>' + x.q + '개</em><i>' + (x.pend === 'fail' ? '⚠ 안 됨' : x.pend === 'wait' ? '⚠ 다시 보내는 중' : '저장 중…') + '</i>'
+            : (boxEntry(x.id) ? '<button type="button" class="bx-qn" onclick="boxEditQ(' + js + ')">' + x.q + '개 ✏️</button>' : '<em>' + x.q + '개</em>') + '<button type="button" class="bx-lnk" onclick="boxUndo(' + js + (x.unk ? ', 1' : '') + ')">되돌리기</button>') + '</div>'; }).join('')
+        : '<div class="inv-n">오늘 내가 넣은 박스가 아직 없어요</div>';
+      return h + '<button type="button" class="bx-go" onclick="boxClose()">✓ 닫기</button><button type="button" class="bx-cancel" onclick="boxNext()">📦 박스 더 받기</button>';
+    }
+    /* 1203 MJ '수량이 간혹 안 맞을 때 고치기가 어려워' — 내 오늘 줄: 숫자 누름 → 수량판(지금 수) → 저장 = 그 줄 되돌리기(취소 줄, 내 이름) + 새 수량으로 다시 넣기 (서버 그대로) */
+    function boxEntry(id) {
+      var r = BOX.rows.filter(function (x) { return x.id === id; })[0];
+      if (r && r.x) return null;
+      if (BOX.mine[id] && !BOX.mine[id].undone) return BOX.mine[id];
+      if (r && r.by === currentSelectedMember) return { op: r.id, r: r.r, n: r.n, k: r.k, q: r.q, box: r.box, by: r.by, code: '' };
+      return null;
+    }
+    function boxEditQ(id) {
+      var e = boxEntry(id);
+      if (!e) { showToast('이 줄은 여기서 못 고쳐요 · 되돌리고 다시 넣어 주세요', 2800); return; }
+      if (BOX.pend.some(function (p) { return p.op === id; })) { showToast('저장되는 중이에요 · 잠시 뒤 고쳐 주세요', 2200); return; }
+      ryQtyPad({ t: e.unk ? boxUnkName(e) : boxNm(e.n).a, sub: '박스 ' + e.box, v: e.q, o: e.q, ol: '지금' }, function (n) {
+        if (n === e.q) return;
+        var me = currentSelectedMember, ne = {}; Object.keys(e).forEach(function (k) { ne[k] = e[k]; });
+        ne.op = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); ne.q = n; ne.st = 'send'; ne.tries = 0; ne.by = me; ne.t = new Date().toTimeString().slice(0, 5); ne.was = e.q; ne.undone = false;
+        if (ne.unk) ne.k = boxUnkKey(ne.code, ne.op); if (ne.carton) ne.cq = n;
+        var ok = function (r) {
+          if (!r || !r.success) { showToast('⚠ 못 고쳤어요 · ' + ((r && r.message) || '다시 눌러 주세요'), 3000); return; }
+          e.undone = true; BOX.pend.push(ne); BOX.mine[ne.op] = ne; if (BOX.done && BOX.done.op === e.op) BOX.done = ne; boxSave();
+          showToast('✓ ' + e.q + '개 → ' + n + '개로 고쳤어요', 2400); if (BOX.on && !BOX.it) boxDraw(); boxPost(ne);
+        }, bad = function () { showToast('연결이 끊겼어요 · 다시 눌러 주세요', 2600); };
+        showToast('고치는 중…', 1500);
+        if (e.unk) google.script.run.withSuccessHandler(ok).withFailureHandler(bad).rcvqDone(me, e.op, '지움');
+        else google.script.run.withSuccessHandler(ok).withFailureHandler(bad).boxCancel(me, e.op);
+      });
+    }
+    /* 1203 공통 수량판 (명세서 줄 · 박스 줄) — 큰 숫자 · 지금 수 미리 · 원래 수 → 새 수 */
+    var QP = null;
+    function ryQtyPad(o, cb) {
+      QP = { o: o, cb: cb, q: String(o.v || ''), fresh: true };
+      var d = document.getElementById('qpDim'); if (!d) { d = document.createElement('div'); d.id = 'qpDim'; d.addEventListener('click', function (ev) { if (ev.target === d) qpClose(); }); document.body.appendChild(d); }
+      d.innerHTML = '<div id="qpBox" role="dialog" aria-modal="true" aria-label="수량 고치기"><div class="bx-hd"><h3>✏️ 수량 고치기</h3><button type="button" class="bx-x" onclick="qpClose()" aria-label="닫기">✕</button></div>'
+        + '<div class="qp-t"><b>' + escapeHtml(o.t || '') + '</b>' + (o.sub ? '<small>' + escapeHtml(o.sub) + '</small>' : '') + '</div><div class="qp-o" id="qpO"></div>'
+        + '<div class="bx-qd"><span id="qpQ">0</span><small>' + escapeHtml(o.u || '개') + '</small></div>' + boxKp('qpKey')
+        + '<button type="button" id="qpGo" class="bx-go" onclick="qpSave()">저장</button></div>';
+      qpDraw();
+    }
+    function qpKey(d) { if (!QP) return; if (QP.fresh && /\d/.test(d)) QP.q = ''; QP.fresh = false; if (d === 'del') QP.q = QP.q.slice(0, -1); else if (d === 'c') QP.q = ''; else if (QP.q.length < 5) QP.q = (QP.q + d).replace(/^0+/, ''); qpDraw(); }
+    function qpDraw() {
+      if (!QP) return; var o = QP.o, u = o.u || '개', q = document.getElementById('qpQ'), go = document.getElementById('qpGo'), ob = document.getElementById('qpO');
+      q.textContent = QP.q || '0'; q.className = QP.q ? '' : 'z'; go.disabled = !QP.q; go.textContent = QP.q ? '✓ ' + QP.q + u + '로 저장' : '수량을 눌러 주세요';
+      ob.innerHTML = o.o != null ? escapeHtml(o.ol || '원래') + ' ' + escapeHtml(String(o.o)) + ' → <b>' + escapeHtml(QP.q || '0') + '</b>' + escapeHtml(u) + (QP.fresh ? ' <small>숫자를 누르면 새로 적어요</small>' : '') : '';
+    }
+    function qpSave() { var n = QP && parseInt(QP.q, 10); if (!(n > 0)) return; var cb = QP.cb; qpClose(); cb(n); }
+    function qpClose() { var d = document.getElementById('qpDim'); if (d) d.remove(); QP = null; }
     function boxSameBox() { if (BOX.prevBox) { BOX.box = BOX.prevBox; BOX.prevBox = 0; boxSave(); } boxScanBar(); boxDraw(); }
     function boxScanBar() {   /* 1202 스캐너 아래: 방금 입고 + 같은 박스 링크 + 이름으로 찾기 */
       var b = document.getElementById('scanList'); if (!b || RY_SCAN.mode !== 'box') return;
+      var top = document.getElementById('bxSteps'); if (!top) { top = document.createElement('div'); top.id = 'bxSteps'; var hd = document.querySelector('#scanSheet .ava-head'); hd.parentNode.insertBefore(top, hd.nextSibling); }
+      top.hidden = false; top.innerHTML = boxSteps(1) + (BOX.sess ? '<button type="button" class="bx-fin" onclick="boxFinish()">✅ 입고 끝내기 <small>' + BOX.sess + '박스 넣음 · 다음 박스 없으면</small></button>' : '');   /* 1203 끝낼 때 [닫기] 말고 이 버튼 */
       var L = BOX.last, h = '<div class="bx-sb">';
       if (L) h += '<div class="bx-ok">✓ <b>' + escapeHtml(String(L.n).slice(0, 24)) + '</b> ' + L.q + '개 입고 <small>박스 ' + L.box + '</small></div>';
       h += '<div class="bx-sb2"><span class="bx-no">지금 박스 ' + BOX.box + '</span>' + (BOX.prevBox ? '<button type="button" class="bx-lnk" onclick="boxSameBox()">같은 박스예요 (박스 ' + BOX.prevBox + ' 그대로)</button>' : '') + '<button type="button" class="bx-lnk" onclick="ryScanClose(); setTimeout(function () { var s = document.querySelector(\'.bx-s\'); if (s) s.focus(); }, 80)">🔎 바코드 없으면 이름으로</button></div></div>';
@@ -16578,9 +16685,10 @@ video {
     }
     function boxPost(e) {
       e.st = 'send'; e.tries = (e.tries || 0) + 1;
+      if (!e.s0) { e.s0 = Date.now(); setTimeout(function () { if (BOX.pend.indexOf(e) >= 0 && BOX.on && !BOX.it && (BOX.done || BOX.view)) boxDraw(); }, 6500); }   /* 1203 6초 넘게 안 가면 '아직 안 보내짐' 보이게 */
       if (e.tries > 30) { e.st = 'fail'; e.msg = '연결이 안 돼요 · 와이파이 확인 후 박스 입고를 다시 열어 주세요'; boxSave(); if (BOX.on && !BOX.it) boxDraw(); return; }   /* 1202 멈춤 조건: 같은 op 30번(≈2분) */
       var ok = function (r) {
-        if (r && r.success) { BOX.pend = BOX.pend.filter(function (x) { return x.op !== e.op; }); boxSave(); if (r.doneNow) showToast('✅ ' + boxNm(r.name).a.slice(0, 20) + ' 주문 수량 다 받았어요 · 입고완료', 3500); boxPull(); if (!e.unk) boxRefresh(); return; }
+        if (r && r.success) { BOX.pend = BOX.pend.filter(function (x) { return x.op !== e.op; }); boxSave(); if (BOX.on && !BOX.it && (BOX.done || BOX.view)) boxDraw(); if (r.doneNow) showToast('✅ ' + boxNm(r.name).a.slice(0, 20) + ' 주문 수량 다 받았어요 · 입고완료', 3500); boxPull(); if (!e.unk) boxRefresh(); return; }
         if (r && r.busy) { setTimeout(function () { boxPost(e); }, 2500); return; }
         e.st = 'fail'; e.msg = (r && r.message) || '안 됐어요'; boxSave(); if (BOX.on && !BOX.it) boxDraw(); showToast('⚠ 입고 안 됨 · ' + e.msg, 3500);
       }, bad = function () { e.st = 'wait'; if (BOX.on && !BOX.it) boxDraw(); setTimeout(function () { if (BOX.pend.indexOf(e) >= 0) boxPost(e); }, 4000); };
@@ -16590,7 +16698,7 @@ video {
     function boxRefresh() { clearTimeout(BOX.refT); BOX.refT = setTimeout(function () { RY_IVL = null; try { loadAllData(true, true, true); } catch (e) {} }, 4000); }   /* 추정 재고·입고내역 다시 */
     function boxUndo(op, unk) {
       ryConfirm({ title: '이 박스를 되돌릴까요?', items: [{ d: unk ? '새 상품 칸에서 빠져요' : '입고에서 빠져요 (기록은 남아요)' }], ok: '되돌리기' }).then(function (y) { if (!y) return;
-        var done = function (r) { showToast(r && r.success ? '되돌렸어요' : '⚠ ' + ((r && r.message) || '안 됐어요'), 2600); boxPull(); if (!unk) boxRefresh(); }, fail = function () { showToast('연결이 끊겼어요 · 다시 눌러 주세요', 2600); };
+        var done = function (r) { showToast(r && r.success ? '되돌렸어요' : '⚠ ' + ((r && r.message) || '안 됐어요'), 2600); if (r && r.success && BOX.mine[op]) { BOX.mine[op].undone = true; if (BOX.on && !BOX.it) boxDraw(); } boxPull(); if (!unk) boxRefresh(); }, fail = function () { showToast('연결이 끊겼어요 · 다시 눌러 주세요', 2600); };
         if (unk) google.script.run.withSuccessHandler(done).withFailureHandler(fail).rcvqDone(currentSelectedMember, op, '지움');
         else google.script.run.withSuccessHandler(done).withFailureHandler(fail).boxCancel(currentSelectedMember, op); });
     }
@@ -16606,31 +16714,41 @@ video {
     function boxDrawPad() {
       var it = BOX.it, el = document.getElementById('boxPadQ'), go = document.getElementById('boxPadGo'); if (!it || !el) return;
       el.textContent = BOX.q || '0'; el.classList.toggle('z', !BOX.q); go.disabled = !BOX.q; go.textContent = BOX.q ? '✓ ' + BOX.q + '개 입고' : '수량을 눌러 주세요';
+      var st = document.querySelector('#boxBox .bx-st'); if (st) st.outerHTML = boxSteps(BOX.q ? 3 : 2);
+      var hi = document.getElementById('boxHint'); if (hi) { hi.classList.remove('nudge'); hi.textContent = BOX.q ? '③ 맞으면 아래 [✓ ' + BOX.q + '개 입고]를 눌러요' : '② 박스 안 개수를 눌러 주세요'; }
+      var nd = document.getElementById('boxNud'); if (nd) nd.hidden = true; go.classList.remove('nudge'); var kp = document.querySelector('#boxBox .bx-kp'); if (kp) kp.classList.remove('nudge');
+      boxNudge('p:' + BOX.q);
     }
     function boxDraw() {
       var b = document.getElementById('boxBox'); if (!b) return; var me = currentSelectedMember, h = '';
       h += '<div class="bx-hd"><h3>📦 박스 입고</h3><span class="bx-no">박스 ' + BOX.box + '</span><button type="button" class="bx-x" onclick="boxClose()" aria-label="닫기">✕</button></div>';
       if (BOX.it) {
-        var it = BOX.it, pad = '<div class="bx-qd"><span id="boxPadQ" class="z">0</span><small>개</small></div><div class="bx-kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'c', '0', 'del'].map(function (d) { return '<button type="button" onclick="boxKey1(\'' + d + '\')"' + (d === 'c' || d === 'del' ? ' class="f"' : '') + '>' + (d === 'c' ? '지움' : d === 'del' ? '⌫' : d) + '</button>'; }).join('') + '</div>'
-          + '<button type="button" id="boxPadGo" class="bx-go" disabled onclick="boxGo(BOX.q)">수량을 눌러 주세요</button>';
+        var it = BOX.it, pad = '<div class="bx-qd"><span id="boxPadQ" class="z">0</span><small>개</small></div>' + boxKp('boxKey1')
+          + '<div id="boxNud" class="bx-nud" hidden>👇 눌러서 입고 끝</div><button type="button" id="boxPadGo" class="bx-go" disabled onclick="boxGo(BOX.q)">수량을 눌러 주세요</button>';
+        h += boxSteps(2); var hint = '<div id="boxHint" class="bx-hint">② 박스 안 개수를 눌러 주세요</div>';
         if (it.unk) {   /* 1202 모르는 상품 — 무엇(사진·바코드) + 몇 개 만 */
           var lu = boxMine(boxUnkKey(it.code, '')) || 0;
-          h += '<div class="bx-it bx-itu">' + (it.photo ? '<img src="' + escapeHtml(it.photo) + '" alt="찍힌 상품">' : '<i class="inv-noimg">🆕</i>') + '<div><b>' + escapeHtml(it.pos || it.name || '처음 보는 상품') + '</b><small>' + escapeHtml(it.code ? '바코드 ' + it.code : '바코드 없음') + '</small><em class="no">🆕 수량만 넣으면 돼요 · 등록은 물류관리자가 해요</em></div></div>';
+          h += '<div class="bx-it bx-itu">' + (it.photo ? '<img src="' + escapeHtml(it.photo) + '" alt="찍힌 상품">' : '<i class="inv-noimg">🆕</i>') + '<div><b>' + escapeHtml(it.pos || it.name || '처음 보는 상품') + '</b><small>' + escapeHtml(it.code ? '바코드 ' + it.code : '바코드 없음') + '</small><em class="no">🆕 수량만 넣으면 돼요 · 등록은 물류관리자가 해요</em></div></div>' + hint;
           if (lu && it.code) h += '<div class="bx-qb"><button type="button" class="bx-same" onclick="boxGo(' + lu + ')">방금 그 수 <b>' + lu + '개</b></button></div>';
           h += pad + '<div class="bx-lnks"><button type="button" class="bx-lnk" onclick="boxUnkPhoto(\'\', 1)">📷 사진 다시</button>' + (it.code ? '<button type="button" class="bx-lnk" onclick="BOX.ctPend = BOX.it.code; BOX.it = null; BOX.msg = \'📦 어떤 상품의 박스인가요? 이름으로 찾아 주세요\'; boxDraw()">📦 이건 박스 바코드예요</button>' : '') + '<button type="button" class="bx-lnk" onclick="BOX.it = null; boxDraw(); ryScanOpen(\'box\')">취소</button></div>';
           b.innerHTML = h; boxDrawPad(); return;
         }
         var nm = boxNm(it.name), k = boxKey(it.name), lv = boxLive()[it.rowNumber], o = boxOrd(k), bu = parseInt(it.boxUnit, 10) || 0, last = boxMine(k), im = invImgOf(it);
         var oq = lv ? (parseInt(lv.targetQty, 10) || 0) * (lv.unit === '박스' && bu > 1 ? bu : 1) : 0, got = o ? o.recv : 0;
-        h += '<div class="bx-it">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<div><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (oq ? '<em>주문 ' + oq + '개 · 받음 ' + got + ' · 남음 ' + Math.max(0, oq - got) + '</em>' : '<em class="no">주문 없음 · 받은 만큼 입고돼요</em>') + '</div></div>';
+        h += '<div class="bx-it">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<div><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (oq ? '<em>주문 ' + oq + '개 · 받음 ' + got + ' · 남음 ' + Math.max(0, oq - got) + '</em>' : '<em class="no">주문 없음 · 받은 만큼 입고돼요</em>') + '</div></div>' + hint;
         var qb = (last ? '<button type="button" class="bx-same" onclick="boxGo(' + last + ')">방금 그 수 <b>' + last + '개</b></button>' : '') + (bu > 1 ? '<button type="button" class="bx-one" onclick="boxGo(' + bu + ')">1박스 = <b>' + bu + '개</b></button>' : '');
         if (BOX.carton) { qb = ''; h += '<div class="bx-ct">📦 박스 바코드 · ' + (BOX.carton.q ? '1박스 = <b>' + BOX.carton.q + '개</b>' + (BOX.carton.known ? '' : ' <small>(1박스 개수 · 다르면 고쳐 주세요)</small>') : '<b>처음 보는 박스예요</b> · 한 박스에 몇 개인지 눌러 주세요 <small>다음부터는 찍기만 하면 돼요</small>') + '</div>'; }
         if (qb) h += '<div class="bx-qb">' + qb + '</div>';
         h += pad + '<button type="button" class="bx-cancel" onclick="BOX.it = null; boxDraw(); ryScanOpen(\'box\')">취소 · 다른 상품</button>';
         b.innerHTML = h; boxDrawPad(); return;
       }
+      if (BOX.view === 'sum') { b.innerHTML = h + boxSumHtml(me); boxNudge(''); return; }
+      if (BOX.done) { b.innerHTML = h + boxDoneHtml(); boxNudge('d:' + BOX.done.op); return; }
+      boxNudge('');
+      h += boxSteps(1);
       if (BOX.last) h += '<div class="bx-ok">✓ <b>' + escapeHtml(String(BOX.last.n).slice(0, 24)) + '</b> ' + BOX.last.q + '개 입고 <small>박스 ' + BOX.last.box + '</small></div>';
       h += '<button type="button" class="bx-go" onclick="ryScanOpen(\'box\')">📷 ' + (BOX.last ? '다음 박스 찍기' : '바코드 찍기') + '</button>';
+      if (BOX.sess) h += '<button type="button" class="bx-fin" onclick="boxFinish()">✅ 입고 끝내기 <small>' + BOX.sess + '박스 넣음</small></button>';
       if (BOX.msg) h += '<div class="bx-msg">' + escapeHtml(BOX.msg) + '</div>';
       if (BOX.ctPend) h += '<div class="bx-ct">📦 박스 바코드 ' + escapeHtml(BOX.ctPend) + ' · 상품을 고르면 기억해요 <button type="button" onclick="BOX.ctPend = \'\'; BOX.msg = \'\'; boxDraw()">취소</button></div>';
       if (BOX.pick) h += '<div class="bx-r">' + BOX.pick.map(function (x) { var nm = boxNm(x.name); return '<button type="button" onclick="boxPick(' + x.rowNumber + ')"><span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + '</span></button>'; }).join('') + '</div>';
@@ -16643,7 +16761,7 @@ video {
       h += '<div class="bx-th">오늘 받은 것 <b>' + order.length + '개 상품</b><small>같이 받는 폰 것도 5초마다 보여요</small></div>';
       h += order.length ? order.reverse().map(function (k) { var g = G[k], nm = g.unk ? { a: '🆕 ' + g.n, b: '' } : boxNm(g.n), o = null; if (!g.unk) Object.keys(BOX.ord).forEach(function (x) { if (x.indexOf(k + '|') === 0) o = BOX.ord[x]; });
         return '<div class="bx-g' + (g.unk ? ' bx-gu' : '') + '"><div class="bx-gh"><span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (g.unk ? '<em>등록 대기 · 물류관리자가 정리해요</em>' : o ? '<em class="' + (o.done ? 'ok' : '') + '">' + (o.done ? '✅ 주문 ' + o.oq + '개 다 받음' : '주문 ' + o.oq + '개 중 ' + o.recv + '개 받음') + '</em>' : '') + '</span><strong>' + g.tot + '<small>개</small></strong></div>'
-          + g.L.map(function (x) { return '<div class="bx-l' + (x.x ? ' x' : '') + '"><span>' + escapeHtml(x.by) + ' · 박스' + x.box + ' · ' + escapeHtml(x.t || '') + '</span><b>+' + x.q + '</b>' + (x.x ? '<i>되돌림</i>' : x.pend ? '<i>' + (x.pend === 'fail' ? '⚠ 안 됨' : '보내는 중…') + '</i>' : x.by === me ? '<button type="button" onclick="boxUndo(\'' + escapeHtml(x.id) + '\'' + (x.unk ? ', 1' : '') + ')">되돌리기</button>' : '') + '</div>'; }).join('') + '</div>'; }).join('') : '<div class="inv-n">아직 없어요 · 박스를 까고 상품 바코드를 찍어 주세요</div>';
+          + g.L.map(function (x) { return '<div class="bx-l' + (x.x ? ' x' : '') + '"><span>' + escapeHtml(x.by) + ' · 박스' + x.box + ' · ' + escapeHtml(x.t || '') + '</span>' + (!x.x && !x.pend && x.by === me && boxEntry(x.id) ? '<button type="button" class="bx-qn" onclick="boxEditQ(' + escapeHtml(JSON.stringify(x.id)) + ')">+' + x.q + ' ✏️</button>' : '<b>+' + x.q + '</b>') + (x.x ? '<i>되돌림</i>' : x.pend ? '<i>' + (x.pend === 'fail' ? '⚠ 안 됨' : x.pend === 'wait' ? '⚠ 다시 보내는 중' : '보내는 중…') + '</i>' : x.by === me ? '<button type="button" onclick="boxUndo(\'' + escapeHtml(x.id) + '\'' + (x.unk ? ', 1' : '') + ')">되돌리기</button>' : '') + '</div>'; }).join('') + '</div>'; }).join('') : '<div class="inv-n">아직 없어요 · 박스를 까고 상품 바코드를 찍어 주세요</div>';
       var se = document.activeElement && document.activeElement.classList.contains('bx-s');
       b.innerHTML = h; if (BOX.s) boxSearch(BOX.s); if (se) { var n = b.querySelector('.bx-s'); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(n.value.length, n.value.length); } }
       boxScanBar();
@@ -24380,6 +24498,41 @@ html body [lang=ja],html body [lang=zh]{word-break:normal!important;line-break:s
 .npq-trow{display:flex;gap:6px;margin:8px 0}.npq-trow input{flex:1;min-width:0;min-height:48px;border:1.5px solid #D0D5DD;border-radius:12px;padding:0 12px;font-size:16px;box-sizing:border-box}.npq-trow button{width:52px;min-height:48px;border:1px solid #155EEF;border-radius:12px;background:#fff;font-size:20px}
 .bx-lnk{min-height:40px;border:0;background:none;color:#155EEF;font-size:14px;font-weight:700;text-decoration:underline;padding:0 6px}.bx-lnks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 0 6px}
 .bx-sb{margin-top:6px}.bx-sb .bx-ok{margin:0 0 6px}.bx-sb2{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+/* 1203 박스 입고 단계 줄 · 성공 카드 · 입고 끝내기 · 수량 고치기 */
+.bx-st{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;counter-reset:none}
+.bx-st li{display:flex;align-items:center;gap:6px;min-height:46px;padding:6px 8px;word-break:keep-all;border-radius:12px;background:#F2F4F7;color:#667085;font-size:13.5px;font-weight:700;line-height:1.25}
+.bx-st li i{flex:none;font-style:normal;font-size:18px;font-weight:900}
+.bx-st li.on{background:#155EEF;color:#fff;font-weight:900;font-size:14.5px;box-shadow:0 2px 8px rgba(21,94,239,.3)}
+.bx-st li.d{background:#ECFDF3;color:#067647}
+#bxSteps{margin:0 0 10px}#bxSteps .bx-st{margin:0 0 8px}
+.bx-hint{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#EEF4FF;color:#1849A9;font-size:17px;font-weight:900;text-align:center}
+.bx-hint.nudge{background:#FFFAEB;color:#93370D}
+.bx-nud{margin:0 0 6px;text-align:center;font-size:17px;font-weight:900;color:#155EEF}
+.bx-fin{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;min-height:56px;border:2px solid #079455;border-radius:14px;background:#ECFDF3;color:#05603A;font-size:17px;font-weight:900;margin:0 0 8px}.bx-fin small{font-size:13px;font-weight:700;color:#067647}
+.bx-suc{background:#ECFDF3;border:2px solid #47CD89;border-radius:18px;padding:14px;margin:0 0 12px;animation:bxIn .22s ease-out}
+.bx-suc.x{background:#F9FAFB;border-color:#D0D5DD;filter:grayscale(1)}
+.bx-suc1{display:flex;gap:12px;align-items:center}.bx-suc1 img,.bx-ck{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}
+.bx-ck{display:flex;align-items:center;justify-content:center;background:#079455;color:#fff;font-style:normal;font-size:30px;font-weight:900;border-radius:50%}
+.bx-suc1 div{display:flex;flex-direction:column;min-width:0}.bx-suc1 b{font-size:18px;line-height:1.3;color:#101828}.bx-suc1 span{font-size:15px;font-weight:800;color:#067647}
+.bx-sqb{display:flex;align-items:baseline;justify-content:center;gap:4px;flex-wrap:wrap;width:100%;margin:10px 0 6px;padding:6px 10px;min-height:64px;border:1.5px dashed #47CD89;border-radius:14px;background:#fff;color:#05603A;font-size:20px;font-weight:800}
+.bx-sqb b{font-size:40px;font-weight:900;line-height:1.1}.bx-sqb small{flex-basis:100%;font-size:13.5px;font-weight:700;color:#155EEF}.bx-sqb:disabled{opacity:.5}
+.bx-sst{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:800;min-height:40px}
+.bx-sst.ok{color:#067647}.bx-sst.w{color:#475467}.bx-sst.bad{color:#B42318;background:#FEF3F2;border-radius:10px;padding:4px 8px}.bx-sst.u{color:#475467}
+.bx-sum{background:#ECFDF3;border-radius:16px;padding:14px;margin:0 0 10px;text-align:center}.bx-sum>b{font-size:18px;color:#05603A}.bx-sum small{display:block;margin-top:6px;font-size:13px;color:#475467}
+.bx-sumn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.bx-sumn span{background:#fff;border-radius:12px;padding:6px 0;font-size:14px;font-weight:700;color:#475467}.bx-sumn b{display:block;font-size:26px;font-weight:900;color:#101828}
+.bx-sl{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #EAECF0}.bx-sl span{flex:1;display:flex;flex-direction:column;min-width:0}.bx-sl span b{font-size:15px}.bx-sl span small{font-size:12.5px;color:#667085}.bx-sl em{font-style:normal;font-weight:900;font-size:16px}.bx-sl i{font-style:normal;font-size:12.5px;color:#B54708;font-weight:700}.bx-sl.x{opacity:.5;text-decoration:line-through}
+.bx-qn{min-height:40px;padding:0 10px;border:1.5px solid #155EEF;border-radius:10px;background:#EEF4FF;color:#155EEF;font-size:15px;font-weight:900;white-space:nowrap}
+#qpDim{position:fixed;inset:0;z-index:10090;background:rgba(16,24,40,.5);display:flex;align-items:flex-end;justify-content:center}#qpBox{background:#fff;width:100%;max-width:480px;max-height:94dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}@media(min-width:720px){#qpDim{align-items:center}#qpBox{border-radius:20px}}
+.qp-t{display:flex;flex-direction:column;margin:0 0 6px}.qp-t b{font-size:17px;line-height:1.3}.qp-t small{font-size:13.5px;color:#475467}
+.qp-o{text-align:center;font-size:16px;font-weight:700;color:#475467;min-height:22px}.qp-o b{color:#155EEF;font-size:19px}.qp-o small{display:block;font-size:12.5px;font-weight:500;color:#98A2B3}
+#qpQ.z{color:#D0D5DD}#qpQ{font-size:44px;font-weight:900;color:#101828}
+.inv-qb{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:6px 0 0 8px;min-height:48px;padding:6px 12px;border:1.5px solid #155EEF;border-radius:12px;background:#EEF4FF;color:#1849A9;font-size:14px;font-weight:700;text-align:left}
+.inv-qb b,.inv-line .inv-qb b{font-size:26px;font-weight:900;color:#101828;line-height:1.1}.inv-qb i{font-style:normal;font-size:13px;color:#155EEF;margin-left:4px}.inv-qb small{flex-basis:100%;font-size:12.5px;color:#B54708;font-weight:800}.inv-qb.ed{border-color:#F79009;background:#FFFAEB}
+@media (max-width:520px){.inv-qb{display:flex;margin:6px 0 0;width:fit-content}}
+@keyframes bxIn{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+@keyframes bxPulse{0%,100%{box-shadow:0 0 0 0 rgba(21,94,239,.5)}50%{box-shadow:0 0 0 7px rgba(21,94,239,0)}}
+.bx-kp.nudge{border-radius:14px;animation:bxPulse 1.4s ease-in-out infinite}.bx-go.nudge{animation:bxPulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.bx-kp.nudge,.bx-go.nudge{animation:none!important;outline:3px solid #155EEF;outline-offset:3px}.bx-suc{animation:none}}
 .bx-r .bx-new{flex-direction:column;align-items:flex-start;border:1.5px dashed #FDB022;background:#FFFAEB;font-weight:800;color:#93370D;font-size:15px}.bx-new small{font-weight:500;color:#B54708;font-size:12.5px}
 .bx-itu img{border:2px solid #FEC84B}.bx-gu{border-color:#FEC84B;background:#FFFCF5}
 html.dv-lock,html.dv-lock body{overflow:hidden!important}
