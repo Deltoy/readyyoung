@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx6zj7ru">
+  <meta name="ry-build" content="mx6zz344">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -15156,7 +15156,7 @@ video {
             : Math.abs(l.pricePct) < 1 ? '<div class="inv-n">사입가 그대로예요 · ' + escapeHtml(l.priceHow) + '</div>'
             : '<span class="inv-tag ' + (l.pricePct > 0 ? 'inv-up' : 'inv-ok') + '">' + (l.pricePct > 0 ? '▲ 사입가 ' + l.pricePct + '% 올랐어요' : '▼ 사입가 ' + Math.abs(l.pricePct) + '% 내렸어요') + '</span><div class="inv-n">' + escapeHtml(l.priceHow) + (l.cmpPrice ? ' ' + won(l.cmpPrice) : '') + '</div>';
           return '<label class="inv-line' + (sure ? ' inv-okl' : ' inv-y') + '"><input type="checkbox" data-j="' + j + '" data-i="' + i + '"' + (sure ? ' data-ok="1"' : '') + chk + (isEx ? ' data-x="1"' : '') + (isEx || isDone || (has && !dup && !r.wrongStore) ? '' : ' disabled') + ' onchange="' + (isDone ? 'invDoneTog(' + j + ',' + i + ',this);return;' : isEx ? 'INVS[' + j + '].lines[' + i + '].exOff=!this.checked;invSave();' : '') + 'invCount()"><div style="flex:1;min-width:0"><b>' + escapeHtml(l.name) + (l.spec ? ' <span style="font-weight:600;color:#667085">' + escapeHtml(l.spec) + '</span>' : '') + '</b>'
-            + '<div class="inv-m">명세서 수량 <b>' + escapeHtml(String(l.qtyRead != null ? l.qtyRead : l.qty)) + '</b>' + (!l.bundle && l.appQty != null && Number(l.appQty) !== Number(l.qty) && !l.qtyEdited ? ' → 낱개 <b>' + escapeHtml(String(l.appQty)) + '</b>개' + (l.packK ? ' <small>(×' + escapeHtml(String(l.packK)) + ' · 규격 보고 바꿈)</small>' : '') : '') + (l.bundle ? ' <span class="inv-tag inv-ok" style="margin:0 0 0 4px">묶음 ' + escapeHtml(l.bundle) + '</span>' : '') + invQtyEditHtml(r, l, j, i) + '</div>'
+            + '<div class="inv-m">명세서 수량 <b>' + escapeHtml(String(l.qtyRead != null ? l.qtyRead : l.qty)) + '</b>' + (l.qtyFixFrom ? ' <small style="color:#B45309">(' + escapeHtml(String(l.qtyFixFrom)) + '로 읽혔는데 금액÷단가 = ' + escapeHtml(String(l.qty)) + ' · 확인해 주세요)</small>' : '') + (!l.bundle && l.appQty != null && Number(l.appQty) !== Number(l.qty) && !l.qtyEdited ? ' → 낱개 <b>' + escapeHtml(String(l.appQty)) + '</b>개' + (l.packK ? ' <small>(×' + escapeHtml(String(l.packK)) + ' · 규격 보고 바꿈)</small>' : '') : '') + (l.bundle ? ' <span class="inv-tag inv-ok" style="margin:0 0 0 4px">묶음 ' + escapeHtml(l.bundle) + '</span>' : '') + invQtyEditHtml(r, l, j, i) + '</div>'
             + (function () {   // 1020 MJ '앱에 있는 상품이 회색이라 눈에 안 띄어 — 매칭할 상품을 눈에 띄게': 짝지은 앱 상품을 사진과 함께 큰 상자로
               var an = has ? l.appName : (l.catName || l.doneName || ''); if (!an) return '';
               var im = invImgByName(an), kind = has ? 'm-ok' : l.doneName ? 'm-done' : 'm-q';
