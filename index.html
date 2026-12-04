@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx8mh23p">
+  <meta name="ry-build" content="mx8v4ve1">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -19951,8 +19951,8 @@ video {
       if (typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.getSetDuty !== 'function') { SD.err = 'old'; sdRenderCard(); return; }
       SD.loading = true; sdRenderCard();
       google.script.run
-        .withSuccessHandler(function (res) { SD.loading = false; SD.at = Date.now(); if (res && res.ok && Array.isArray(res.days)) { SD.data = res; SD.err = ''; try { localStorage.setItem('ry_sd_t', JSON.stringify({ titles: res.titles || {}, staff: (res.staff || []).map(function (x) { return { name: x.name, team: x.team }; }) })); } catch (eL) {} try { updateProfileTextDisplay(); renderDropdownItems(); if (DV.st && DV.st !== 'ok' && !document.querySelector('#dvGate button:disabled')) dvRender(); } catch (eT) {} try { bxDotSync(); } catch (eBd) {} } else { SD.err = 'load'; } sdRenderCard(); sdRenderSheet(); })
-        .withFailureHandler(function () { SD.loading = false; SD.err = 'load'; sdRenderCard(); sdRenderSheet(); })
+        .withSuccessHandler(function (res) { SD.loading = false; SD.at = Date.now(); if (res && res.ok && Array.isArray(res.days)) { SD.data = res; SD.err = ''; try { localStorage.setItem('ry_sd_c', JSON.stringify(res)); } catch (eC) {} try { localStorage.setItem('ry_sd_t', JSON.stringify({ titles: res.titles || {}, staff: (res.staff || []).map(function (x) { return { name: x.name, team: x.team }; }) })); } catch (eL) {} try { updateProfileTextDisplay(); renderDropdownItems(); if (DV.st && DV.st !== 'ok' && !document.querySelector('#dvGate button:disabled')) dvRender(); } catch (eT) {} try { bxDotSync(); } catch (eBd) {} } else { SD.err = 'load'; } sdRenderCard(); sdRenderSheet(); })
+        .withFailureHandler(function () { SD.loading = false; if (!SD.data) SD.err = 'load'; sdRenderCard(); sdRenderSheet(); })
         .getSetDuty(sdWeekStart(), 14);   /* 0927 이번 주 + 다음 주(예정) */
     }
     function sdToday() { var t = SD.data ? SD.data.days.filter(function (d) { return d.isToday; })[0] : null; return t || null; }
@@ -20334,6 +20334,13 @@ video {
     }, 60000);
     (function sdInit() {
       sdApplyOpen(sdIsOpen());
+      try {   /* 1204 저장해 둔 담당 먼저 → 새 값은 뒤에서. 어제 받은 것이면 오늘 칸만 골라 쓰고(예정 표시 그대로) 커피 인원은 숨김 */
+        var sdC = JSON.parse(localStorage.getItem('ry_sd_c') || 'null'), sdD = sdLocalDate(new Date());
+        if (sdC && sdC.ok && Array.isArray(sdC.days) && sdC.days.some(function (d) { return d.date === sdD; })) {
+          if (sdC.today !== sdD) { sdC.days.forEach(function (d) { d.isToday = d.date === sdD; }); sdC.today = sdD; sdC.coffee = null; }
+          SD.data = sdC;
+        }
+      } catch (eC) {}
       sdRenderCard();
       setTimeout(function () { sdLoad(false); }, 1500);
     })();
