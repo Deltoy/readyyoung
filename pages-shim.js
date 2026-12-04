@@ -113,7 +113,7 @@
     var rd = /^(get|list|search)/.test(fn), big = /^(getAllDashboardData|getCatalogIndex|getBatch)$/.test(fn);
     var body = JSON.stringify(vv ? { rpc: fn, args: args, v: vv } : { rpc: fn, args: args, k: key, rid: rid || undefined });
     var one = function (signal) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: signal }).then(function (r) { return r.text(); }); };
-    return (rd ? hedged(one, fn === 'getAllDashboardData' ? 15000 : big ? 12000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 12000, 2, 0) : one())
+    return (rd ? hedged(one, fn === 'getAllDashboardData' || fn === 'getBatch' ? 15000 : big ? 12000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 12000, 2, 0) : one())
       .then(function (t) {
         try { return JSON.parse(t); } catch (e) {
           if (n < 3) return new Promise(function (res) { setTimeout(res, [1500, 4000, 8000][n]); }).then(function () { return post2(fn, args, key, n + 1, rid); });
