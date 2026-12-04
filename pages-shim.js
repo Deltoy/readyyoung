@@ -84,12 +84,36 @@
   }
   /* 1124 마유코 '동기화 중…' 에서 안 끝남 — 폰 연결이 응답 없이 멈추면 fetch 가 영원히 안 끝나서 동기화(_loadInFlight)가 계속 '진행 중' → 자동 갱신도 전부 건너뜀.
      읽기(get·list·search)만 60초(목록·버전)·90초(그 밖) 넘으면 끊고 '연결 문제'로 처리 → 아래 send 가 다시 보냄. 쓰기는 안 끊음(서버가 아직 저장 중일 수 있음) */
+  /* 1204 MJ '직원들이 앱 켜면 느리대' — 재 보니 구글이 요청 10개 중 1개쯤을 우리 코드가 시작도 하기 전에 1~2분 붙잡았다가 오류로 돌려줌(같은 요청을 다시 보내면 3초).
+     전엔 그 1개를 60~90초 기다렸고, 읽기 줄(4칸)까지 막혀 첫 화면 전체가 늦었음 → 답이 늦으면 같은 요청을 한 번 더 보내 먼저 온 답을 씀(읽기 8초·큰 목록 12초, 최대 3번).
+     쓰기는 요청 번호(rid)가 있을 때만 20초 뒤 한 번 더 — 서버가 같은 번호는 한 번만 실행하고 처음 결과를 돌려줌 */
+  /*HEDGE-BEGIN*/
+  function hedged(start, wait, tries, limit) {   // start(signal) → Promise<글> · 먼저 온 JSON 답 하나만 씀
+    return new Promise(function (res, rej) {
+      var acs = [], tms = [], done = false, live = 0, made = 0, soft = null, hard = null;
+      function fin(ok, v) { if (done) return; done = true; tms.forEach(clearTimeout); acs.forEach(function (a) { try { a.abort(); } catch (e) {} }); (ok ? res : rej)(v); }
+      function settle() { if (done || live > 0) return; if (made < tries && hard === null && soft === null) return; if (soft !== null) fin(true, soft); else fin(false, hard || new Error('network')); }   // 남은 게 없으면: 오류 페이지 글(다시 보내기는 호출한 쪽이) 또는 연결 오류
+      function one() {
+        if (done || made >= tries) return;
+        made++; live++;
+        var ac = typeof AbortController === 'function' ? new AbortController() : null; if (ac) acs.push(ac);
+        start(ac ? ac.signal : undefined).then(function (t) {
+          live--; if (done) return;
+          var good = false; try { JSON.parse(t); good = true; } catch (e) {}
+          if (good) fin(true, t); else { soft = t; settle(); }
+        }, function (e) { live--; if (done) return; hard = e; settle(); });
+        if (made < tries) tms.push(setTimeout(one, wait));
+      }
+      if (limit) tms.push(setTimeout(function () { fin(false, new Error('network timeout — 응답이 늦어 다시 시도')); }, limit));
+      one();
+    });
+  }
+  /*HEDGE-END*/
   function post2(fn, args, key, n, rid) {
-    var ac = null, tm = 0;
-    if (/^(get|list|search)/.test(fn) && typeof AbortController === 'function') { ac = new AbortController(); tm = setTimeout(function () { ac.abort(); }, /^(getAllDashboardData|getCatalogIndex|getDataVersion)$/.test(fn) ? 60000 : 90000); }
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(vv ? { rpc: fn, args: args, v: vv } : { rpc: fn, args: args, k: key, rid: rid || undefined }), signal: ac ? ac.signal : undefined })
-      .then(function (r) { return r.text(); })
-      .then(function (t) { clearTimeout(tm); return t; }, function (e) { clearTimeout(tm); throw ac && ac.signal.aborted ? new Error('network timeout — 응답이 늦어 다시 시도') : e; })
+    var rd = /^(get|list|search)/.test(fn), big = /^(getAllDashboardData|getCatalogIndex)$/.test(fn);
+    var body = JSON.stringify(vv ? { rpc: fn, args: args, v: vv } : { rpc: fn, args: args, k: key, rid: rid || undefined });
+    var one = function (signal) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: signal }).then(function (r) { return r.text(); }); };
+    return (rd ? hedged(one, big ? 12000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 20000, 2, 0) : one())
       .then(function (t) {
         try { return JSON.parse(t); } catch (e) {
           if (n < 3) return new Promise(function (res) { setTimeout(res, [1500, 4000, 8000][n]); }).then(function () { return post2(fn, args, key, n + 1, rid); });

@@ -334,12 +334,34 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   function key(it) { return it.row + '|' + it.name; }
   function first(s) { return String(s || '').split('\n')[0]; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* 1204 구글이 요청 10개 중 1개쯤을 1~2분 붙잡음 → 읽기는 8초 안에 답 없으면 한 번 더 보내 먼저 온 답을 씀 (pages-shim.js hedged 와 같은 것) */
+  function hedged(start, wait, tries, limit) {   // start(signal) → Promise<글> · 먼저 온 JSON 답 하나만 씀
+    return new Promise(function (res, rej) {
+      var acs = [], tms = [], done = false, live = 0, made = 0, soft = null, hard = null;
+      function fin(ok, v) { if (done) return; done = true; tms.forEach(clearTimeout); acs.forEach(function (a) { try { a.abort(); } catch (e) {} }); (ok ? res : rej)(v); }
+      function settle() { if (done || live > 0) return; if (made < tries && hard === null && soft === null) return; if (soft !== null) fin(true, soft); else fin(false, hard || new Error('network')); }   // 남은 게 없으면: 오류 페이지 글(다시 보내기는 호출한 쪽이) 또는 연결 오류
+      function one() {
+        if (done || made >= tries) return;
+        made++; live++;
+        var ac = typeof AbortController === 'function' ? new AbortController() : null; if (ac) acs.push(ac);
+        start(ac ? ac.signal : undefined).then(function (t) {
+          live--; if (done) return;
+          var good = false; try { JSON.parse(t); good = true; } catch (e) {}
+          if (good) fin(true, t); else { soft = t; settle(); }
+        }, function (e) { live--; if (done) return; hard = e; settle(); });
+        if (made < tries) tms.push(setTimeout(one, wait));
+      }
+      if (limit) tms.push(setTimeout(function () { fin(false, new Error('network timeout — 응답이 늦어 다시 시도')); }, limit));
+      one();
+    });
+  }
+  
   function call(fn, args, n) {
     n = n || 0;
     if (ADM && !/^(bwList|bwLedger|bwSearch|bwCatalog)$/.test(fn)) return Promise.reject(new Error('미리보기라 저장은 안 돼요 — 사장님 폰에서만 저장돼요'));   /* 1204 미리보기 */
     var body = ADM ? { rpc: ({ bwList: 'bwListAdmin', bwLedger: 'bwLedgerAdmin', bwSearch: 'bwSearchAdmin', bwCatalog: 'bwCatalogAdmin' })[fn] || '-', k: ADM, args: ['문준'].concat(args || []) } : { rpc: fn, t: TOK, d: DEV, u: UA.slice(0, 300), args: args || [] };
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.text(); })
+    var one = function (signal) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: signal }).then(function (r) { return r.text(); }); };
+    return (/^(bwList|bwLedger|bwSearch|bwCatalog)$/.test(fn) ? hedged(one, 8000, 3, 60000) : one())
       .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('busy'); } })
       .catch(function (e) {
         if (n < 2) return wait(n ? 5000 : 2000).then(function () { return call(fn, args, n + 1); });   /* 같은 입고를 다시 보내도 서버가 '이미 입고' 로 막음 */
