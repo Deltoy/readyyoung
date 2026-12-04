@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx8h7wfu">
+  <meta name="ry-build" content="mx8hymrs">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -92,7 +92,7 @@
      읽기(get·list·search)만 60초(목록·버전)·90초(그 밖) 넘으면 끊고 '연결 문제'로 처리 → 아래 send 가 다시 보냄. 쓰기는 안 끊음(서버가 아직 저장 중일 수 있음) */
   /* 1204 MJ '직원들이 앱 켜면 느리대' — 재 보니 구글이 요청 10개 중 1개쯤을 우리 코드가 시작도 하기 전에 1~2분 붙잡았다가 오류로 돌려줌(같은 요청을 다시 보내면 3초).
      전엔 그 1개를 60~90초 기다렸고, 읽기 줄(4칸)까지 막혀 첫 화면 전체가 늦었음 → 답이 늦으면 같은 요청을 한 번 더 보내 먼저 온 답을 씀(읽기 8초·큰 목록 12초, 최대 3번).
-     쓰기는 요청 번호(rid)가 있을 때만 20초 뒤 한 번 더 — 서버가 같은 번호는 한 번만 실행하고 처음 결과를 돌려줌 */
+     쓰기는 요청 번호(rid)가 있을 때만 12초 뒤 한 번 더 — 서버가 같은 번호는 한 번만 실행하고 처음 결과를 돌려줌 */
   /*HEDGE-BEGIN*/
   function hedged(start, wait, tries, limit) {   // start(signal) → Promise<글> · 먼저 온 JSON 답 하나만 씀
     return new Promise(function (res, rej) {
@@ -116,10 +116,10 @@
   }
   /*HEDGE-END*/
   function post2(fn, args, key, n, rid) {
-    var rd = /^(get|list|search)/.test(fn), big = /^(getAllDashboardData|getCatalogIndex)$/.test(fn);
+    var rd = /^(get|list|search)/.test(fn), big = /^(getAllDashboardData|getCatalogIndex|getBatch)$/.test(fn);
     var body = JSON.stringify(vv ? { rpc: fn, args: args, v: vv } : { rpc: fn, args: args, k: key, rid: rid || undefined });
     var one = function (signal) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: signal }).then(function (r) { return r.text(); }); };
-    return (rd ? hedged(one, big ? 12000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 20000, 2, 0) : one())
+    return (rd ? hedged(one, fn === 'getAllDashboardData' ? 15000 : big ? 12000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 12000, 2, 0) : one())
       .then(function (t) {
         try { return JSON.parse(t); } catch (e) {
           if (n < 3) return new Promise(function (res) { setTimeout(res, [1500, 4000, 8000][n]); }).then(function () { return post2(fn, args, key, n + 1, rid); });
@@ -137,7 +137,32 @@
   var FB = true; try { var fq = q.get('fb'); if (fq === '0' || fq === '1') localStorage.setItem('ry_fb', fq); FB = localStorage.getItem('ry_fb') !== '0'; } catch (e) {}
   var BOOT_HOLD = /^(getWeather|getHolidayInfo|getSetDuty|getMorningBrief|getLocations|getBoxStatus|listNotices|getLeadTimeStats|getSetChallenge|listRules|getRejectStats|getDelayReasons|getEdu|getReorderForecast|getStockCounts|getInvoiceLinks|getInboundMemos|getSearchRanking|getMonthlySales|getSalesTrend|getPriceMap|getMakerRoute|getCatalogIndex|dutyRequests)$/;
   var bootQ = FB ? [] : null, same = {};
-  function bootOpen() { var l = bootQ; bootQ = null; (l || []).forEach(function (f, i) { setTimeout(f, i * 100); }); }
+  /* 1204 MJ '직원들이 앱 켜면 느리대' — 줄 세운 위젯 읽기 20여 개를 하나씩(요청마다 구글 왕복 3초, 4칸 줄 → 끝까지 25~30초) 보내던 것을 묶음 2개로(서버 getBatch).
+     가벼운 것 한 묶음 · 큰 자료 한 묶음 · 묶음에 못 넣는 것(목록·경로 등)만 예전처럼 하나씩. 묶음이 실패하면 예전 방식으로 하나씩 다시 */
+  var B_HEAVY = /^(listRules|getEdu|getPriceMap|getStockCounts|getInvoiceLinks|getReorderForecast)$/;
+  var B_LIGHT = /^(getWeather|getHolidayInfo|getSetDuty|getMorningBrief|getLocations|getBoxStatus|listNotices|getLeadTimeStats|getSetChallenge|getRejectStats|getDelayReasons|getInboundMemos|dutyRequests)$/;
+  function bootBatch(es, solo) {
+    if (es.length < 2) { es.forEach(function (e) { solo.push(e); }); return; }
+    var uniq = [], idx = {};
+    es.forEach(function (e) { var sk = e.fn + '|' + JSON.stringify(e.args); if (idx[sk] == null) { idx[sk] = uniq.length; uniq.push({ fn: e.fn, args: e.args, cbs: [] }); } uniq[idx[sk]].cbs.push(e); });
+    post('getBatch', [uniq.map(function (u) { return [u.fn, u.args]; })], k).then(function (j) {
+      if (j && j.__auth) { locked = true; showGate(j.__err); return; }
+      if (!j || j.__err || !Array.isArray(j.r) || j.r.length !== uniq.length) throw new Error('batch');
+      uniq.forEach(function (u, i) {
+        var x = j.r[i];
+        u.cbs.forEach(function (e) { try { if (x && x.__err) { if (e.fail) e.fail(new Error(x.__err), e.uo); else console.error(e.fn, x.__err); } else if (e.ok) e.ok(x, e.uo); } catch (er) { console.error(e.fn, er); } });
+      });
+    }).catch(function () { es.forEach(function (e, i) { setTimeout(function () { noBatch = true; try { send(e.fn, e.args, e.ok, e.fail, e.uo); } finally { noBatch = false; } }, i * 100); }); });
+  }
+  var noBatch = false, lateQ = [], lateT = 0;   // 첫 화면 뒤에도: 0.15초 안에 같이 온 읽기는 한 묶음으로 (저장 뒤 위젯 여러 개가 한꺼번에 다시 읽을 때)
+  function flushBatch(l) {
+    var solo = [], light = [], heavy = [];
+    l.forEach(function (e) { (B_LIGHT.test(e.fn) ? light : B_HEAVY.test(e.fn) ? heavy : solo).push(e); });
+    for (var i = 0; i < light.length; i += 12) bootBatch(light.slice(i, i + 12), solo);
+    bootBatch(heavy, solo);
+    solo.forEach(function (e, i2) { setTimeout(function () { noBatch = true; try { send(e.fn, e.args, e.ok, e.fail, e.uo); } finally { noBatch = false; } }, i2 * 100); });
+  }
+  function bootOpen() { var l = bootQ; bootQ = null; if (l && l.length) flushBatch(l); }
   if (bootQ) setTimeout(bootOpen, 8000);   // ponytail: 8초 상한 — 서버가 대시보드를 새로 계산(11~17초)하는 날엔 위젯이 8초에 먼저 감
   var pre = FB && k && !vv && !/KAKAOTALK/i.test(navigator.userAgent || '') ? post('getAllDashboardData', [false], k) : null;
   function newRid() { var a = ''; try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < u.length; i++) a += ('0' + u[i].toString(16)).slice(-2); } catch (e) { a = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } return a; }
@@ -151,7 +176,8 @@
     if (locked || !(k || vv)) { showGate(); return; }
     n = n || 0;
     if (!n && BOOT_HOLD.test(fn)) {   /* 1202 첫 화면: 줄 세우기 · 같은 읽기 함께 받기 */
-      if (bootQ) { bootQ.push(function () { send(fn, args, ok, fail, uo); }); return; }
+      if (bootQ) { bootQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); return; }
+      if (FB && !noBatch && (B_LIGHT.test(fn) || B_HEAVY.test(fn))) { lateQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); if (!lateT) lateT = setTimeout(function () { var l = lateQ; lateQ = []; lateT = 0; flushBatch(l); }, 150); return; }
       var sk = fn + '|' + JSON.stringify(args);
       if (same[sk]) { same[sk].push([ok, fail, uo]); return; }
       var w = same[sk] = [[ok, fail, uo]];
