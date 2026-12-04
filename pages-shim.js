@@ -113,7 +113,7 @@
     var rd = /^(get|list|search)/.test(fn), big = /^(getAllDashboardData|getCatalogIndex|getBatch)$/.test(fn);
     var body = JSON.stringify(vv ? { rpc: fn, args: args, v: vv } : { rpc: fn, args: args, k: key, rid: rid || undefined });
     var one = function (signal) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: signal }).then(function (r) { return r.text(); }); };
-    return (rd ? hedged(one, fn === 'getAllDashboardData' || fn === 'getBatch' ? 15000 : big ? 12000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 12000, 2, 0) : one())
+    return (rd ? hedged(one, fn === 'getBatch' ? 10000 : big ? 9000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 12000, 2, 0) : one())
       .then(function (t) {
         try { return JSON.parse(t); } catch (e) {
           if (n < 3) return new Promise(function (res) { setTimeout(res, [1500, 4000, 8000][n]); }).then(function () { return post2(fn, args, key, n + 1, rid); });
@@ -188,7 +188,7 @@
       });
     }).catch(redo);
   }
-  var noBatch = false, lateQ = [], lateT = 0;   // 첫 화면 뒤에도: 0.15초 안에 같이 온 읽기는 한 묶음으로 (저장 뒤 위젯 여러 개가 한꺼번에 다시 읽을 때)
+  var noBatch = false, lateQ = [], lateT = 0, bootT0 = Date.now();   // 첫 화면 뒤에도: 0.15초 안에 같이 온 읽기는 한 묶음으로 (저장 뒤 위젯 여러 개가 한꺼번에 다시 읽을 때)
   function flushBatch(l) {
     var solo = [], light = [], heavy = [];
     l.forEach(function (e) { (B_LIGHT.test(e.fn) ? light : B_HEAVY.test(e.fn) ? heavy : solo).push(e); });
@@ -211,7 +211,7 @@
     n = n || 0;
     if (!n && BOOT_HOLD.test(fn)) {   /* 1202 첫 화면: 줄 세우기 · 같은 읽기 함께 받기 */
       if (bootQ) { bootQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); return; }
-      if (FB && !noBatch && (B_LIGHT.test(fn) || B_HEAVY.test(fn))) { lateQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); if (!lateT) lateT = setTimeout(function () { var l = lateQ; lateQ = []; lateT = 0; flushBatch(l); }, 150); return; }
+      if (FB && !noBatch && (B_LIGHT.test(fn) || B_HEAVY.test(fn))) { lateQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); if (!lateT) lateT = setTimeout(function () { var l = lateQ; lateQ = []; lateT = 0; flushBatch(l); }, Math.max(150, bootT0 + 6200 - Date.now())); return; }   /* 앱은 켜고 약 6초 동안 위젯을 1초 간격으로 나눠 부름 → 그 사이 늦게 온 것들은 6.2초에 한 번에(7개 → 2묶음) · 그 뒤로는 0.15초 */
       var sk = fn + '|' + JSON.stringify(args);
       if (same[sk]) { same[sk].push([ok, fail, uo]); return; }
       var w = same[sk] = [[ok, fail, uo]];

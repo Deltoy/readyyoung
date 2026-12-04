@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx8j93dq">
+  <meta name="ry-build" content="mx8lfilg">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -119,7 +119,7 @@
     var rd = /^(get|list|search)/.test(fn), big = /^(getAllDashboardData|getCatalogIndex|getBatch)$/.test(fn);
     var body = JSON.stringify(vv ? { rpc: fn, args: args, v: vv } : { rpc: fn, args: args, k: key, rid: rid || undefined });
     var one = function (signal) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: signal }).then(function (r) { return r.text(); }); };
-    return (rd ? hedged(one, fn === 'getAllDashboardData' || fn === 'getBatch' ? 15000 : big ? 12000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 12000, 2, 0) : one())
+    return (rd ? hedged(one, fn === 'getBatch' ? 10000 : big ? 9000 : 8000, 3, big || fn === 'getDataVersion' ? 60000 : 90000) : rid ? hedged(one, 12000, 2, 0) : one())
       .then(function (t) {
         try { return JSON.parse(t); } catch (e) {
           if (n < 3) return new Promise(function (res) { setTimeout(res, [1500, 4000, 8000][n]); }).then(function () { return post2(fn, args, key, n + 1, rid); });
@@ -194,7 +194,7 @@
       });
     }).catch(redo);
   }
-  var noBatch = false, lateQ = [], lateT = 0;   // 첫 화면 뒤에도: 0.15초 안에 같이 온 읽기는 한 묶음으로 (저장 뒤 위젯 여러 개가 한꺼번에 다시 읽을 때)
+  var noBatch = false, lateQ = [], lateT = 0, bootT0 = Date.now();   // 첫 화면 뒤에도: 0.15초 안에 같이 온 읽기는 한 묶음으로 (저장 뒤 위젯 여러 개가 한꺼번에 다시 읽을 때)
   function flushBatch(l) {
     var solo = [], light = [], heavy = [];
     l.forEach(function (e) { (B_LIGHT.test(e.fn) ? light : B_HEAVY.test(e.fn) ? heavy : solo).push(e); });
@@ -217,7 +217,7 @@
     n = n || 0;
     if (!n && BOOT_HOLD.test(fn)) {   /* 1202 첫 화면: 줄 세우기 · 같은 읽기 함께 받기 */
       if (bootQ) { bootQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); return; }
-      if (FB && !noBatch && (B_LIGHT.test(fn) || B_HEAVY.test(fn))) { lateQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); if (!lateT) lateT = setTimeout(function () { var l = lateQ; lateQ = []; lateT = 0; flushBatch(l); }, 150); return; }
+      if (FB && !noBatch && (B_LIGHT.test(fn) || B_HEAVY.test(fn))) { lateQ.push({ fn: fn, args: args, ok: ok, fail: fail, uo: uo }); if (!lateT) lateT = setTimeout(function () { var l = lateQ; lateQ = []; lateT = 0; flushBatch(l); }, Math.max(150, bootT0 + 6200 - Date.now())); return; }   /* 앱은 켜고 약 6초 동안 위젯을 1초 간격으로 나눠 부름 → 그 사이 늦게 온 것들은 6.2초에 한 번에(7개 → 2묶음) · 그 뒤로는 0.15초 */
       var sk = fn + '|' + JSON.stringify(args);
       if (same[sk]) { same[sk].push([ok, fail, uo]); return; }
       var w = same[sk] = [[ok, fail, uo]];
@@ -5169,7 +5169,7 @@ html:not(#q):not(#w):not(#e) body:not(#r) #globalSearchInput{padding-right:168px
 .bx-th{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:8px 0 8px;font-size:16px;font-weight:800}.bx-th small{font-weight:500;color:#667085;font-size:12.5px}
 .bx-g{border:1.5px solid #EAECF0;border-radius:14px;padding:10px 12px;margin:0 0 8px}.bx-gh{display:flex;gap:10px;align-items:flex-start}.bx-gh span{flex:1;display:flex;flex-direction:column;min-width:0}.bx-gh b{font-size:15.5px}.bx-gh small{font-size:13px;color:#475467}.bx-gh em{font-style:normal;font-size:13px;font-weight:800;color:#B54708}.bx-gh em.ok{color:#039855}.bx-gh strong{font-size:26px;font-weight:900;color:#155EEF;white-space:nowrap}.bx-gh strong small{font-size:13px}
 .bx-l{display:flex;align-items:center;gap:8px;border-top:1px dashed #EAECF0;margin-top:6px;padding-top:6px;font-size:14px}.bx-l span{flex:1;color:#475467;min-width:0}.bx-l b{font-size:15px}.bx-l i{font-style:normal;font-size:12.5px;color:#667085}.bx-l button{min-height:36px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;font-size:13px;font-weight:700;padding:0 10px}.bx-l.x span,.bx-l.x b{text-decoration:line-through;color:#98A2B3}
-.bx-ct{background:#EEF4FF;color:#1849A9;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 10px}.bx-ct small{display:block;color:#475467;font-size:12.5px}.bx-ct button{margin-left:6px;min-height:32px;border:1px solid #84ADFF;border-radius:8px;background:#fff;color:#155EEF;font-weight:700}.bx-unk{border:2px solid #FEC84B;background:#FFFAEB;border-radius:14px;padding:12px;margin:0 0 10px;display:grid;gap:8px}.bx-unk b{font-size:16px;color:#93370D}.bx-unk span{font-size:14px;color:#344054;word-break:break-all}.bx-unk small{font-size:12.5px;color:#667085}.bx-u1{min-height:52px;border:0;border-radius:12px;background:#155EEF;color:#fff;font-size:15.5px;font-weight:800}.bx-u2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bx-u2 button{min-height:48px;border:1.5px solid #D0D5DD;border-radius:12px;background:#fff;font-size:14px;font-weight:700}.bx-nq{border:1.5px dashed #D0D5DD;border-radius:12px;padding:8px 12px;margin:0 0 8px}.bx-nq summary{font-size:14.5px;font-weight:700}.bx-nq img{width:36px;height:36px;border-radius:6px;object-fit:cover}
+.bx-sug{background:#EEF4FF;border-radius:12px;padding:10px 12px;margin:0 0 10px}.bx-sug>b{display:block;font-size:15px;color:#1849A9}.bx-sug>small{display:block;color:#475467;font-size:12.5px;margin:2px 0 8px}.bx-sug .bx-r{margin:0}.bx-ct{background:#EEF4FF;color:#1849A9;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 10px}.bx-ct small{display:block;color:#475467;font-size:12.5px}.bx-ct button{margin-left:6px;min-height:32px;border:1px solid #84ADFF;border-radius:8px;background:#fff;color:#155EEF;font-weight:700}.bx-unk{border:2px solid #FEC84B;background:#FFFAEB;border-radius:14px;padding:12px;margin:0 0 10px;display:grid;gap:8px}.bx-unk b{font-size:16px;color:#93370D}.bx-unk span{font-size:14px;color:#344054;word-break:break-all}.bx-unk small{font-size:12.5px;color:#667085}.bx-u1{min-height:52px;border:0;border-radius:12px;background:#155EEF;color:#fff;font-size:15.5px;font-weight:800}.bx-u2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bx-u2 button{min-height:48px;border:1.5px solid #D0D5DD;border-radius:12px;background:#fff;font-size:14px;font-weight:700}.bx-nq{border:1.5px dashed #D0D5DD;border-radius:12px;padding:8px 12px;margin:0 0 8px}.bx-nq summary{font-size:14.5px;font-weight:700}.bx-nq img{width:36px;height:36px;border-radius:6px;object-fit:cover}
 #bcfDim{position:fixed;inset:0;z-index:10055;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center}#bcfBox{background:#fff;width:100%;max-width:560px;max-height:94dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overscroll-behavior:contain}@media(min-width:720px){#bcfDim{align-items:center}#bcfBox{border-radius:20px}}
 .bcf-sub{font-size:14px;color:#475467;margin:-4px 0 12px;line-height:1.5}.bcf-sub small{display:block;color:#667085;font-size:12.5px}
 .bcf-r{border:1.5px solid #EAECF0;border-radius:14px;padding:10px 12px;margin:0 0 10px;display:grid;gap:8px}.bcf-top{display:flex;gap:10px;align-items:center}.bcf-top img,.bcf-top .inv-noimg{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}.bcf-top div{display:flex;flex-direction:column;min-width:0}.bcf-top b{font-size:15.5px;line-height:1.3}.bcf-top small{font-size:13px;color:#475467}.bcf-top em{font-style:normal;font-size:12.5px;color:#667085;word-break:break-all}
@@ -15309,7 +15309,7 @@ video {
         + (nFail > 1 && !busyMsg ? '<button type="button" class="inv-retry" style="width:100%;margin:0 0 8px" onclick="invRetryAll()">↻ 못 읽은 ' + nFail + '장 한 번에 다시 읽기</button>' : '');   // 1020 MJ '여러 장 실패하면 한 번에 다시'
       if (INVS.some(function (r) { return r.success; }) && (nLeft || nDone)) head += '<div class="inv-left' + (!nLeft ? ' done' : nLeft <= 3 ? ' hot' : '') + '">' + (!nLeft ? '🎉 주문한 건 다 받았어요!' : nLeft <= 3 ? '🔥 ' + nLeft + '개만 더!' : '📦 남은 ' + nLeft + '개') + (nDone ? '<small>받음 ' + nDone + '개 · 같이 받는 사람 화면도 같이 줄어요</small>' : '') + '</div>';   // 1120 남은 개수 (같이 받는 사람 것도 반영)
       var warnBox = INVS.some(function (r) { return r.success; }) ? '<div class="inv-must">⚠️ 명세서와 앱의 <b>상품 · 수량</b>이 같은지 확인해 주세요</div>' : '';   // 1020 MJ '이름 꼭 확인 후 입고완료 — 강조'
-      var cam = INB1.on ? (inbTest() ? '<div class="rcv-top"><button type="button" class="rcv-box-go" onclick="boxOpen()">📦 박스 입고<small>상품 바코드 찍고 수량 → 바로 입고</small></button>' + (npqAdm() ? '<button type="button" class="rcv-brg" onclick="brgOpen()">📦 박스 바코드 등록 <small>재고는 안 늘어나요</small></button>' : '') + (/* 1202 MJ 숨김: 옛 🧪 명세서 한꺼번에 대조 — 박스 입고로 대체 */ false && typeof recOpen === 'function' ? '<button type="button" class="rcv-rec" onclick="recOpen()">🧾 명세서 한꺼번에 대조 <i class="rcv-t">🧪</i>' + (recUnrec() ? ' <b class="rec-badge">' + recUnrec() + '</b>' : '') + '</button>' : '') + '</div>' : '') + '<div class="inb1-h">① 명세서 있는 상품</div><div class="inb1-cam"><button type="button" class="inv-go" onclick="invPick(true)"' + (busyMsg ? ' disabled' : '') + '>📷 명세서 찍기' + (INVS.length ? ' (한 장 더)' : '') + '</button><button type="button" class="inv-x" onclick="invPick(false)"' + (busyMsg ? ' disabled' : '') + '>🖼 사진첩 (여러 장)</button></div>' : '';
+      var cam = INB1.on ? (inbTest() ? '<div class="rcv-top"><button type="button" class="rcv-box-go" onclick="boxOpen()">📦 박스 입고<small>상품 바코드 찍고 수량 → 바로 입고</small></button>' + '<button type="button" class="rcv-brg" onclick="brgOpen()">📦 박스 바코드 등록 <small>재고는 안 늘어나요</small></button>' + (/* 1202 MJ 숨김: 옛 🧪 명세서 한꺼번에 대조 — 박스 입고로 대체 */ false && typeof recOpen === 'function' ? '<button type="button" class="rcv-rec" onclick="recOpen()">🧾 명세서 한꺼번에 대조 <i class="rcv-t">🧪</i>' + (recUnrec() ? ' <b class="rec-badge">' + recUnrec() + '</b>' : '') + '</button>' : '') + '</div>' : '') + '<div class="inb1-h">① 명세서 있는 상품</div><div class="inb1-cam"><button type="button" class="inv-go" onclick="invPick(true)"' + (busyMsg ? ' disabled' : '') + '>📷 명세서 찍기' + (INVS.length ? ' (한 장 더)' : '') + '</button><button type="button" class="inv-x" onclick="invPick(false)"' + (busyMsg ? ' disabled' : '') + '>🖼 사진첩 (여러 장)</button></div>' : '';
       if (INB1.on && !INVS.length && !busyMsg) secs = '<div class="inb1-empty"><b>📄 명세서가 같이 왔으면 위 [📷 명세서 찍기]</b><span>AI가 읽어서 입고대기 상품과 자동으로 짝지어 체크해요 · 여러 장도 한 번에</span><span>명세서가 없으면 ② 검색만 쓰면 돼요</span></div>';   // 1023 PC 세 칸에서 ① 칸이 비어 보이지 않게
       var sAf = document.activeElement && document.activeElement.id === 'inb1S';
       invShow(head + (INB1.on ? '<div class="inb1-grid"><div class="inb1-c">' + cam + warnBox + secs + '</div>' + inb1Html() + '</div>' : cam + warnBox + secs) + (INB1.on ? '' : '<button type="button" class="inv-alt" style="width:100%;margin:4px 0 8px" onclick="INB1.on = true; inb1Load(); invRender()">＋ 명세서 없이 온 것도 같이 입고</button>') + '<div class="inv-foot"><button type="button" class="inv-okgo" id="invOk" hidden onclick="invDo(1)"></button><button class="inv-x" onclick="invClose()">닫기</button>' + (INB1.on ? '' : '<button class="inv-x" onclick="invPick(true)"' + (busyMsg ? ' disabled' : '') + '>📷 한 장 더</button>') + '<button class="inv-go" id="invGo" onclick="invDo()">입고하기</button></div>');
@@ -16665,7 +16665,7 @@ video {
       if (!hits) { BOX.msg = '상품 목록 받는 중이에요 · 잠시 뒤 다시 찍어 주세요'; try { ryCatLoad(true); } catch (e) {} return boxDraw(); }
       if (!hits.length) {   /* 1202 MJ '처음 보는 바코드는 사진 1장 + 수량만 → [입고] → 다음 박스' — 아는 상품과 같은 수량판 */
         ryBcBeep(true); boxUnkPick(code, BOX.snap, '');
-        google.script.run.withSuccessHandler(function (r) { var it = BOX.it; if (it && it.unk && it.code === code && r && r.name) { it.pos = r.name; boxDraw(); } }).withFailureHandler(function () {}).posNameByBarcode(code); return;
+        google.script.run.withSuccessHandler(function (r) { var it = BOX.it; if (it && it.unk && it.code === code && r && r.name) { it.pos = r.name; it.sug = boxSug(r.name); boxDraw(); } }).withFailureHandler(function () {}).posNameByBarcode(code); return;
       }
       ryBcBeep(true);
       if (hits.length > 1) { var lv = boxLive(), w = hits.filter(function (x) { return lv[x.rowNumber]; }); if (w.length === 1) hits = w; }
@@ -16685,6 +16685,17 @@ video {
       var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.setAttribute('capture', 'environment'); f.style.display = 'none';
       f.onchange = function () { var x = f.files && f.files[0]; f.remove(); if (!x) return; resizeImageFile(x, 360, 0.6).then(function (u) { if (retake && BOX.it && BOX.it.unk) { BOX.it.photo = u; boxDraw(); } else boxUnkPick('', u, name); }, function () { if (!retake) boxUnkPick('', '', name); }); };
       document.body.appendChild(f); f.click();
+    }
+    /* 1204 MJ '박스 바코드를 찍었는데 새 상품으로 인식' — 바코드는 처음 봐도 POS 가 이름을 알면, 그 이름과 낱말이 겹치는 앱 상품을 '혹시 이 상품의 박스예요?' 로 띄움
+       낱말(2자↑ · '28포'·'60ml' 같은 수량은 뺌)이 한쪽에 다 들어 있으면 후보 · 누르면 그 상품으로 입고 + 박스 바코드 기억 */
+    function boxSug(pos) {
+      var P = boxKey(pos), W = function (s) { return String(s || '').split(/[\s()\[\]\/·,+_-]+/).map(boxKey).filter(function (w) { return w.length >= 2 && !/^\d+[a-z가-힣]{0,3}$/.test(w); }); }, pw = W(pos);
+      if (P.length < 4) return [];
+      return (RY_CAT && RY_CAT.items || []).map(function (x) {
+        if (/취급안함/.test(String(x.note || ''))) return null;
+        var n = boxNm(x.name).a, N = boxKey(n), cw = W(n), a = cw.length >= 2 && cw.every(function (w) { return P.indexOf(w) >= 0; }), b = pw.length >= 2 && pw.every(function (w) { return N.indexOf(w) >= 0; });
+        return a || b ? { x: x, s: (a ? cw.join('').length : 0) + (b ? pw.join('').length : 0) } : null;
+      }).filter(Boolean).sort(function (p, q) { return q.s - p.s; }).slice(0, 3).map(function (o) { return o.x; });
     }
     function boxUnkKey(code, id) { return 'u:' + (code || id); }
     function boxUnkName(x) { return x.pos || x.name || (x.code ? '바코드 ' + x.code : '바코드 없는 상품'); }
@@ -16826,7 +16837,7 @@ video {
     /* ═══ 1203 📦 박스 바코드 등록 (문준·물류관리자) — ① 박스 겉 바코드 → ② 안 낱개 바코드(또는 이름) → ③ 1박스 몇 개 → [✓ 저장] = boxCodeTeach (_박스바코드_ 만 · 재고 안 늘어남)
        14자리 박스 바코드가 아는 낱개 바코드면 ② 건너뜀 · 이미 등록된 박스면 '이미 등록' + [고치기] ═══ */
     var BRG = { code: '', n: 0, s: '' };
-    function brgOpen() { if (!npqAdm()) return; BRG.code = ''; BRG.s = ''; boxPullCodes(); ryScanOpen('brg'); }
+    function brgOpen() { /* 1204 MJ '열어줘' — 전 직원 */ BRG.code = ''; BRG.s = ''; boxPullCodes(); ryScanOpen('brg'); }
     function boxPullCodes() { google.script.run.withSuccessHandler(function (r) { if (r && r.success && r.codes) BOX.codes = r.codes; }).withFailureHandler(function () {}).getBoxToday(); }
     function brgSt(n) { return boxSteps(n, '박스 바코드 찍기', ['낱개 바코드 찍기', '1박스 개수']); }
     function brgBar() {
@@ -16992,7 +17003,8 @@ video {
         h += boxSteps(2); var hint = '<div id="boxHint" class="bx-hint">② 박스 안 개수를 눌러 주세요</div>';
         if (it.unk) {   /* 1202 모르는 상품 — 무엇(사진·바코드) + 몇 개 만 */
           var lu = boxMine(boxUnkKey(it.code, '')) || 0;
-          h += '<div class="bx-it bx-itu">' + (it.photo ? '<img src="' + escapeHtml(it.photo) + '" alt="찍힌 상품">' : '<i class="inv-noimg">🆕</i>') + '<div><b>' + escapeHtml(it.pos || it.name || '처음 보는 상품') + '</b><small>' + escapeHtml(it.code ? '바코드 ' + it.code : '바코드 없음') + '</small><em class="no">🆕 수량만 넣으면 돼요 · 등록은 물류관리자가 해요</em></div></div>' + hint;
+          h += '<div class="bx-it bx-itu">' + (it.photo ? '<img src="' + escapeHtml(it.photo) + '" alt="찍힌 상품">' : '<i class="inv-noimg">🆕</i>') + '<div><b>' + escapeHtml(it.pos || it.name || '처음 보는 상품') + '</b><small>' + escapeHtml(it.code ? '바코드 ' + it.code : '바코드 없음') + '</small><em class="no">🆕 수량만 넣으면 돼요 · 등록은 물류관리자가 해요</em></div></div>'
+            + (it.sug && it.sug.length ? '<div class="bx-sug"><b>💡 혹시 이 상품의 박스예요?</b><small>맞으면 눌러 주세요 · 다음부터는 찍기만 하면 돼요</small><div class="bx-r">' + it.sug.map(function (x) { var sn = boxNm(x.name), si = invImgOf(x); return '<button type="button" onclick="boxPick(' + x.rowNumber + ', { c: BOX.it.code, q: 0 })">' + (si ? '<img src="' + escapeHtml(si) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<span><b>' + escapeHtml(sn.a) + '</b>' + (sn.b ? '<small>' + escapeHtml(sn.b) + '</small>' : '') + '</span></button>'; }).join('') + '</div></div>' : '') + hint;
           if (lu && it.code) h += '<div class="bx-qb"><button type="button" class="bx-same" onclick="boxGo(' + lu + ')">방금 그 수 <b>' + lu + '개</b></button></div>';
           h += pad + '<div class="bx-lnks"><button type="button" class="bx-lnk" onclick="boxUnkPhoto(\'\', 1)">📷 사진 다시</button>' + (it.code ? '<button type="button" class="bx-lnk" onclick="BOX.ctPend = BOX.it.code; BOX.it = null; BOX.msg = \'📦 어떤 상품의 박스인가요? 이름으로 찾아 주세요\'; boxDraw()">📦 이건 박스 바코드예요</button>' : '') + '<button type="button" class="bx-lnk" onclick="BOX.it = null; boxDraw(); ryScanOpen(\'box\')">취소 · 다른 상품</button></div>';
           b.innerHTML = h; boxDrawPad(); return;
