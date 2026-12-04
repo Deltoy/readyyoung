@@ -265,6 +265,36 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 #sync span{position:absolute;right:12px;top:calc(6px + env(safe-area-inset-top));padding:3px 10px;border-radius:999px;background:rgba(16,24,40,.78);color:#fff;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s}
 #sync.on span{opacity:1}#sync:not(.on) i{opacity:0;transition:opacity .4s,width .2s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 1204 MJ '사장님이 잘 알 수 있게 튜토리얼' — 처음 열면 한 번 자동, [사용법] 으로 다시 · 실제 화면 부품(.srch·.res·.big2…)을 그대로 그린 그림 + 번호 3줄 */
+#tut{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+#tut[hidden]{display:none}
+.tu-top,.tu-body,.tu-foot{max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.tu-top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 8px 4px 16px}
+.tu-pg{flex:1;display:flex;gap:6px}.tu-pg i{flex:1;height:5px;border-radius:3px;background:#D8DEE9}.tu-pg i.on{background:var(--blue)}
+.tu-skip{flex:none;min-height:44px;padding:0 12px;border:0;background:none;color:var(--mute);font-size:16px;font-weight:600}
+.tu-body{flex:1;overflow:auto;padding:4px 16px 12px}
+.tu-no{margin:0;font-size:15px;font-weight:700;color:var(--blue)}
+.tu-h{margin:2px 0 12px;font-size:26px;font-weight:800;line-height:1.25;word-break:keep-all}
+.tu-mock{display:grid;gap:10px;border-radius:22px;background:#E4ECFA;padding:16px 14px 14px 22px;margin-bottom:12px;pointer-events:none;-webkit-user-select:none;user-select:none}
+.tu-el{position:relative}
+.tu-n,.tu-steps li>i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:800;font-size:16px}
+.tu-n{position:absolute;left:-14px;top:-8px;z-index:1;box-shadow:0 0 0 3px #E4ECFA}
+.tu-mock .big2,.tu-mock .newbox{margin-top:0}.tu-mock .card{margin:0}.tu-mock .res li{min-height:0}
+.tu-mock .lqw{margin:0}.tu-mock .lqx{margin:8px 0 0;background:#fff}
+.tu-sheet{background:#fff;border-radius:18px;padding:12px}
+.tu-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tu-steps li{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:12px 14px;font-size:18px;font-weight:600;line-height:1.4;word-break:keep-all;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.tu-steps small{display:block;margin-top:2px;font-size:15px;font-weight:500;color:var(--sub)}
+.tu-steps b{color:var(--blue)}
+.tu-foot{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.tu-foot button{min-height:56px;border-radius:16px;font-size:18px;font-weight:800}
+.tu-prev{flex:none;padding:0 22px;background:#fff;border:1px solid #D0D5DD;color:var(--ink)}
+.tu-next{flex:1;border:0;background:var(--blue);color:#fff}.tu-next:active{background:var(--blue-d)}
+.tu-tip{margin:12px 2px 0;font-size:15px;color:var(--sub);text-align:center}.tu-tip b{color:var(--ink)}
+/* 키 큰 폰: 남는 높이를 번호 줄 3개가 나눠 가짐(빈 바닥 없게) · 작은 폰은 그대로 스크롤 */
+.tu-body{display:flex;flex-direction:column}.tu-mock{flex:none}.tu-steps{flex:1 0 auto;display:flex;flex-direction:column}.tu-steps li{flex:1 1 auto;max-height:108px;align-items:center}
+#tutBtn{border:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -272,6 +302,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   <img class="logo" src="ry-icon-192.png" alt="" width="44" height="44">
   <div class="tx"><small>성수레디영약국</small><h1>부외품 입고</h1></div>
   <a class="sw-btn" id="toMain" href="./" hidden>전체 물류앱</a>   <!-- 1109 MJ "나는 부외품과 전체 물류앱을 전환" — 이 기기에서 물류앱 이름이 고른 사람(s_selected_member)만 보임 -->
+  <button type="button" class="sw-btn" id="tutBtn" aria-label="사용법 보기">사용법</button>
   <button type="button" class="icon-btn" id="reload" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
 </div></header>
 <main id="app"><div class="sk sk-hero"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></main>
@@ -284,6 +315,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 <input type="file" id="lib" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
 <div id="phDim" hidden></div>
 <div id="phSheet" hidden role="dialog" aria-modal="true" aria-labelledby="phTitle"><h3 id="phTitle">상품 사진</h3><div class="ph-choice"><button type="button" data-ph="cam"><span class="ph-i">📷</span><b>사진 찍기</b><small>지금 카메라로</small></button><button type="button" data-ph="lib"><span class="ph-i">🖼</span><b>사진첩</b><small>찍어 둔 사진에서</small></button></div><button type="button" class="ph-x" data-ph="x">닫기</button></div>
+<div id="tut" hidden role="dialog" aria-modal="true" aria-label="사용법"></div>
 <div id="scanBox" hidden role="dialog" aria-label="바코드 찍기"><video id="scanV" playsinline muted></video><div class="frame"></div><p id="scanP">바코드를 노란 네모 안에 비춰 주세요</p><button type="button" id="scanX">닫기</button></div>
 <script>
 /* 1109b MJ '사장님 폰은 안드로이드' — 카톡 안 브라우저면 서버를 부르기 전에 크롬으로 (카톡 안에서 열면 그 창이 기기로 등록되는 것 막기)
@@ -326,7 +358,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   var MJK = ''; try { if (localStorage.getItem('s_selected_member') === '문준') MJK = localStorage.getItem('ry_pages_k') || ''; } catch (e) {}   /* 1109 MJ 기기 = 납품 내역 [취소] (앱 암호로 bwCancelAdmin) */
   var ADM = ''; try { if (!TOK && localStorage.getItem('s_selected_member') === '문준') ADM = localStorage.getItem('ry_pages_k') || ''; } catch (e) {}
   if (ADM) document.documentElement.classList.add('bw-adm');
-  try { var _me = localStorage.getItem('s_selected_member') || ''; if (_me === '문준') {   /* 1109 MJ '전환은 나만 · 사장님은 못 하게' */ var _tm = document.getElementById('toMain'); _tm.hidden = false; _tm.href = './?me=' + encodeURIComponent(_me); } } catch (e) {}
+  try { var _me = localStorage.getItem('s_selected_member') || ''; if (_me === '문준') {   /* 1109 MJ '전환은 나만 · 사장님은 못 하게' */ var _tm = document.getElementById('toMain'); _tm.hidden = false; _tm.href = './?me=' + encodeURIComponent(_me); document.getElementById('tutBtn').textContent = '?'; } } catch (e) {}
   /* 1109b 기기 번호 (서버가 승인한 폰만) — 이 폰에서 처음 한 번 만들고 계속 씀 */
   var DEV = ''; try { DEV = localStorage.getItem('bw_dev') || ''; } catch (e) {}
   if (!/^[0-9a-f]{32}$/.test(DEV)) {
@@ -438,6 +470,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
       if (!r || !r.ok) { if (!quiet) toast((r && (r.msg || r.__err)) || '목록을 못 불러왔어요', 'bad'); if (!loadedAt) app.innerHTML = '<div class="gate"><p>목록을 못 불러왔어요 · 오른쪽 위 새로고침을 눌러 주세요</p></div>'; return; }
       if (AUTH === 'pending') toast('승인됐어요', 'ok');
       AUTH = 'ok'; rb.hidden = false; clearTimeout(pendT);
+      try { if (TOK && !ADM && !localStorage.getItem('bw_tut')) tutOpen(); } catch (eT) {}   /* 1204 사용법: 처음 한 번 */
       var _pq = qGet().concat(UNDO ? UNDO.list : []).map(function (x) { return x.row + '|' + x.name; });   /* 1109 MJ '입고 누르면 바로바로' — 보내는 중·되돌리기 5초 안의 상품은 다시 안 보이게 */
       ITEMS = (r.items || []).filter(function (it) { return _pq.indexOf(it.row + '|' + it.name) === -1; }); loadedAt = Date.now();
       var seen = seenGet();
@@ -517,6 +550,42 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   function backBar(title, step) { return '<div class="bar"><button type="button" class="back" data-a="back" aria-label="뒤로">' + IC.back + '</button><div><b>' + esc(title) + '</b>' + (step ? '<small>' + esc(step) + '</small>' : '') + '</div></div>'; }
   function tabs() { return '<div class="seg" role="tablist"><button type="button" role="tab" data-a="tab" data-v="list" aria-selected="' + (VIEW === 'list') + '">입고하기</button><button type="button" role="tab" data-a="tab" data-v="ledger" aria-selected="' + (VIEW === 'ledger') + '">납품 내역</button></div>'; }
   function picked() { return ITEMS.filter(function (it) { return it.pick; }); }
+
+
+  /* ═══ 1204 사용법(튜토리얼) 4장 — 찾기 · 주문 안 한 상품 입고 · 사진 넣기 · 새 상품 등록. 사장님 폰은 처음 한 번 자동(localStorage bw_tut), [사용법] 으로 다시 ═══ */
+  var TUT_I = 0;
+  function tutPages() {
+    var L = ((CAT && CAT.items) || []).filter(function (i) { return i.img; }), x = L.filter(function (i) { return /마스크/.test(i.name); })[0] || L[0] || { name: '키티 마스크 5매', img: '' }, nm = esc(String(x.name).split('\n')[0]), kw = /마스크/.test(x.name) ? '마스크' : esc(String(x.name).replace(/\s+/g, '').slice(0, 2));   /* 그림 속 상품 = 사장님 실제 상품(사진 있는 것) */
+    var el = function (n, h) { return '<div class="tu-el">' + (n ? '<i class="tu-n">' + n + '</i>' : '') + h + '</div>'; };
+    var row = function (pick) { return '<ul class="res"><li>' + phBtn(x.img, '') + '<button type="button" tabindex="-1"><span class="rn">' + nm + '</span>' + (pick ? '<span class="pk">고르기</span>' : '') + '</button></li></ul>'; };
+    var qty = function (label) { return '<div class="card"><div class="row" style="margin-top:0"><span class="step"><button type="button" tabindex="-1">−</button><input type="number" value="2" readonly tabindex="-1"><button type="button" tabindex="-1">+</button></span><button type="button" class="done" tabindex="-1">' + label + '</button></div></div>'; };
+    return [
+      { h: '상품 찾기', mock: el(1, '<div class="lqw"><input type="search" value="' + kw + '" readonly tabindex="-1"></div>') + el(2, row(false)) + el(3, '<div class="lqx" style="margin:0"><button type="button" class="lqgo" tabindex="-1">다른 부외품에서 찾아 입고</button></div>'),
+        steps: ['첫 화면 위 <b>검색칸</b>에 상품 이름을 적어요<small>두 글자만 적어도 바로 나와요</small>', '주문 온 상품이면 <b>바로 아래</b>에 보여요', '안 보이면 <b>[다른 부외품에서 찾아 입고]</b><small>주문 안 한 상품도 여기서 찾아요</small>'] },
+      { h: '주문 안 한 상품 입고', mock: el(1, '<button type="button" class="big2" tabindex="-1">' + IC.plus + '주문 안 한 상품 넣기</button>') + el(2, row(true)) + el(3, qty('입고 완료')),
+        steps: ['첫 화면 맨 아래 <b>[+ 주문 안 한 상품 넣기]</b>', '상품 이름을 적고 <b>[고르기]</b>', '가져온 수량을 맞추고 <b>[입고 완료]</b><small>약국 재고에 바로 들어가요</small>'] },
+      { h: '상품 사진 넣기 · 바꾸기', mock: el(1, row(false)) + el(2, '<div class="tu-sheet"><div class="ph-choice"><button type="button" tabindex="-1"><span class="ph-i">📷</span><b>사진 찍기</b><small>지금 카메라로</small></button><button type="button" tabindex="-1"><span class="ph-i">🖼</span><b>사진첩</b><small>찍어 둔 사진에서</small></button></div></div>'),
+        steps: ['상품 왼쪽 <b>사진 네모(📷 표시)</b>를 눌러요<small>사진이 없는 상품도, 있는 상품도 돼요</small>', '<b>[사진 찍기]</b> 또는 <b>[사진첩]</b>을 골라요', '사진이 <b>바로 바뀌어요</b><small>약국 앱에도 같은 사진이 들어가요</small>'] },
+      { h: '새 상품 등록', mock: el(1, '<button type="button" class="big2" tabindex="-1">' + IC.plus + '찾는 상품이 없어요 · 새 상품 등록</button>') + el(2, '<div class="card"><div class="bcrow"><input class="fi" value="8801234567890" readonly tabindex="-1"><button type="button" class="bcb" tabindex="-1">' + IC.cam + '찍기</button></div><input class="fi" style="margin-top:8px" value="키티 물티슈 20매" readonly tabindex="-1"><button type="button" class="photo" tabindex="-1">' + IC.cam + '상품 사진 찍기 (선택)</button></div>') + el(3, qty('등록하고 입고')),
+        steps: ['찾는 상품이 없으면 <b>[새 상품 등록]</b><small>검색 결과 맨 아래에 있어요</small>', '<b>바코드 [찍기]</b> → 이름 → 사진<small>바코드가 없으면 이름만 적어도 돼요</small>', '수량을 맞추고 <b>[등록하고 입고]</b><small>약국 앱에 새 상품으로 바로 올라가요</small>'] }
+    ];
+  }
+  function tutDraw() {
+    var P = tutPages(), n = P.length, pg = P[TUT_I], box = document.getElementById('tut');
+    box.innerHTML = '<div class="tu-top"><div class="tu-pg" aria-hidden="true">' + P.map(function (_, i) { return '<i class="' + (i <= TUT_I ? 'on' : '') + '"></i>'; }).join('') + '</div><button type="button" class="tu-skip" data-tu="x">' + (TUT_I === n - 1 ? '닫기' : '건너뛰기') + '</button></div>'
+      + '<div class="tu-body"><p class="tu-no">사용법 ' + (TUT_I + 1) + ' / ' + n + '</p><h2 class="tu-h">' + pg.h + '</h2><div class="tu-mock" aria-hidden="true">' + pg.mock + '</div>'
+      + '<ol class="tu-steps">' + pg.steps.map(function (t, i) { return '<li><i>' + (i + 1) + '</i><span>' + t + '</span></li>'; }).join('') + '</ol><p class="tu-tip">💡 다시 보고 싶으면 오른쪽 위 <b>[' + document.getElementById('tutBtn').textContent + ']</b> 를 누르세요</p></div>'
+      + '<div class="tu-foot">' + (TUT_I ? '<button type="button" class="tu-prev" data-tu="p">이전</button>' : '') + '<button type="button" class="tu-next" data-tu="n">' + (TUT_I === n - 1 ? '시작하기' : '다음') + '</button></div>';
+    box.querySelector('.tu-body').scrollTop = 0;
+  }
+  function tutOpen() { TUT_I = 0; document.getElementById('tut').hidden = false; tutDraw(); }
+  function tutClose() { document.getElementById('tut').hidden = true; try { localStorage.setItem('bw_tut', '1'); } catch (e) {} }
+  document.getElementById('tutBtn').addEventListener('click', tutOpen);
+  document.getElementById('tut').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-tu]'); if (!b) return; var a = b.getAttribute('data-tu');
+    if (a === 'x' || (a === 'n' && TUT_I === tutPages().length - 1)) return tutClose();
+    TUT_I += a === 'p' ? -1 : 1; tutDraw();
+  });
 
   function render() {
     CUR = {};
