@@ -135,25 +135,65 @@
      가벼운 것 한 묶음 · 큰 자료 한 묶음 · 묶음에 못 넣는 것(목록·경로 등)만 예전처럼 하나씩. 묶음이 실패하면 예전 방식으로 하나씩 다시 */
   var B_HEAVY = /^(listRules|getEdu|getPriceMap|getStockCounts|getInvoiceLinks|getReorderForecast)$/;
   var B_LIGHT = /^(getWeather|getHolidayInfo|getSetDuty|getMorningBrief|getLocations|getBoxStatus|listNotices|getLeadTimeStats|getSetChallenge|getRejectStats|getDelayReasons|getInboundMemos|dutyRequests)$/;
-  function bootBatch(es, solo) {
-    if (es.length < 2) { es.forEach(function (e) { solo.push(e); }); return; }
-    var uniq = [], idx = {};
-    es.forEach(function (e) { var sk = e.fn + '|' + JSON.stringify(e.args); if (idx[sk] == null) { idx[sk] = uniq.length; uniq.push({ fn: e.fn, args: e.args, cbs: [] }); } uniq[idx[sk]].cbs.push(e); });
-    post('getBatch', [uniq.map(function (u) { return [u.fn, u.args]; })], k).then(function (j) {
-      if (j && j.__auth) { locked = true; showGate(j.__err); return; }
-      if (!j || j.__err || !Array.isArray(j.r) || j.r.length !== uniq.length) throw new Error('batch');
-      uniq.forEach(function (u, i) {
-        var x = j.r[i];
-        u.cbs.forEach(function (e) { try { if (x && x.__err) { if (e.fail) e.fail(new Error(x.__err), e.uo); else console.error(e.fn, x.__err); } else if (e.ok) e.ok(x, e.uo); } catch (er) { console.error(e.fn, er); } });
+  /* 1204 큰 자료(교육·규칙·단가·재고·명세서·재주문 예측 ≈ 1.5~2MB)를 켤 때마다 통째로 받던 것 → 폰(IndexedDB)에 둔 것의 지문을 같이 보내고,
+     서버가 '그대로'({__same:1})라고 하면 폰에 둔 것을 씀. 저장소를 못 쓰는 폰(비공개 창 등)은 예전처럼 통째로 받음 */
+  var RC = { db: null, opening: null };
+  function rcOpen() {
+    if (RC.db) return Promise.resolve(RC.db);
+    if (RC.opening) return RC.opening;
+    RC.opening = new Promise(function (res) {
+      try {
+        var rq = indexedDB.open('ry_rc', 1);
+        rq.onupgradeneeded = function () { try { rq.result.createObjectStore('kv'); } catch (e) {} };
+        rq.onsuccess = function () { RC.db = rq.result; res(RC.db); };
+        rq.onerror = rq.onblocked = function () { res(null); };
+        setTimeout(function () { res(RC.db); }, 1500);   // 열기가 멈추는 폰이 있어도 읽기는 기다리지 않음
+      } catch (e) { res(null); }
+    });
+    return RC.opening;
+  }
+  function rcGet(keys) {
+    return rcOpen().then(function (db) {
+      if (!db) return {};
+      return new Promise(function (res) {
+        var out = {}, left = keys.length; if (!left) return res(out);
+        try {
+          var st = db.transaction('kv', 'readonly').objectStore('kv');
+          keys.forEach(function (key) { var g = st.get(key); g.onsuccess = function () { if (g.result && g.result.h) out[key] = g.result; if (!--left) res(out); }; g.onerror = function () { if (!--left) res(out); }; });
+        } catch (e) { res({}); }
       });
-    }).catch(function () { es.forEach(function (e, i) { setTimeout(function () { noBatch = true; try { send(e.fn, e.args, e.ok, e.fail, e.uo); } finally { noBatch = false; } }, i * 100); }); });
+    });
+  }
+  function rcPut(key, h, v) { try { if (RC.db && h) RC.db.transaction('kv', 'readwrite').objectStore('kv').put({ h: h, v: v }, key); } catch (e) {} }   // 넣는 순간 복사됨(화면이 나중에 고쳐도 저장본은 그대로)
+  function bootBatch(es, solo, keep) {
+    if (!es.length) return;
+    if (es.length < 2 && !keep) { solo.push(es[0]); return; }   // 큰 자료는 하나여도 묶음 길로(지문 비교로 안 바뀌면 안 받음)
+    var uniq = [], idx = {};
+    es.forEach(function (e) { var sk = e.fn + '|' + JSON.stringify(e.args); if (idx[sk] == null) { idx[sk] = uniq.length; uniq.push({ fn: e.fn, args: e.args, sk: (window.RY_VIEW ? 'v|' : '') + sk, cbs: [] }); } uniq[idx[sk]].cbs.push(e); });
+    var redo = function () { es.forEach(function (e, i) { setTimeout(function () { noBatch = true; try { send(e.fn, e.args, e.ok, e.fail, e.uo); } finally { noBatch = false; } }, i * 100); }); };   // 묶음이 안 되면 예전처럼 하나씩
+    (keep ? rcGet(uniq.map(function (u) { return u.sk; })) : Promise.resolve(null)).then(function (have) {
+      return post('getBatch', [uniq.map(function (u) { return have ? [u.fn, u.args, (have[u.sk] && have[u.sk].h) || ''] : [u.fn, u.args]; })], k).then(function (j) {
+        if (j && j.__auth) { locked = true; showGate(j.__err); return; }
+        if (!j || j.__err || !Array.isArray(j.r) || j.r.length !== uniq.length) throw new Error('batch');
+        var vals = uniq.map(function (u, i) {
+          var x = j.r[i];
+          if (x && x.__same) { if (!have || !have[u.sk]) throw new Error('batch'); return have[u.sk].v; }
+          if (have && j.h && j.h[i] && !(x && x.__err)) rcPut(u.sk, j.h[i], x);
+          return x;
+        });
+        uniq.forEach(function (u, i) {
+          var x = vals[i];
+          u.cbs.forEach(function (e) { try { if (x && x.__err) { if (e.fail) e.fail(new Error(x.__err), e.uo); else console.error(e.fn, x.__err); } else if (e.ok) e.ok(x, e.uo); } catch (er) { console.error(e.fn, er); } });
+        });
+      });
+    }).catch(redo);
   }
   var noBatch = false, lateQ = [], lateT = 0;   // 첫 화면 뒤에도: 0.15초 안에 같이 온 읽기는 한 묶음으로 (저장 뒤 위젯 여러 개가 한꺼번에 다시 읽을 때)
   function flushBatch(l) {
     var solo = [], light = [], heavy = [];
     l.forEach(function (e) { (B_LIGHT.test(e.fn) ? light : B_HEAVY.test(e.fn) ? heavy : solo).push(e); });
     for (var i = 0; i < light.length; i += 12) bootBatch(light.slice(i, i + 12), solo);
-    bootBatch(heavy, solo);
+    bootBatch(heavy, solo, true);
     solo.forEach(function (e, i2) { setTimeout(function () { noBatch = true; try { send(e.fn, e.args, e.ok, e.fail, e.uo); } finally { noBatch = false; } }, i2 * 100); });
   }
   function bootOpen() { var l = bootQ; bootQ = null; if (l && l.length) flushBatch(l); }
