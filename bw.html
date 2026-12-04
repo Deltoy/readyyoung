@@ -549,6 +549,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   /* 1109 MJ '입고 누르면 바로바로 반응 · 전체 물류앱 방식 그대로' — 누르면 카드가 바로 빠지고 '입고 완료!' + [되돌리기] 5초 → 그 뒤 뒤에서 저장(bw_q, 끊기면 다음에 열 때 이어서) */
   var UNDO = null;
   function optimistic(list) {
+    if (ADM) { toast('미리보기라 저장은 안 돼요 — 사장님 폰에서만 저장돼요', 'bad'); return; }
     var xs = list.map(function (it) { return { row: it.row, name: it.name, qty: (ST[it.k] || {}).qty || it.qty, unit: it.unit, it: it, ix: ITEMS.indexOf(it) }; });
     if (UNDO) commitUndo();
     ITEMS = ITEMS.filter(function (it) { return list.indexOf(it) === -1; }); render();
@@ -576,11 +577,11 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
     var okN = 0, bad = [];
     (function next() {
       var q2 = qGet();
-      if (!q2.length) { RUN = null; if (bad.length) { toast(bad.length + '개는 입고가 안 됐어요 (' + bad.join(', ') + ') · 목록에 다시 보여요', 'bad'); load(true); } fixBar(); return; }
+      if (!q2.length) { RUN = null; if (bad.length) { toast(bad.length + '개는 입고가 안 됐어요 (' + bad.join(', ') + ') · 다시 넣어 주세요', 'bad'); load(true); } fixBar(); return; }
       var x = q2[0];
-      call('bwInbound', [x.row, x.name, x.qty, '']).then(function (r) {
+      (x.k === 'un' ? call('bwUnordered', [x.row, x.name, x.qty, '']) : x.k === 'new' ? call('bwAddProduct', [x.p]) : call('bwInbound', [x.row, x.name, x.qty, ''])).then(function (r) {
         if (authStop(r)) { RUN = null; return; }
-        if (r && (r.ok || r.gone)) {
+        if (r && (r.ok || r.gone || r.dup)) {   /* 1204 주문 없이·새 상품도 같은 줄 */
           if (r.ok) okN++;
           qPut(q2.slice(1));
           RUN.i++; next(); return;
@@ -770,6 +771,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 
   function complete(o) {
     if (busy) return;
+    if (ADM) { toast('미리보기라 저장은 안 돼요 — 사장님 폰에서만 저장돼요', 'bad'); return; }   /* 1204 미리보기: 줄 세우지 않음 */
     var it = o.it, s = o.s, inp = o.card.querySelector('input[data-a=qty]'), q = parseInt(inp.value, 10), nm = '';
     if (it.kind === 'new') { nm = NEWF.name.replace(/\s+/g, ' ').trim(); if (!nm) { showErr(o, '상품 이름을 적어 주세요'); document.getElementById('nName').focus(); return; } }
     if (!(q > 0)) { showErr(o, '가져온 수량을 숫자로 적어 주세요'); inp.focus(); return; }
@@ -777,6 +779,12 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
     if (it.kind === 'order' && s.qty !== it.qty && !confirm('주문은 ' + it.qty + it.unit + '인데 ' + s.qty + it.unit + '로 입고할까요?')) return;
     showErr(o, '');
     if (it.kind === 'order') { optimistic([it]); return; }   /* 1109 주문 온 상품은 바로 반응 (주문 없이·새 상품은 서버 확인이 필요해 그대로) */
+    /* 1204 MJ '누르자마자 화면은 바로 · 나머지는 뒤에서 완벽하게 (제일 우선)' — 주문 없이·새 상품도 바로 처음 화면 + 이 폰에 줄 세워 뒤에서 보냄(앱을 닫아도 다음에 열면 이어서) */
+    var job = it.kind === 'pick' ? { k: 'un', row: it.row, name: it.name, qty: s.qty } : { k: 'new', name: nm, qty: s.qty, p: { name: nm, qty: s.qty, photo: s.photo, cat: NEWF.cat, note: NEWF.note.trim() } };
+    qPut(qGet().concat([job])); LED.data = null;
+    toast((it.kind === 'new' ? '새 상품 등록 · 입고 완료! ' : '입고 완료! ') + first(job.name) + ' ' + s.qty + '개', 'ok');
+    delete ST[it.k]; if (it.kind === 'new') NEWF = { name: '', cat: '', note: '' }; Q = ''; RES = null; PICK = null;
+    home(); qRun(); return;
     busy = true;
     var btn = o.card.querySelector('.done'), label = btn.textContent; btn.disabled = true; btn.textContent = it.kind === 'new' ? '등록하는 중…' : '보내는 중…';
     var req = it.kind === 'order' ? call('bwInbound', [it.row, it.name, s.qty, '']) : it.kind === 'pick' ? call('bwUnordered', [it.row, it.name, s.qty, '']) : call('bwAddProduct', [{ name: nm, qty: s.qty, photo: s.photo, cat: NEWF.cat, note: NEWF.note.trim() }]);
