@@ -293,7 +293,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .tu-next{flex:1;border:0;background:var(--blue);color:#fff}.tu-next:active{background:var(--blue-d)}
 .tu-tip{margin:12px 2px 0;font-size:15px;color:var(--sub);text-align:center}.tu-tip b{color:var(--ink)}
 /* 키 큰 폰: 남는 높이를 번호 줄 3개가 나눠 가짐(빈 바닥 없게) · 작은 폰은 그대로 스크롤 */
-.tu-body{display:flex;flex-direction:column}.tu-mock{flex:none}.tu-steps{flex:1 0 auto;display:flex;flex-direction:column}.tu-steps li{flex:1 1 auto;max-height:108px;align-items:center}
+.tu-body{display:flex;flex-direction:column}.tu-vid{flex:1 1 0;min-height:0;width:100%;object-fit:contain;border-radius:18px;background:#E4ECFA}.tu-mock{flex:none}.tu-steps{flex:1 0 auto;display:flex;flex-direction:column}.tu-steps li{flex:1 1 auto;max-height:108px;align-items:center}
 #tutBtn{border:0;cursor:pointer}
 </style>
 </head>
@@ -559,7 +559,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
     var el = function (n, h) { return '<div class="tu-el">' + (n ? '<i class="tu-n">' + n + '</i>' : '') + h + '</div>'; };
     var row = function (pick) { return '<ul class="res"><li>' + phBtn(x.img, '') + '<button type="button" tabindex="-1"><span class="rn">' + nm + '</span>' + (pick ? '<span class="pk">고르기</span>' : '') + '</button></li></ul>'; };
     var qty = function (label) { return '<div class="card"><div class="row" style="margin-top:0"><span class="step"><button type="button" tabindex="-1">−</button><input type="number" value="2" readonly tabindex="-1"><button type="button" tabindex="-1">+</button></span><button type="button" class="done" tabindex="-1">' + label + '</button></div></div>'; };
-    return [
+    return [{ v: 1, h: '영상으로 먼저 보기' },
       { h: '상품 찾기', mock: el(1, '<div class="lqw"><input type="search" value="' + kw + '" readonly tabindex="-1"></div>') + el(2, row(false)) + el(3, '<div class="lqx" style="margin:0"><button type="button" class="lqgo" tabindex="-1">다른 부외품에서 찾아 입고</button></div>'),
         steps: ['첫 화면 위 <b>검색칸</b>에 상품 이름을 적어요<small>두 글자만 적어도 바로 나와요</small>', '주문 온 상품이면 <b>바로 아래</b>에 보여요', '안 보이면 <b>[다른 부외품에서 찾아 입고]</b><small>주문 안 한 상품도 여기서 찾아요</small>'] },
       { h: '주문 안 한 상품 입고', mock: el(1, '<button type="button" class="big2" tabindex="-1">' + IC.plus + '주문 안 한 상품 넣기</button>') + el(2, row(true)) + el(3, qty('입고 완료')),
@@ -573,13 +573,13 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   function tutDraw() {
     var P = tutPages(), n = P.length, pg = P[TUT_I], box = document.getElementById('tut');
     box.innerHTML = '<div class="tu-top"><div class="tu-pg" aria-hidden="true">' + P.map(function (_, i) { return '<i class="' + (i <= TUT_I ? 'on' : '') + '"></i>'; }).join('') + '</div><button type="button" class="tu-skip" data-tu="x">' + (TUT_I === n - 1 ? '닫기' : '건너뛰기') + '</button></div>'
-      + '<div class="tu-body"><p class="tu-no">사용법 ' + (TUT_I + 1) + ' / ' + n + '</p><h2 class="tu-h">' + pg.h + '</h2><div class="tu-mock" aria-hidden="true">' + pg.mock + '</div>'
-      + '<ol class="tu-steps">' + pg.steps.map(function (t, i) { return '<li><i>' + (i + 1) + '</i><span>' + t + '</span></li>'; }).join('') + '</ol><p class="tu-tip">💡 다시 보고 싶으면 오른쪽 위 <b>[' + document.getElementById('tutBtn').textContent + ']</b> 를 누르세요</p></div>'
+      + '<div class="tu-body"><p class="tu-no">' + (pg.v ? '사용법 영상 · 1분' : '사용법 ' + TUT_I + ' / ' + (n - 1)) + '</p><h2 class="tu-h">' + pg.h + '</h2>' + (pg.v ? '<video class="tu-vid" src="vid/tut-bw.mp4" poster="vid/tut-bw.jpg" controls playsinline preload="metadata"></video><p class="tu-tip">💡 <b>[다음]</b>을 누르면 글로도 볼 수 있어요</p></div>' : '<div class="tu-mock" aria-hidden="true">' + pg.mock + '</div>'
+      + '<ol class="tu-steps">' + pg.steps.map(function (t, i) { return '<li><i>' + (i + 1) + '</i><span>' + t + '</span></li>'; }).join('') + '</ol><p class="tu-tip">💡 다시 보고 싶으면 오른쪽 위 <b>[' + document.getElementById('tutBtn').textContent + ']</b> 를 누르세요</p></div>')
       + '<div class="tu-foot">' + (TUT_I ? '<button type="button" class="tu-prev" data-tu="p">이전</button>' : '') + '<button type="button" class="tu-next" data-tu="n">' + (TUT_I === n - 1 ? '시작하기' : '다음') + '</button></div>';
     box.querySelector('.tu-body').scrollTop = 0;
   }
   function tutOpen() { TUT_I = 0; document.getElementById('tut').hidden = false; tutDraw(); }
-  function tutClose() { document.getElementById('tut').hidden = true; try { localStorage.setItem('bw_tut', '1'); } catch (e) {} }
+  function tutClose() { var tv = document.querySelector('#tut video'); if (tv) tv.pause(); document.getElementById('tut').hidden = true; try { localStorage.setItem('bw_tut', '1'); } catch (e) {} }
   document.getElementById('tutBtn').addEventListener('click', tutOpen);
   document.getElementById('tut').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-tu]'); if (!b) return; var a = b.getAttribute('data-tu');
