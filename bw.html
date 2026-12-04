@@ -634,14 +634,22 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
     }).join('');
     return h + (D.more ? '<p class="hint">너무 많아서 2000줄까지만 보여요. 기간을 줄여 주세요.</p>' : '') + '<button type="button" class="lnk" data-a="csv">엑셀로 받기</button>';
   }
-  function cancelLine(b) {
+  function cancelLine(b) {   /* 1204 MJ '누르자마자 화면은 취소로 · 나머지는 뒤에서 완벽하게' — 화면 먼저 바꾸고, 서버는 뒤에서 같은 요청번호로 끝날 때까지 다시 보냄(두 번 취소 안 됨) */
     var id = b.getAttribute('data-id'), nm = b.getAttribute('data-n');
     if (!confirm(nm + '\n이 입고를 취소할까요?\n(주문 입고면 물류앱 입고 대기로 돌아가요)')) return;
-    b.disabled = true; b.textContent = '취소 중…';
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rpc: 'bwCancelAdmin', k: MJK, args: ['문준', id] }) }).then(function (r) { return r.json(); }).then(function (r) {
-      if (r && r.ok) { toast('취소했어요 · ' + (r.msg || ''), 'ok'); LED.data = null; ledLoad(); load(true); }
-      else { b.disabled = false; b.textContent = '취소'; toast((r && (r.msg || r.__err)) || '취소가 안 됐어요', 'bad'); }
-    }).catch(function () { b.disabled = false; b.textContent = '취소'; toast('인터넷이 끊겼어요. 다시 눌러 주세요', 'bad'); });
+    var row = LED.data && (LED.data.rows || []).filter(function (x) { return x.id === id; })[0];
+    if (row) { row.cx = true; render(); }
+    toast('취소했어요 · ' + nm, 'ok');
+    var rid = 'bwcx' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), n = 0;
+    var undo = function (m) { if (row) { row.cx = false; render(); } toast(nm + ' — ' + m, 'bad'); };
+    var send = function () {
+      fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ rpc: 'bwCancelAdmin', k: MJK, rid: rid, args: ['문준', id] }) }).then(function (r) { return r.json(); }).then(function (r) {
+        if (r && r.ok) { LED.data = null; ledLoad(); load(true); return; }
+        if (r && r.__busy && n < 6) { n++; setTimeout(send, 5000 * n); return; }
+        undo((r && (r.msg || r.__err)) || '취소가 안 됐어요. 다시 눌러 주세요');
+      }).catch(function () { if (n < 6) { n++; setTimeout(send, 5000 * n); } else undo('인터넷이 끊겨 취소가 안 됐어요. 다시 눌러 주세요'); });
+    };
+    send();
   }
   function csv() {
     var D = LED.data; if (!D) return;
