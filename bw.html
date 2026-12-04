@@ -168,6 +168,15 @@ main{max-width:560px;margin:0 auto;padding:12px 16px 16px}
 .res button:active{background:#F5F8FF}
 .res button[disabled]{opacity:.55;cursor:default}
 .res .thumb{width:48px;height:48px}
+/* 1204 MJ '사진 누르면 찍기·사진첩 두 가지가 나와야' — 물류앱 사진 고르기 창과 같게 */
+#phDim{position:fixed;inset:0;z-index:40;background:rgba(16,24,40,.45)}#phDim[hidden],#phSheet[hidden]{display:none}
+#phSheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(16,24,40,.18)}
+#phSheet h3{margin:0 0 12px;font-size:17px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph-choice button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:112px;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.ph-choice button:active{background:#F5F8FF;border-color:var(--blue)}
+.ph-choice .ph-i{font-size:30px;line-height:1}.ph-choice b{font-size:15px;font-weight:700}.ph-choice small{font-size:12px;color:var(--mute);font-weight:500}
+.ph-x{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:12px;background:#F2F4F7;color:var(--sub);font-size:16px;font-weight:700}
 .bcrow{display:flex;gap:8px}.bcrow .fi{flex:1;min-width:0}
 .bcb{flex:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border:0;border-radius:12px;background:#155EEF;color:#fff;font-size:16px;font-weight:700}.bcb svg{width:18px;height:18px}
 #scanBox{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}#scanBox[hidden]{display:none}
@@ -272,6 +281,9 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="undo" role="status" aria-live="polite"></div>
 <input type="file" id="cam" accept="image/*" capture="environment" class="sr" tabindex="-1" aria-hidden="true">
+<input type="file" id="lib" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+<div id="phDim" hidden></div>
+<div id="phSheet" hidden role="dialog" aria-modal="true" aria-labelledby="phTitle"><h3 id="phTitle">상품 사진</h3><div class="ph-choice"><button type="button" data-ph="cam"><span class="ph-i">📷</span><b>사진 찍기</b><small>지금 카메라로</small></button><button type="button" data-ph="lib"><span class="ph-i">🖼</span><b>사진첩</b><small>찍어 둔 사진에서</small></button></div><button type="button" class="ph-x" data-ph="x">닫기</button></div>
 <div id="scanBox" hidden role="dialog" aria-label="바코드 찍기"><video id="scanV" playsinline muted></video><div class="frame"></div><p id="scanP">바코드를 노란 네모 안에 비춰 주세요</p><button type="button" id="scanX">닫기</button></div>
 <script>
 /* 1109b MJ '사장님 폰은 안드로이드' — 카톡 안 브라우저면 서버를 부르기 전에 크롬으로 (카톡 안에서 열면 그 창이 기기로 등록되는 것 막기)
@@ -766,13 +778,13 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
     if (a === 'setph') {   /* 1204 사진 올리기·바꾸기 — 검색 결과(data-i) 또는 카드 */
       if (ADM) { toast('미리보기라 저장은 안 돼요 — 사장님 폰에서만 저장돼요', 'bad'); return; }
       var di = b.getAttribute('data-i'), tgt = di != null && RES ? RES[+di] : (itemOf(b) || {}).it;
-      if (!tgt) return; PHT = tgt; var cam0 = document.getElementById('cam'); cam0.removeAttribute('capture'); cam0.value = ''; cam0.click(); return;
+      if (!tgt) return; PHT = tgt; phAsk(first(tgt.name)); return;
     }
     var o = itemOf(b); if (!o) return;
     if (a === 'tick') tick(o);
     else if (a === 'minus') setQty(o, o.s.qty - 1);
     else if (a === 'plus') setQty(o, o.s.qty + 1);
-    else if (a === 'photo') { camFor = o.it.k; var cam = document.getElementById('cam'); cam.value = ''; cam.click(); }
+    else if (a === 'photo') { camFor = o.it.k; PHT = null; phAsk(first(o.it.name) || '새 상품 사진'); }
     else if (a === 'done') complete(o);
     else if (a === 'cxo') cancelOrd(o);
     else if (a === 'sox') soldOut(o);
@@ -843,9 +855,16 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
       img.src = url;
     });
   }
-  document.getElementById('cam').addEventListener('change', function (ev) {
+  function phAsk(title) { document.getElementById('phTitle').textContent = title || '상품 사진'; document.getElementById('phDim').hidden = false; document.getElementById('phSheet').hidden = false; }
+  function phHide() { document.getElementById('phDim').hidden = true; document.getElementById('phSheet').hidden = true; }
+  document.getElementById('phDim').addEventListener('click', function () { phHide(); PHT = null; camFor = null; });
+  document.getElementById('phSheet').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-ph]'); if (!b) return; var k = b.getAttribute('data-ph'); phHide();
+    if (k === 'x') { PHT = null; camFor = null; return; }
+    var inp = document.getElementById(k === 'lib' ? 'lib' : 'cam'); inp.value = ''; inp.click();   /* 버튼을 누른 그 순간에 열어야 폰이 막지 않음 */
+  });
+  function onPhotoFile(ev) {
     var f = ev.target.files && ev.target.files[0], k = camFor; camFor = null;
-    ev.target.setAttribute('capture', 'environment');
     if (PHT) {   /* 1204 화면엔 바로 새 사진 → 줄 세워 뒤에서 저장(물류앱 상품 사진도 같이) */
       var tg = PHT; PHT = null; if (!f) return;
       resize(f, 1200, 0.75).then(function (d) {
@@ -862,7 +881,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
       if (d.length - d.indexOf(',') - 1 > MAX_B64) throw new Error('사진이 너무 커요. 다시 찍어 주세요.');
       ST[k].photo = d; render();
     }).catch(function (e) { toast(e.message, 'bad'); });
-  });
+  }
+  document.getElementById('cam').addEventListener('change', onPhotoFile); document.getElementById('lib').addEventListener('change', onPhotoFile);
 
   function complete(o) {
     if (busy) return;
