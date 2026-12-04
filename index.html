@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx7cuygv">
+  <meta name="ry-build" content="mx8aws7x">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -7549,6 +7549,7 @@ video {
     function _syncAvg() { try { return Math.max(3000, Math.min(60000, +localStorage.getItem('ry_sync_ms') || 15000)); } catch (e) { return 15000; } }
     function _syncTick() {
       var pill = document.getElementById('loading'), text = document.getElementById('syncText'); if (!pill || !_syncP.t0) return;
+      if (Date.now() - _syncP.t0 > 40000) { _syncP.t0 = 0; setSyncState('error'); return; }   /* 1204 MJ '95%에서 안 끝나' (예선 폰) — 40초 넘게 못 받으면 끊고 오류→자동 재시도(5·15·45초) */
       var el = Date.now() - _syncP.t0, avg = _syncAvg(), p = Math.min(95, Math.round(100 * (1 - Math.exp(-1.6 * el / avg)) / (1 - Math.exp(-1.6)))), left = Math.max(1, Math.round((avg - el) / 1000));
       pill.style.setProperty('--syncp', p + '%');
       if (text) text.textContent = '동기화 중 ' + p + '%' + (el < avg ? ' · 약 ' + left + '초' : ' · 거의 다 됐어요');
