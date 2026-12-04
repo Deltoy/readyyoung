@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx8lfilg">
+  <meta name="ry-build" content="mx8mh23p">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -5125,6 +5125,10 @@ html:not(#q1):not(#q2):not(#q3) body:not(#q4):not(#q5):not(#q6) .ry25-pc>.ry25-p
 <style>/* 1118 바코드 스캔 */
 html:not(#q):not(#w):not(#e) body:not(#r) #globalSearchInput{padding-right:168px!important}
 @media(max-width:767px){html:not(#q):not(#w):not(#e) body:not(#r) #globalSearchInput{padding-right:104px!important}}
+/* 1204 공지 버튼이 검색 줄 오른쪽으로 들어옴(날씨 칸 없앰) → 글자가 버튼 밑으로 안 들어가게 */
+html:not(#q):not(#w):not(#e) body:not(#r) #globalSearchInput{padding-right:420px!important}
+@media(max-width:767px){html:not(#q):not(#w):not(#e) body:not(#r) #globalSearchInput{padding-right:184px!important}}
+@media(max-width:440px){html:not(#q):not(#w):not(#e) body:not(#r) #globalSearchInput{padding-right:146px!important}}
 .ry25-scan{width:44px;height:44px;border-radius:999px;border:0;background:#EEF4FF;color:#155EEF;display:flex;align-items:center;justify-content:center;padding:0;flex:none;cursor:pointer}
 .ry25-scan:hover{background:#E0EAFF}.ry25-scan:focus-visible{outline:3px solid rgba(21,94,239,.35);outline-offset:2px}
 .ry25-scan .ry-i{width:22px;height:22px}
@@ -6854,11 +6858,7 @@ video {
 
   <div id="ryMain" class="max-w-[96%] mx-auto space-y-3">
 
-    <!-- 1. 날씨 · 검색 · 도구 (0925 디자인) -->
-    <div class="ry25-wxcard">
-      <div id="wxBar" class="empty" role="group" aria-label="성수동 날씨"></div>
-      <button type="button" id="ntPill" class="nt-pill" onclick="ntOpen()" aria-label="공지 보관함 열기"><svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><b>공지</b><span id="ntPillT" class="nt-pill-t"></span><i id="ntPillDot" class="nt-pill-n" hidden></i></button>
-    </div>
+    <!-- 1. 검색 · 도구 (0925 디자인 · 1204 MJ '날씨 칸 아예 없애자' → 공지 버튼은 검색 줄 오른쪽으로) -->
 
     <div class="ry25-search">
       <span class="ry25-s-ic"><svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -6868,6 +6868,7 @@ video {
              placeholder="품목 검색 · 예: 용각산, 타이레놀, 판콜">
       <div class="ry25-s-right">
         <button id="clearSearchBtn" type="button" onmousedown="event.preventDefault()" onclick="var g=document.getElementById('globalSearchInput');var pc=!matchMedia('(pointer:coarse)').matches;clearGlobalSearch(pc);if(pc&&g)g.focus();" class="hidden ry25-clear" aria-label="검색어 지우기"><svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <button type="button" id="ntPill" class="nt-pill" style="margin-left:0;max-width:240px" onmousedown="event.preventDefault()" onclick="ntOpen()" aria-label="공지 보관함 열기"><svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><b>공지</b><span id="ntPillT" class="nt-pill-t"></span><i id="ntPillDot" class="nt-pill-n" hidden></i></button>
         <button type="button" id="scanBtn" class="ry25-scan" onmousedown="event.preventDefault()" onclick="ryScanOpen('find')" aria-label="바코드 찍기" title="바코드 찍기 · 스캐너는 검색칸에 바로 찍어도 돼요"><svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></svg></button>
         <kbd class="ry25-kbd" id="ry25Kbd" title="단축키로 검색창 열기">⌘K</kbd>
       </div>
@@ -9336,7 +9337,8 @@ video {
       if (window.IntersectionObserver) { window.ryPepIO = new IntersectionObserver(function (e) { m.classList.toggle('fly', !e[e.length - 1].isIntersecting); }); ryPepIO.observe(mk.closest('.ry25-top') || mk); }
       m.querySelector('em').addEventListener('animationiteration', function () { n = (n + 1) % say.length; this.textContent = say[n]; });
     }
-    function ryWxFx(w) { var k = ryWxKind(w), se = rySeason(); ryFx(k || (se === 'pepero' ? '' : se)); ryMascot(k || (se === 'xmas' ? 'xmas' : '')); ryXmas(se === 'xmas'); ryPepero(se === 'pepero'); }
+    function rySnowDay() { if (RY_PV.season === 'xmas') return true; var d = new Date(); return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25); }   /* 1204 MJ '눈은 크리스마스 24·25일만 + 진짜 눈 오는 날만' */
+    function ryWxFx(w) { var k = ryWxKind(w), se = rySeason(); ryFx(k || (se === 'pepero' || (se === 'xmas' && !rySnowDay()) ? '' : se)); ryMascot(k || (se === 'xmas' ? 'xmas' : '')); ryXmas(se === 'xmas'); ryPepero(se === 'pepero'); }
     if (document.body) ryWxFx(null); else document.addEventListener('DOMContentLoaded', function () { ryWxFx(null); });   // 날씨 오기 전엔 계절(·미리 보기)만
     /* 1111 MJ '그날 미션을 성공하면 성공 스탬프 · 대성공 수량마다 (롤 더블킬·트리플킬·쿼드라킬·펜타킬처럼)' + '주 목표에도 응원 스탬프' */
     /* 1111 MJ '더블·트리플은 너무 어려워 → 하루 목표 달성 뒤 5개 더 팔 때마다 스탬프가 바뀌게 · 키크니식 재밌는 말로' */
@@ -13055,25 +13057,9 @@ video {
         .withFailureHandler(function () { WX_BUSY = false; WX_AT = Date.now(); renderWeather(null); })
         .getWeather();
     }
-    function renderWeather(w) {
-      var box = document.getElementById('wxBar');
-      if (!box) return;
-      window.WX_LAST = w; try { if (sdGreeting()) sdRenderCard(); } catch (eG) {}   // 출근 인사말이 날씨를 쓴다
-      try { ryWxFx(w); } catch (eFx) {}   // 1111 비·눈 오면 화면에도
-      if (!w || typeof w.temp !== 'number') { box.innerHTML = ''; box.classList.add('empty'); return; }
-      box.classList.remove('empty');
-      // 휴대폰에서는 줄여서 보이므로, 누르면 풀어서 알려준다
-      box.onclick = function () {
-        showToast('성수동 ' + (w.sky ? w.sky + ' ' : '') + w.temp + '°' + (w.rainMax == null ? '' : ' · 비 최고 ' + w.rainMax + '%' + (w.rainAt != null ? ' (' + w.rainAt + '시경)' : ''))
-          + (w.dustLevel ? ' · 미세먼지 ' + w.dustText : ''), 3500);
-      };
-      var rain = (w.rainMax == null) ? '' :
-        '<span class="wx-i' + (w.rainMax >= 60 ? ' bad' : w.rainMax >= 30 ? ' warn' : '') + '" title="앞으로 12시간 중 가장 높은 비 확률' + (w.rainAt != null ? ' (' + w.rainAt + '시경)' : '') + '">' + RYI.rain + '<span class="wx-l">비 </span>' + w.rainMax + '%</span>';
-      // 미세먼지: PC 는 '미세먼지 보통' 글자까지, 휴대폰은 색 점 + 등급 글자만(자리가 모자라면 점만)
-      var dust = w.dustLevel ? '<span class="wx-i wx-dust' + (w.dustLevel >= 3 ? ' bad' : '') + '" title="미세먼지 ' + escapeHtml(w.dustText) + ' · PM10 ' + (w.pm10 == null ? '-' : w.pm10) + ' · PM2.5 ' + (w.pm25 == null ? '-' : w.pm25) + ' ㎍/㎥">'
-        + RYI.wind + '<span class="wx-dot g' + w.dustLevel + '"></span><span class="wx-l">미세먼지 </span><span class="wx-dt">' + escapeHtml(w.dustText) + '</span></span>' : '';
-      box.innerHTML = '<span class="wx-place">' + RYI.pin + '성수동</span>'
-        + '<span class="wx-i wx-now" title="' + escapeHtml(w.sky || '') + (w.rainNow ? ' · 지금 비가 오고 있어요' : '') + '">' + RYI.thermo + '<b>' + w.temp + '°</b></span>' + rain + dust;
+    function renderWeather(w) {   /* 1204 MJ '날씨 칸 아예 없애자' — 칸은 없고, 받은 날씨는 화면 효과(진짜 비·눈 올 때만)와 출근 인사말에만 씀 */
+      window.WX_LAST = w; try { if (sdGreeting()) sdRenderCard(); } catch (eG) {}
+      try { ryWxFx(w); } catch (eFx) {}
     }
     setTimeout(function () { loadWeather(true); }, 1500);
     setInterval(function () { if (!document.hidden) loadWeather(false); }, 5 * 60000);
