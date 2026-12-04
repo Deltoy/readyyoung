@@ -67,10 +67,20 @@
   /* 1022 MJ '주문 요청이 저장되지 않았어요 (Unexpected token <, <!DOCTYPE)' — 서버가 잠깐 JSON 대신 구글 오류 페이지(HTML)를 줄 때가 있다
      (배포가 바뀌는 순간 · 구글 쪽 일시 오류). 그럴 땐 1.5 · 4 · 8초 뒤 자동으로 다시 보내고, 그래도 안 되면 알아듣기 쉬운 말로 */
   window.__ryInflight = window.__ryInflight || 0;   /* 1110 MJ '우루사 새 상품 등록했는데 검색이 안 돼' — 저장 요청이 가는 중에 새 판 새로고침이 끼면 요청이 사라짐 → 보내는 중엔 새로고침 안 함 (아래 busy) */
+  /* 1204 MJ '로딩이 너무 느려' — 앱을 열면 한 폰이 읽기 20개 가까이를 한꺼번에 보내고, 폰 2~3대가 겹치면 구글 동시 실행 한도(30)를 넘어
+     요청이 1~2분씩 멈춤 → 읽기(get·list·search)는 한 폰에서 동시에 4개까지만, 나머지는 줄 세움. 쓰기(저장)는 줄 안 섬 */
+  var RD_MAX = 4, rdAct = 0, rdQ = [];
+  function rdSlot(f) {
+    return new Promise(function (res) { var go = function () { rdAct++; res(); }; if (rdAct < RD_MAX) go(); else rdQ.push(go); })
+      .then(f).then(function (x) { rdDone(); return x; }, function (e) { rdDone(); throw e; });
+  }
+  function rdDone() { rdAct--; var g = rdQ.shift(); if (g) g(); }
   function post(fn, args, key, n, rid) {
     n = n || 0;
-    if (!n) { window.__ryInflight++; var p0 = post2(fn, args, key, n, rid); p0.then(function () { window.__ryInflight--; }, function () { window.__ryInflight--; }); return p0; }
-    return post2(fn, args, key, n, rid);
+    var run = function () { return post2(fn, args, key, n, rid); };
+    var p0 = /^(get|list|search)/.test(fn) ? rdSlot(run) : run();
+    if (!n) { window.__ryInflight++; p0.then(function () { window.__ryInflight--; }, function () { window.__ryInflight--; }); }
+    return p0;
   }
   /* 1124 마유코 '동기화 중…' 에서 안 끝남 — 폰 연결이 응답 없이 멈추면 fetch 가 영원히 안 끝나서 동기화(_loadInFlight)가 계속 '진행 중' → 자동 갱신도 전부 건너뜀.
      읽기(get·list·search)만 60초(목록·버전)·90초(그 밖) 넘으면 끊고 '연결 문제'로 처리 → 아래 send 가 다시 보냄. 쓰기는 안 끊음(서버가 아직 저장 중일 수 있음) */
