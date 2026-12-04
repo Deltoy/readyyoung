@@ -431,6 +431,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   function load(quiet) {
     if (!TOK && !ADM) { gate('링크를 다시 열어 주세요', '약국에서 받은 링크로 열어야 주문 목록이 보여요.'); return; }
     var rb = document.getElementById('reload'); rb.classList.add('spin'); syncStart();
+    catLoad();   /* 1204 MJ '검색 속도' — 주문 목록과 같이 상품 목록도 미리 받아 둠(첫 검색도 바로 · 2분 안엔 다시 안 받음) */
     return call('bwList', []).then(function (r) {
       rb.classList.remove('spin'); syncEnd(!!(r && r.ok));
       if (authStop(r)) return;
