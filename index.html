@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mx8v4ve1">
+  <meta name="ry-build" content="mx9nhps0">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -20591,7 +20591,7 @@ video {
     }
     var _ntQT = null;
     function ntOnSearch(v) { NT.q = String(v || ''); clearTimeout(_ntQT); _ntQT = setTimeout(function () { if (typeof ryFloor === 'function') ryFloor(); ntRender(); }, 150); }
-    function ntTagL(t) { return rlW(t === '리뷰' ? '구글리뷰' : t); }   // 1111 MJ '탭 이름도 구글리뷰로' (값은 '리뷰' 그대로)
+    function ntTagL(t) { t = t === '리뷰' ? '구글리뷰' : t; return typeof rlW === 'function' ? rlW(t) : t; }   // 1111 MJ '탭 이름도 구글리뷰로' (값은 '리뷰' 그대로)
     function ntSetTag(t) { NT.tag = NT.tag === t ? '' : t; if (typeof ryFloor === 'function') ryFloor(); ntRender(); }   /* 목록이 짧아져도 누른 칩이 제자리 (받침) */
     function ntMatch(n) {
       if (NT.tag && n.tag !== NT.tag && !(NT.tag === '이벤트' && n.ev)) return false;
@@ -20633,7 +20633,7 @@ video {
     function ntBodyHtml(t) { return escapeHtml(t).replace(/https:\/\/(?:www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl)[^\s<"']*/g, function (u) { if (/\/maps\/reviews\/|query_place_id=/.test(u)) u = 'https://maps.google.com/?cid=10084371599755783504'; /* 1109 MJ '원문 보기 안 보여' — 리뷰 하나 주소는 안드로이드 지도 앱이 못 열어 가게 페이지로 · 1110 query_place_id 는 폰 지도 앱이 'id:…' 검색어로 넣어 '결과 없음' → 가게 고유 cid 주소(Places API googleMapsUri) */ return '<a class="nt-gmap" href="' + u + '" target="_blank" rel="noopener noreferrer">구글 지도에서 원문 보기 ↗</a>'; }); }
     function ntRender() {
       var box = document.getElementById('ntList'), chips = document.getElementById('ntTags'), mon = document.getElementById('ntMonth');
-      if (!box) return;
+      if (!box || typeof rlLangHtml !== 'function') return;   // 1205 숙지사항 script(뒤쪽)가 아직 안 읽혔으면 건너뜀 — 다음 그리기가 채움 (rlW is not defined 오류)
       if (chips) chips.innerHTML = ['전체'].concat(NT_TAGS).map(function (t) { var on = t === '전체' ? !NT.tag : NT.tag === t; return '<button type="button" class="nt-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-t="' + (t === '전체' ? '' : t) + '" onclick="ntSetTag(this.dataset.t)">' + escapeHtml(ntTagL(t)) + '</button>'; }).join('');
       var lgb = document.getElementById('ntLang'); if (lgb) lgb.innerHTML = rlLangHtml() + (NT_TRB ? '<span class="nt-trw">' + rlW('번역 중…') + '</span>' : '');
       if (mon && NT.data) {
