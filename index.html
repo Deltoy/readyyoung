@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxa7m49n">
+  <meta name="ry-build" content="mxco7s6r">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -2221,6 +2221,11 @@ body.sp-open{overflow:hidden}
 .sp-empty .np-save{width:auto;padding:0 22px}
 /* 세트 목록 */
 .sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+/* 1207 MJ 세트 많아서 위에 검색 */
+.sp-search{display:block;width:100%;box-sizing:border-box;height:48px;margin:0 0 12px;padding:0 16px;border:1px solid var(--ry-line,#E4E7EC);border-radius:14px;background:#fff;font-size:16px;color:inherit}
+.sp-search:focus{outline:2px solid #155EEF;outline-offset:1px}
+.sp-card[hidden],.sp-noresult[hidden]{display:none!important}
+.sp-noresult{padding:32px 0;text-align:center;color:var(--ry-ink-2);font-size:14px}
 .sp-card{display:flex;flex-direction:column;padding:0;text-align:left;background:#fff;border:1px solid #C9D1DB;border-radius:14px!important;overflow:hidden;
   box-shadow:0 1px 2px rgba(16,24,40,.06),0 2px 6px rgba(16,24,40,.05);cursor:pointer}
 .sp-card:active{transform:scale(.985)}
@@ -10352,16 +10357,26 @@ video {
           + '<button type="button" class="np-save" onclick="openSetEdit(null)">＋ 첫 세트 만들기</button></div>';
         return;
       }
-      box.innerHTML = '<div class="sp-grid">' + sets.map(function (s) {
+      box.innerHTML = '<input type="search" class="sp-search" id="spSearch" placeholder="🔍 세트 이름 · 들어간 상품 · 박스 번호" autocomplete="off" value="' + escapeHtml(SP.q || '') + '" oninput="spFilter(this.value)">'
+        + '<div class="sp-grid">' + sets.map(function (s) {
         var n = s.items.reduce(function (a, it) { return a + it.qty; }, 0);
-        return '<button type="button" class="sp-card" data-id="' + escapeHtml(s.id) + '" onclick="spOpenSet(this.dataset.id)">'
+        var k = spKey([s.name, s.box].concat(s.items.map(function (it) { return it.name; })).join(' '));
+        return '<button type="button" class="sp-card" data-id="' + escapeHtml(s.id) + '" data-k="' + escapeHtml(k) + '" onclick="spOpenSet(this.dataset.id)">'
           + spImg(s.photo, 'sp-card-img')
           + '<span class="sp-card-body"><b>' + escapeHtml(s.name) + '</b>'
           + '<span class="sp-card-meta">' + (s.box ? '<i class="sp-box">📦 ' + escapeHtml(s.box) + '</i>' : '') + '<i>상품 ' + s.items.length + '종 · ' + n + '개</i></span>'
           + (s.s15 !== '' && s.s15 != null ? '<span class="sp-card-sales" title="' + escapeHtml(s.s15p || '') + '">🧾 15일 판매 <b>' + s.s15 + '</b>개</span>' : '')
           + ((spNum(s.wd) != null || spNum(s.we) != null) ? '<span class="sp-card-sales">📈 평일 <b>' + (spNum(s.wd) == null ? '–' : s.wd) + '</b> · 주말 <b>' + (spNum(s.we) == null ? '–' : s.we) + '</b></span>' : '')
           + '<span class="sp-card-tags">' + spSetTags(s).map(function (t) { return '<i>' + escapeHtml(t) + '</i>'; }).join('') + '</span></span></button>';
-      }).join('') + '</div>';
+      }).join('') + '</div><div class="sp-noresult" id="spNoResult" hidden>찾는 세트가 없어요</div>';
+      if (SP.q) spFilter(SP.q);
+    }
+    /* 1207 MJ '세트가 많아서 위에 검색' — 이름·구성품·박스 번호로 바로 거름 (띄어쓰기·대소문자 무시, 화면만 숨김) */
+    function spKey(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+    function spFilter(q) {
+      SP.q = q; var k = spKey(q), shown = 0;
+      document.querySelectorAll('#spBody .sp-card').forEach(function (c) { var on = !k || c.dataset.k.indexOf(k) >= 0; c.hidden = !on; if (on) shown++; });
+      var nr = document.getElementById('spNoResult'); if (nr) nr.hidden = shown > 0;
     }
     /* 1016 MJ: 아크릴박스(번호 = 크기) 안 떨어지게 — 세트 15일 판매 × 2 = 한 달 사용 · 아침 카톡 '박스 재고 확인' 글 붙여넣기 → 며칠 버팀 신호등 (서버 getBoxStatus · saveBoxStock) */
     function bxLoad(cb) {
