@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxcpaueu">
+  <meta name="ry-build" content="mxcpfh8f">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -1946,7 +1946,7 @@ html body:not(#_):not(#_) .st-opt.dis{color:var(--ry-bad)!important}
 @media (prefers-reduced-motion:reduce){.stf-row.new{animation:none}}
 .stf-retry{min-height:44px;margin-left:6px;padding:0 12px;border:1px solid var(--ry-line);border-radius:999px;background:#fff;color:var(--ry-brand);font-size:14px;font-weight:700}
 #slPage .sp-seg button{white-space:nowrap}
-/* 1110 MJ '하나로 합쳐줘' — 🧺 지금 만들 세트를 📝 만든 세트 탭 맨 위로 · 줄마다 매대 N개 */
+/* 1110 MJ '하나로 합쳐줘' — 🧺 지금 제작할 세트를 📝 제작 세트 탭 맨 위로 · 줄마다 매대 N개 */
 .ssh-start{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 8px 8px;text-align:center}
 .ssh-start p{margin:0;font-size:15px;line-height:1.5;color:var(--ry-ink-2)}
 .ssh .ssh-start .ssh-cnt{min-height:56px!important;width:100%;max-width:360px;font-size:17px;border-radius:14px!important}
@@ -6890,7 +6890,7 @@ video {
         <button type="button" class="ry-ghost ry-quick" onclick="invOpen()" title="명세서 · 명세서 없이 온 주문 · 주문 안 한 상품을 한 화면에서 한 번에 입고"><span class="qi">📦</span><span class="ql">입고하기</span></button>
         <button type="button" class="ry-ghost ry-quick" style="position:relative" onclick="bcfOpen()" title="바코드가 없거나 이상한 상품 · 찍으면 바로 저장 (1201)"><span class="qi">🏷️</span><span class="ql">바코드 확인</span><i id="bcfN" class="bcf-n" hidden></i></button>
         <button type="button" class="ry-ghost ry-quick ry-surge-q" id="surgeQuick" onclick="rySurgeOpen()" title="최근 3일 판매가 평소의 2배 넘게 뛴 상품 (매일 아침 POS 판매량 기준)" hidden><span class="qi">🔥</span><span class="ql">급상승</span><i id="surgeQuickN"></i></button>
-        <button type="button" class="ry-ghost ry-quick" onclick="openSetPage(); spShow('sets')" title="세트 상품 · 박스 재고 · 오늘 만든 세트 기록"><span class="qi">🎁</span><span class="ql">세트 상품</span><i id="bxDot" class="bx-today" hidden>박스 아직</i></button>
+        <button type="button" class="ry-ghost ry-quick" onclick="openSetPage(); spShow('sets')" title="세트 상품 · 박스 재고 · 오늘 제작 세트 기록"><span class="qi">🎁</span><span class="ql">세트 상품</span><i id="bxDot" class="bx-today" hidden>박스 아직</i></button>
         <button type="button" class="ry-ghost ry-quick" id="scQuick" onclick="slOpen()" title="주 목표 · 판매 달력 · 행사 효과"><span class="qi">📊</span><span class="ql">판매 목표</span><i id="scQuickN"></i></button>
         <a class="ry-ghost ry-quick" id="bwQuick" href="https://deltoy.github.io/readyyoung/bw.html" title="부외품 사장님 화면" hidden><span class="qi">🧺</span><span class="ql">부외품</span></a>
         <button type="button" id="rosterQuick" class="ry-ghost ry-quick" onclick="window.open('https://pallang-0258.github.io/seongsu/viewer.html', '_blank', 'noopener')" title="근무표를 새 창으로 열기"><span class="qi">🗓️</span><span class="ql">근무표</span></button>
@@ -9883,7 +9883,7 @@ video {
       pg.classList.add('on'); pg.setAttribute('aria-hidden', 'false');
       document.body.classList.add('sp-open');
       try { bxLoad(); } catch (eBx) {}
-      try { if (!MD.data || MD.data.date !== mdToday()) { MD.date = ''; mdLoad(mdToday(), true); } } catch (eMd) {}   // 1022 '만든 세트' 미리 받아 두기
+      try { if (!MD.data || MD.data.date !== mdToday()) { MD.date = ''; mdLoad(mdToday(), true); } } catch (eMd) {}   // 1022 '제작 세트' 미리 받아 두기
       if (!SP.data) { try { var c0 = JSON.parse(localStorage.getItem(spCacheKey()) || 'null'); if (c0 && c0.sets) SP.data = c0; } catch (eC) {} }   /* 1019 MJ: 세트 상품이 바로 보이게 — 지난번 받은 목록(가격 뺀 것)부터 그리고 서버(8초)는 뒤에서 */
       if (SP.view === 'boxes') spRender();
       if (SP.data && !SP.want) { spRender(); spLoad(true); return; }
@@ -10002,9 +10002,9 @@ video {
         document.getElementById('spBackBtn').textContent = '✕ 닫기'; document.getElementById('spTitle').textContent = '세트 제작 vs 판매';
         spSegSync(); return cvRender();
       }
-      if (SP.view === 'made') {   /* 1022 MJ: 오전·오후 세트 담당이 만든 세트 개수 → 아크릴박스 자동 소진 */
+      if (SP.view === 'made') {   /* 1022 MJ: 오전·오후 세트 담당이 제작 세트 개수 → 아크릴박스 자동 소진 */
         document.getElementById('spSeg').hidden = false; document.getElementById('spNewBtn').hidden = true;
-        document.getElementById('spBackBtn').textContent = '✕ 닫기'; document.getElementById('spTitle').textContent = '오늘 만든 세트';
+        document.getElementById('spBackBtn').textContent = '✕ 닫기'; document.getElementById('spTitle').textContent = '오늘 제작 세트';
         spSegSync(); return mdRender();
       }
       if (SP.view === 'boxes') {   /* 1016 MJ: 박스 재고는 세트 자료(느림) 없이도 바로 */
@@ -10031,7 +10031,7 @@ video {
       spRenderSets();
     }
     /* ── 1023 MJ '직원들이 대충 세는 것 같아 — 센 숫자와 자동 시스템이 얼마나 다른지 내가 볼게' — 박스 장부 (문준만 · 서버 getBoxLedger · boxLedgerSave)
-       장부 = 시작(맞춘) 개수 + 입고 − 만든 세트 − 빼기 · 직원이 센 숫자와 나란히 · 판매 엑셀은 검산만 ── */
+       장부 = 시작(맞춘) 개수 + 입고 − 제작 세트 − 빼기 · 직원이 센 숫자와 나란히 · 판매 엑셀은 검산만 ── */
     var LG = null;
     function lgRender() {
       var b = document.getElementById('spBody'), me = currentSelectedMember || '';
@@ -10042,14 +10042,14 @@ video {
         return;
       }
       var md = function (t) { return String(t || '').slice(5, 16).replace('-', '/'); }, rows = (LG.rows || []).filter(function (o) { return o.ledger != null; });
-      b.innerHTML = '<div class="lg"><p class="lg-h"><b>장부</b> = 시작(맞춘) 개수 + 입고 − 만든 세트 − 빼기 · 직원이 센 숫자와 따로 셈 · 차이가 크면 빨간색<br>판매 엑셀은 빼지 않고 검산만 해요 (박스는 세트 만들 때 이미 써서, 빼면 두 번 빠져요)</p>'
+      b.innerHTML = '<div class="lg"><p class="lg-h"><b>장부</b> = 시작(맞춘) 개수 + 입고 − 제작 세트 − 빼기 · 직원이 센 숫자와 따로 셈 · 차이가 크면 빨간색<br>판매 엑셀은 빼지 않고 검산만 해요 (박스는 세트 만들 때 이미 써서, 빼면 두 번 빠져요)</p>'
         + (LG.err ? '<p class="lg-err">' + escapeHtml(LG.err) + '</p>' : '') + (!rows.length && !LG.err ? '<p class="lg-h">직원이 센 숫자가 아직 없어요</p>' : '')
         + rows.map(function (o) {
           var d = o.diff, big = d != null && Math.abs(d) >= Math.max(20, Math.round(Math.abs(o.ledger) * 0.05)), ck = o.check && LG.madeFrom && LG.madeFrom <= o.check.from ? o.check : null;
           return '<section class="lg-c' + (big ? ' bad' : '') + '"><div class="lg-t"><b>' + escapeHtml(bxName(o.box)) + '</b><span class="lg-n">장부 <b>' + o.ledger.toLocaleString() + '</b>개</span></div>'
             + '<div class="lg-s">' + (o.staff ? '직원이 센 숫자 <b>' + o.staff.n.toLocaleString() + '</b> <small>' + md(o.staff.at) + ' · ' + escapeHtml(o.staff.by || '') + '</small><span class="lg-d">' + (o.stale ? '<small>맞춘 뒤 아직 안 셈 · 다음에 세면 비교</small>' : (d === 0 ? '같아요' : '차이 ' + (d > 0 ? '+' : '') + d.toLocaleString()) + (o.atCount != null && o.atCount !== o.ledger ? '<small> · 센 때 장부 ' + o.atCount.toLocaleString() + '</small>' : '')) + '</span>' : '직원이 센 숫자 없음') + '</div>'
-            + '<div class="lg-f">' + (o.base.kind === '맞춤' ? '맞춘 개수 ' : '시작 ') + o.base.n.toLocaleString() + ' <small>' + md(o.base.at) + '</small> + 입고 ' + o.inb.toLocaleString() + ' − 만든 세트 ' + o.made.toLocaleString() + (o.minus ? ' − 빼기 ' + o.minus.toLocaleString() : '') + '</div>'
-            + (ck ? '<div class="lg-k">검산 ' + s15Md(ck.from) + '~' + s15Md(ck.to) + ' · 판매 ' + ck.sold + ' · 만든 ' + ck.made + (ck.sold - ck.made > 30 ? ' <b>만든 세트 기록이 빠진 것 같아요</b>' : '') + '</div>' : '')
+            + '<div class="lg-f">' + (o.base.kind === '맞춤' ? '맞춘 개수 ' : '시작 ') + o.base.n.toLocaleString() + ' <small>' + md(o.base.at) + '</small> + 입고 ' + o.inb.toLocaleString() + ' − 제작 세트 ' + o.made.toLocaleString() + (o.minus ? ' − 빼기 ' + o.minus.toLocaleString() : '') + '</div>'
+            + (ck ? '<div class="lg-k">검산 ' + s15Md(ck.from) + '~' + s15Md(ck.to) + ' · 판매 ' + ck.sold + ' · 만든 ' + ck.made + (ck.sold - ck.made > 30 ? ' <b>제작 세트 기록이 빠진 것 같아요</b>' : '') + '</div>' : '')
             + '<div class="lg-b"><button type="button" data-b="' + escapeHtml(o.box) + '" onclick="lgSet(this.dataset.b, \'맞춤\')">이 숫자로 맞추기</button><button type="button" data-b="' + escapeHtml(o.box) + '" onclick="lgSet(this.dataset.b, \'빼기\')">− 빼기</button></div></section>';
         }).join('') + '</div>';
     }
@@ -10062,7 +10062,7 @@ video {
       };
       if (kind === '빼기') ryPrompt('사유 (선택)', '').then(function (m) { save(m || ''); }); else save('직접 셈');
     }
-    /* ── 1022 오늘 만든 세트 기록 (종이 대신) — 서버 getSetMade · saveSetMade (저장하면 박스 남은 개수에서 바로 빠짐) ── */
+    /* ── 1022 오늘 제작 세트 기록 (종이 대신) — 서버 getSetMade · saveSetMade (저장하면 박스 남은 개수에서 바로 빠짐) ── */
     var MD = { date: '', slot: '', data: null, busy: false };
     function mdToday() { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }
     /* 1022 MJ '불러오는 거 빠르게' — 서버는 빈 요청도 2.5초 → 폰에 받아 둔 것으로 바로 그리고, 새 것은 뒤에서 받아 조용히 바꿈 */
@@ -10086,7 +10086,7 @@ video {
           MD.listKey === r.date + MD.slot && JSON.stringify(MD.list) !== JSON.stringify(r.rows.filter(function (x) { return x.slot === MD.slot; }).map(function (x) { return { id: x.id, q: x.q }; }));
         var same = MD.data && !MD.data.stub && JSON.stringify([MD.data.rows, MD.data.month, MD.data.duty]) === JSON.stringify([r.rows, r.month, r.duty]);
         if (dirty) { MD.data.duty = r.duty; MD.data.month = r.month; MD.data.sets = r.sets; var du = document.querySelector('.md-duty b'); if (du && r.duty) du.textContent = (r.duty[MD.slot] || []).join(' · ') || '근무표에 없음'; return; }   // 적는 중이면 덮어쓰지 않음
-        if (same && JSON.stringify(MD.data.sets) !== JSON.stringify(r.sets)) { MD.data.sets = r.sets; return; }   /* 1207 MJ '만든 세트에 예전 이름' — 기록은 같아도 세트 목록(추가·삭제·이름)은 새 것으로 */
+        if (same && JSON.stringify(MD.data.sets) !== JSON.stringify(r.sets)) { MD.data.sets = r.sets; return; }   /* 1207 MJ '제작 세트에 예전 이름' — 기록은 같아도 세트 목록(추가·삭제·이름)은 새 것으로 */
         MD.data = r; if (!same) { MD.listKey = ''; if (SP.view === 'made') mdRender(); }
       }).withFailureHandler(function () { MD.busy = false; if (!quiet) document.getElementById('spBody').innerHTML = '<div class="sp-msg">불러오지 못했어요<button type="button" class="ry-info-sub" onclick="mdLoad(MD.date)">다시 시도</button></div>'; }).getSetMade(date);
     }
@@ -10107,14 +10107,14 @@ video {
       if (SS.counting && ssAllowed()) { ssCountPaint(); return; }
       document.getElementById('spBody').innerHTML = (d.date === mdToday() ? ssCard() : '') + mdCal(d) + '<div class="md-top"><b class="md-day">' + (+d.date.slice(5, 7)) + '/' + (+d.date.slice(8)) + ' (' + '일월화수목금토'.charAt(new Date(d.date + 'T00:00:00+09:00').getDay()) + ')</b>'
         + '<div class="md-slot" role="radiogroup"><button type="button" class="' + (sl === 'am' ? 'on' : '') + '" onclick="MD.slot=\'am\';MD.slotPicked=true;mdRender()">☀️ 오전 <b id="mdTam">' + (slotTot.am || '') + '</b></button><button type="button" class="' + (sl === 'pm' ? 'on' : '') + '" onclick="MD.slot=\'pm\';MD.slotPicked=true;mdRender()">🌙 오후 <b id="mdTpm">' + (slotTot.pm || '') + '</b></button></div></div>'
-        + '<div class="md-duty">' + (sl === 'am' ? '오전' : '오후') + ' 세트 담당 <b>' + (duty.length ? escapeHtml(duty.join(' · ')) : '근무표에 없음') + '</b> · 만든 세트 총 <b class="md-tot" id="mdTot">' + slotTot[sl] + '</b>개' + (other.n ? ' <span>· ' + (sl === 'am' ? '오후' : '오전') + '에 적은 것 ' + other.n + '종 ' + other.q + '개</span>' : '') + '</div>'
+        + '<div class="md-duty">' + (sl === 'am' ? '오전' : '오후') + ' 세트 담당 <b>' + (duty.length ? escapeHtml(duty.join(' · ')) : '근무표에 없음') + '</b> · 제작 세트 총 <b class="md-tot" id="mdTot">' + slotTot[sl] + '</b>개' + (other.n ? ' <span>· ' + (sl === 'am' ? '오후' : '오전') + '에 적은 것 ' + other.n + '종 ' + other.q + '개</span>' : '') + '</div>'
         + '<div class="md-list">' + (MD.list.length ? MD.list.map(function (x, i) {
           var st = byId[x.id] || { name: '(지워진 세트)', box: '' };
           return '<div class="md-row"><span class="md-ph">' + (st.photo ? '<img src="' + escapeHtml(st.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '🎁') + '</span>'
             + '<span class="md-nm"><b>' + escapeHtml(st.name) + '</b>' + (st.box ? '<i>📦 ' + escapeHtml(st.box) + '</i>' : '<i class="no">박스 번호 없음</i>') + '<em class="md-by" id="mdBy' + i + '">' + mdByTxt(x.id) + '</em>' + ssBadge(x.id) + '</span>'
-            + '<input type="number" inputmode="numeric" min="0" max="999" class="md-q" data-i="' + i + '" value="' + (x.q || '') + '" placeholder="개수"' + (lk ? ' disabled' : ' oninput="MD.list[' + i + '].q=parseInt(this.value,10)||0;mdSum();mdAuto()" onchange="mdAuto(true)"') + ' aria-label="' + escapeHtml(st.name) + ' 만든 개수">'
+            + '<input type="number" inputmode="numeric" min="0" max="999" class="md-q" data-i="' + i + '" value="' + (x.q || '') + '" placeholder="개수"' + (lk ? ' disabled' : ' oninput="MD.list[' + i + '].q=parseInt(this.value,10)||0;mdSum();mdAuto()" onchange="mdAuto(true)"') + ' aria-label="' + escapeHtml(st.name) + ' 제작 개수">'
             + (lk ? '' : '<button type="button" class="md-x" onclick="(MD.removed=MD.removed||[]).push(MD.list[' + i + '].id);MD.list.splice(' + i + ',1);mdRender();mdAuto(true)" aria-label="빼기">✕</button>') + '</div>';
-        }).join('') : '<div class="md-empty">' + (lk ? '적은 세트가 없어요' : '아직 적은 세트가 없어요<br>아래 <b>[＋ 세트 추가]</b>로 만든 세트를 골라 주세요') + '</div>')
+        }).join('') : '<div class="md-empty">' + (lk ? '적은 세트가 없어요' : '아직 적은 세트가 없어요<br>아래 <b>[＋ 세트 추가]</b>로 제작 세트를 골라 주세요') + '</div>')
         + (lk ? '<div class="md-lock">🔒 ' + escapeHtml(lk) + '</div>' : '<button type="button" class="md-add" onclick="mdPick()">＋ 세트 추가</button><div id="mdPick"></div>') + '</div>'
         + '<div class="md-foot"><span id="mdSum"></span><em class="md-st" id="mdSt">' + (lk ? '' : (MD.savedKey && MD.savedKey.indexOf(d.date + sl) === 0 ? '✓ 저장됨' : '숫자를 넣으면 자동 저장 · 끝나면 [저장] 한 번 더')) + '</em>' + (lk ? '' : '<button type="button" class="md-save" id="mdSaveBtn" onclick="mdSave(true)">저장</button>') + '</div>';   // 1130 MJ '저장 버튼으로 저장이 확실하게'   // 1023 MJ '저장 버튼이 있으니까 헷갈려 — 세트 추가하고 숫자 넣으면 자동 저장'
       mdSum();
@@ -10129,10 +10129,10 @@ video {
         cells += '<button type="button" class="md-c' + cls + '"' + (ds > today ? ' disabled' : '') + ' onclick="MD.data=null;MD.date=\'' + ds + '\';mdRender()"><i>' + dd + '</i>' + (n ? '<b>' + n + '</b>' + (x.am && x.pm ? '<em>오전' + x.am + '·오후' + x.pm + '</em>' : '<em>' + (x.am ? '오전' : '오후') + '</em>') : '') + '</button>';
       }
       var pm = m === 1 ? (y - 1) + '-12' : y + '-' + ('0' + (m - 1)).slice(-2), nm = m === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (m + 1)).slice(-2), nmOk = nm + '-01' <= today;
-      return '<div class="md-cal"><div class="md-cal-h"><button type="button" onclick="MD.data=null;MD.date=\'' + pm + '-01\';mdRender()" aria-label="지난달">◀</button><b>' + y + '년 ' + m + '월 · 만든 세트 ' + tot + '개</b><button type="button"' + (nmOk ? '' : ' disabled') + ' onclick="MD.data=null;MD.date=\'' + nm + '-01\';mdRender()" aria-label="다음 달">▶</button></div>'
+      return '<div class="md-cal"><div class="md-cal-h"><button type="button" onclick="MD.data=null;MD.date=\'' + pm + '-01\';mdRender()" aria-label="지난달">◀</button><b>' + y + '년 ' + m + '월 · 제작 세트 ' + tot + '개</b><button type="button"' + (nmOk ? '' : ' disabled') + ' onclick="MD.data=null;MD.date=\'' + nm + '-01\';mdRender()" aria-label="다음 달">▶</button></div>'
         + '<div class="md-cal-w">' + '일월화수목금토'.split('').map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="md-cal-g">' + cells + '</div></div>';
     }
-    /* ── 1110 MJ '만든 세트 vs 팔린 세트 달력' (문준만) — 파란 막대 = 만든(getSetMade 달 합계 오전+오후) · 주황 = POS 세트 판매(getSalesDash 의 it.set)
+    /* ── 1110 MJ '제작 세트 vs 팔린 세트 달력' (문준만) — 파란 막대 = 만든(getSetMade 달 합계 오전+오후) · 주황 = POS 세트 판매(getSalesDash 의 it.set)
        칸 색 = 판정: 만든/팔린 0.85~1.15 맞음 · 0.85 미만 부족 · 1.15 초과 많이 · 날짜를 누르면 세트별 (만든 − 팔린) 적은 순 ── */
     var CV = { ym: '', made: null, sales: null, sel: '', day: null, key: '' };
     var CV_USERS = ['문준'];
@@ -10220,7 +10220,7 @@ video {
       MD.list.push({ id: id, q: 0 }); mdRender();
       var ins = document.querySelectorAll('#spBody .md-q'), last = ins[ins.length - 1]; if (last) { last.focus(); try { last.scrollIntoView({ block: 'center' }); } catch (e) {} }
     }
-    function mdSum() { var t = 0, n = 0; (MD.list || []).forEach(function (x) { if (x.q > 0) { t += x.q; n++; } }); var el = document.getElementById('mdSum'); if (el) el.innerHTML = t ? n + '종 · 합계 <b>' + t + '</b>개' : '만든 개수를 넣어 주세요'; var a = document.getElementById('mdTot'); if (a) a.textContent = t; var b = document.getElementById(MD.slot === 'am' ? 'mdTam' : 'mdTpm'); if (b) b.textContent = t || ''; }
+    function mdSum() { var t = 0, n = 0; (MD.list || []).forEach(function (x) { if (x.q > 0) { t += x.q; n++; } }); var el = document.getElementById('mdSum'); if (el) el.innerHTML = t ? n + '종 · 합계 <b>' + t + '</b>개' : '제작 개수를 넣어 주세요'; var a = document.getElementById('mdTot'); if (a) a.textContent = t; var b = document.getElementById(MD.slot === 'am' ? 'mdTam' : 'mdTpm'); if (b) b.textContent = t || ''; }
     /* 1023 MJ '오전 시간이 지나면 오전 세트 추가 안 되게 — 그 담당 시간에만' · '오후 세트 담당은 4시 30분부터' → 16:30 전 오전 · 16:30부터 오후 (서버 madeSlotLock_ 와 같음) · 문준·물류관리자는 고치기용으로 다 됨 */
     function mdNowSlot() { var d = new Date(Date.now() + 9 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes() < 16 * 60 + 30 ? 'am' : 'pm'; }
     /* 1023 MJ '오후 담당 세트 근무자가 일찍 와서 오전에 적으면 알아서 오후로' — 근무표 오후 세트 담당(오전 담당 아님)은 오늘 오후 칸으로 열리고 오후에만 */
@@ -10263,7 +10263,7 @@ video {
         if (!r || !r.success) { done(); if (st2) { st2.className = 'md-st bad'; st2.textContent = '저장 안 됨 · ' + ((r && r.message) || ''); } if (r && r.locked) showToast((r && r.message) || '', 3500); return; }
         MD.savedKey = date + slot + key; MD.removed = (MD.removed || []).filter(function (id) { return removed.indexOf(id) < 0; });
         if (r.merged && MD.data.date === date && MD.slot === slot) { var mine = {}; list.forEach(function (x) { mine[x.id] = 1; }); (r.rows || []).forEach(function (x) { if (!mine[x.id] && !MD.list.some(function (y) { return y.id === x.id; })) MD.list.push({ id: x.id, q: x.q }); }); if ((r.rows || []).length > list.length) setTimeout(mdRender, 0); }   // 1130 다른 폰이 같은 칸에 적은 세트도 목록에 보이게
-        try { if (ssAllowed()) { SS.at = 0; ssLoad(); } } catch (eSS) {}   // 1110 지금 만들 세트: 만든 개수가 바로 매대 추정에 들어가게
+        try { if (ssAllowed()) { SS.at = 0; ssLoad(); } } catch (eSS) {}   // 1110 지금 제작할 세트: 만든 개수가 바로 매대 추정에 들어가게
         var got = r.rows || list.map(function (x) { return { id: x.id, q: x.q, by: currentSelectedMember, at: '' }; });
         MD.data.rows = MD.data.rows.filter(function (x) { return x.slot !== slot; }).concat(got.map(function (x) { return { d: date, slot: slot, id: x.id, q: x.q, by: x.by, at: x.at }; }));
         try { var mo = MD.data.month = MD.data.month || {}, m0 = mo[date] = mo[date] || { am: 0, pm: 0 }; m0[slot] = r.total; MD.data.stub = false; mdCachePut(MD.data); } catch (eC) {}
@@ -10273,13 +10273,13 @@ video {
           (MD.list || []).forEach(function (x, i) { var e = document.getElementById('mdBy' + i); if (e) e.innerHTML = mdByTxt(x.id); });
           var ids = {}, bx = {}; list.forEach(function (x) { ids[x.id] = 1; }); MD.data.sets.forEach(function (s0) { if (ids[s0.id] && s0.box) bx[String(s0.box).replace(/\s|번/g, '')] = 1; });
           var left = (r.boxes || []).filter(function (o) { return bx[o.box]; }).map(function (o) { return o.box + '번 ' + (o.left == null ? '?' : o.left + '개 남음'); });
-          if (force) showToast('✓ 만든 세트 저장됐어요', 2200);
+          if (force) showToast('✓ 제작 세트 저장됐어요', 2200);
           if (st2) { st2.className = 'md-st ok'; st2.textContent = '✓ 저장됨 ' + new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16) + (left.length ? ' · ' + left.join(' · ') : ''); }
         }
         done();
-      }).withFailureHandler(function (e) { done(); var st3 = document.getElementById('mdSt'); if (st3) { st3.className = 'md-st bad'; st3.textContent = '⚠️ 저장 안 됨 · 인터넷 확인 후 [저장]을 다시 눌러 주세요'; } showToast('⚠️ 만든 세트가 저장되지 않았어요 · [저장]을 다시 눌러 주세요', 4000); }).saveSetMade(date, slot, list, currentSelectedMember, removed);
+      }).withFailureHandler(function (e) { done(); var st3 = document.getElementById('mdSt'); if (st3) { st3.className = 'md-st bad'; st3.textContent = '⚠️ 저장 안 됨 · 인터넷 확인 후 [저장]을 다시 눌러 주세요'; } showToast('⚠️ 제작 세트가 저장되지 않았어요 · [저장]을 다시 눌러 주세요', 4000); }).saveSetMade(date, slot, list, currentSelectedMember, removed);
     }
-    /* ── 1110 MJ '세트가 매대에 진열돼 있는데 어떤 세트가 부족한지 몰라 — 자동으로 알고 보고 만들게' — 🧺 지금 만들 세트 (세트 상품 맨 위) + 🧮 매대 개수 세기
+    /* ── 1110 MJ '세트가 매대에 진열돼 있는데 어떤 세트가 부족한지 몰라 — 자동으로 알고 보고 만들게' — 🧺 지금 제작할 세트 (세트 상품 맨 위) + 🧮 매대 개수 세기
        서버 getSetShelf: 매대 추정 = 센 개수 + 그 뒤 만든 − 그 뒤 POS 판매 · 남은 예상 판매 = 4주 같은 요일 평균 × 남은 비율 · setShelfSave 누구나 ── */
     var SS = { data: null, busy: false, at: 0, err: 0, counting: false };
     function ssAllowed() { return String(currentSelectedMember || '').trim() === '문준'; }   // 1110 MJ 먼저 확인 — 직원 모두에게 열 때는 이 조건만 빼면 됨
@@ -10288,7 +10288,7 @@ video {
       google.script.run.withSuccessHandler(function (r) { SS.busy = false; if (r && r.success) { SS.data = r; SS.at = Date.now(); SS.err = 0; } else SS.err = 1; ssPaint(); if (SS.again) ssLoad(); })
         .withFailureHandler(function () { SS.busy = false; SS.err = 1; ssPaint(); }).getSetShelf(currentSelectedMember || '');
     }
-    function ssPaint() {   // 📝 만든 세트 탭: 위 카드 + 줄마다 매대 배지만 바꿈 (적는 칸은 그대로)
+    function ssPaint() {   // 📝 제작 세트 탭: 위 카드 + 줄마다 매대 배지만 바꿈 (적는 칸은 그대로)
       if (SP.view !== 'made' || !document.getElementById('setPage').classList.contains('on')) return;
       if (SS.counting) { if (!document.querySelector('#spBody .ssh-in')) ssCountPaint(); return; }
       var el = document.getElementById('ssCard'); if (el) el.outerHTML = ssCard();
@@ -10309,20 +10309,20 @@ video {
       if (!ssAllowed()) return '';
       if (!SS.busy && (!SS.data || Date.now() - SS.at > 120000) && !SS.err) ssLoad();
       var d = SS.data;
-      if (!d) return '<section id="ssCard" class="ssh"><div class="ssh-hd"><b>🧺 지금 만들 세트</b></div><p class="ssh-m">' + (SS.err ? '못 불러왔어요 <button type="button" class="ry-info-sub" onclick="SS.err=0;ssLoad()">다시 시도</button>' : '<span class="ry-info-spin"></span>계산 중…') + '</p></section>';
+      if (!d) return '<section id="ssCard" class="ssh"><div class="ssh-hd"><b>🧺 지금 제작할 세트</b></div><p class="ssh-m">' + (SS.err ? '못 불러왔어요 <button type="button" class="ry-info-sub" onclick="SS.err=0;ssLoad()">다시 시도</button>' : '<span class="ry-info-spin"></span>계산 중…') + '</p></section>';
       var red = [], gray = [], green = [];
       d.sets.filter(function (s) { return s.cnt || s.avg > 0; }).forEach(function (s) { (s.v === 'red' ? red : s.v === 'green' ? green : gray).push(s); });
       red.sort(function (a, b) { return b.make - a.make || b.exp - a.exp; }); gray.sort(function (a, b) { return b.avg - a.avg; }); green.sort(function (a, b) { return b.exp - a.exp; });
       var tot = red.reduce(function (a, s) { return a + s.make; }, 0), ex = function (s) { return Math.ceil(s.exp); };
-      var rowRed = function (s) {   // 누르면 📝 만든 세트에 이 세트를 넣어 바로 적기
-        return '<button type="button" class="ssh-r red" data-id="' + escapeHtml(s.id) + '" onclick="ssMake(this.dataset.id)" aria-label="' + escapeHtml(s.name) + ' ' + s.make + '개 만들기 · 누르면 만든 세트에 적기">' + ssPh(s)
+      var rowRed = function (s) {   // 누르면 📝 제작 세트에 이 세트를 넣어 바로 적기
+        return '<button type="button" class="ssh-r red" data-id="' + escapeHtml(s.id) + '" onclick="ssMake(this.dataset.id)" aria-label="' + escapeHtml(s.name) + ' ' + s.make + '개 만들기 · 누르면 제작 세트에 적기">' + ssPh(s)
           + '<span class="ssh-t"><b>' + escapeHtml(s.name) + '</b><span>매대 약 ' + s.est + '개 · 오늘 남은 예상 ' + ex(s) + '개</span></span><span class="ssh-v"><strong>' + s.make + '개</strong><i>🔴 만들기</i></span></button>';
       };
       var rowOk = function (s) { return '<div class="ssh-r">' + ssPh(s) + '<span class="ssh-t"><b>' + escapeHtml(s.name) + '</b><span>매대 약 ' + s.est + '개 · 오늘 남은 예상 ' + ex(s) + '개</span></span><span class="ssh-ok">🟢 충분</span></div>'; };
       var rowGray = function (s) { return '<div class="ssh-r">' + ssPh(s) + '<span class="ssh-t"><b>' + escapeHtml(s.name) + '</b><span>' + (s.v === 'old' ? '센 지 2일 넘음 · 다시 세기' : '하루 평균 ' + s.avg + '개 판매') + '</span></span><span class="ssh-no">⚪ ' + (s.v === 'old' ? '다시 세기' : '안 셈') + '</span></div>'; };
       var upd = d.soldAt ? 'POS 판매 반영 ' + ssWhen(d.soldAt) : 'POS 판매 반영 전';
       var none = !red.length && !green.length;   // 아직 아무것도 안 셈 → 큰 버튼 하나
-      var head = red.length ? '<b>지금 만들 세트 <em>' + red.length + '종 · 총 ' + tot + '개</em></b>' : green.length ? '<b>🟢 지금은 다 충분해요</b>' : '<b>🧺 지금 만들 세트</b>';
+      var head = red.length ? '<b>지금 제작할 세트 <em>' + red.length + '종 · 총 ' + tot + '개</em></b>' : green.length ? '<b>🟢 지금은 다 충분해요</b>' : '<b>🧺 지금 제작할 세트</b>';
       var cntBtn = function (lbl) { return '<button type="button" class="ssh-cnt" onclick="event.preventDefault();event.stopPropagation();ssCount()">🧮 ' + lbl + '</button>'; };
       return '<section id="ssCard" class="ssh"><div class="ssh-hdr"><div class="ssh-hd">' + head + '<small>' + upd + '</small></div>' + (none ? '' : cntBtn('매대 개수 세기')) + '</div>'
         + (none ? '<div class="ssh-start"><p>매대 세트 개수를 한 번 세면, 그 뒤 제작·POS 판매로 부족한 세트를 알려 드려요</p>' + cntBtn('매대 개수 세기 시작') + '</div>' : '')
@@ -10331,7 +10331,7 @@ video {
         + (gray.length ? '<details class="ssh-gray"><summary><span>⚪ 아직 안 센 세트 ' + gray.length + '종 ▸</span>' + (none ? '' : cntBtn('개수 세기')) + '</summary><div class="ssh-l">' + gray.map(rowGray).join('') + '</div></details>' : '')
         + '<details class="ssh-why"><summary>기준 보기 ▸</summary><p class="ssh-rule">판정: 매대 추정(센 개수 + 그 뒤 제작 − 그 뒤 POS 판매)이 오늘 남은 예상 판매(4주 같은 요일 평균 × 남은 ' + d.rem + '%) + 여유 ' + d.buf + '개보다 적으면 🔴 · 5개 단위</p></details></section>';
     }
-    function ssMake(id) {   // 🔴 줄 → 📝 만든 세트 탭에 그 세트 줄을 넣고 개수 칸으로
+    function ssMake(id) {   // 🔴 줄 → 📝 제작 세트 탭에 그 세트 줄을 넣고 개수 칸으로
       if (SP.view !== 'made') { SP.view = 'made'; spRender(); }
       if (!MD.data || !MD.list || mdLocked(MD.data.date, MD.slot)) return;
       var i = MD.list.map(function (x) { return x.id; }).indexOf(id); if (i < 0) { MD.list.push({ id: id, q: 0 }); i = MD.list.length - 1; mdRender(); }
@@ -10437,7 +10437,7 @@ video {
     }
     function bxDotSync() {
       if (!SP.box) return; var l = bxLastAt(), done = !!l && l.slice(0, 10) === bxToday(), lr = ((SP.box.rows) || []).filter(function (r) { return r.at === l; })[0], d = document.getElementById('bxDot');
-      if (d) d.hidden = true;   /* 1106 MJ '직원이 안 적고 만든 세트·판매량으로 자동' → '박스 아직' 표시 없앰 */
+      if (d) d.hidden = true;   /* 1106 MJ '직원이 안 적고 제작 세트·판매량으로 자동' → '박스 아직' 표시 없앰 */
       [].slice.call(document.querySelectorAll('.bx-done')).forEach(function (el) { el.innerHTML = bxDoneHtml(); });
       try { bxDutyPop(); } catch (eDp) {}
     }
@@ -10516,7 +10516,7 @@ video {
         var g = '', gm = ''; for (var i = 1; i <= 9; i++) g += bxCell(String(i), i + '번');
         BX_M.forEach(function (i) { gm += bxCell('무지' + i, '무지 ' + i + '번'); });
         body.innerHTML = '<div id="bxTab" class="bx-tab">'
-          + '<details class="bx-card bx-count"' + (currentSelectedMember === PF_ADMIN ? '' : ' hidden') + '><summary><h3>📝 실제 개수로 고치기</h3><small>자동 계산(만든 세트·판매량·입고)이 틀릴 때만 · 문준</small></summary><p class="bx-done"></p><p class="bx-last" id="bxTabLast"></p>' + BX_GUIDE
+          + '<details class="bx-card bx-count"' + (currentSelectedMember === PF_ADMIN ? '' : ' hidden') + '><summary><h3>📝 실제 개수로 고치기</h3><small>자동 계산(제작 세트·판매량·입고)이 틀릴 때만 · 문준</small></summary><p class="bx-done"></p><p class="bx-last" id="bxTabLast"></p>' + BX_GUIDE
           + '<div class="bx-grid">' + g + '</div>'
           + '<button type="button" class="bx-more" onclick="var g=document.getElementById(\'bxTabM\'); g.hidden=!g.hidden; this.textContent = g.hidden ? \'＋ 무지박스도 적기\' : \'－ 무지박스 접기\'">＋ 무지박스도 적기</button>'
           + '<div id="bxTabM" class="bx-grid" hidden>' + gm + '</div>'
@@ -10614,7 +10614,7 @@ video {
         + (rows.length ? '<table class="sp-bp-t"><thead><tr><th>박스</th><th>상태</th><th>남은 개수</th><th>한 달 사용</th><th>들어가는 세트</th></tr></thead><tbody>' + rows.map(function (r) {
             var st = BX_ST[r.status] || BX_ST.unknown, ss = setsOf[r.box] || [];
             var stTxt = r.status === 'unknown' ? st[0] + ' ' + st[1] : r.status === 'nodata' ? st[0] + ' 사용량 미확인<small>세트에 박스 번호 필요</small>' : st[0] + ' ' + (r.days == null ? '판매 기록 없음' : r.days + '일치') + (r.order ? '<small>' + st[1] + ' · ' + r.order + '개</small>' : '');
-            return '<tr class="bx-' + r.status + '"><td><b>' + escapeHtml(bxName(r.box)) + '</b></td><td>' + stTxt + '</td><td>' + (r.left != null ? '<b>' + r.left + '</b>개<small>' + (r.counted !== r.left ? '센 ' + r.counted + (r.used ? ' − 만든 세트 ' + r.used : '') + (r.inbAfter ? ' + 입고 ' + r.inbAfter : '') + (r.minusAfter ? ' − 뺀 ' + r.minusAfter : '') + ' · ' : '') + escapeHtml(String(r.at || '').slice(5).replace('-', '/')) + '</small>' : '–') + '</td><td>' + (r.month ? r.month + '개' : '–') + '</td><td>'
+            return '<tr class="bx-' + r.status + '"><td><b>' + escapeHtml(bxName(r.box)) + '</b></td><td>' + stTxt + '</td><td>' + (r.left != null ? '<b>' + r.left + '</b>개<small>' + (r.counted !== r.left ? '센 ' + r.counted + (r.used ? ' − 제작 세트 ' + r.used : '') + (r.inbAfter ? ' + 입고 ' + r.inbAfter : '') + (r.minusAfter ? ' − 뺀 ' + r.minusAfter : '') + ' · ' : '') + escapeHtml(String(r.at || '').slice(5).replace('-', '/')) + '</small>' : '–') + '</td><td>' + (r.month ? r.month + '개' : '–') + '</td><td>'
               + ss.map(function (s) { return '<button type="button" data-id="' + escapeHtml(s.id) + '" onclick="spOpenSet(this.dataset.id)">' + escapeHtml(s.name) + (s.s15 !== '' && s.s15 != null ? ' <i>' + s.s15 + '</i>' : '') + '</button>'; }).join('') + (!ss.length ? '<small>이 박스를 쓰는 세트가 아직 없어요</small>' : '') + '</td></tr>';
           }).join('') + '</tbody></table>' : '')
         + (none.length ? '<div class="sp-bp-none"><b>박스 번호가 없는 세트</b> · 누르고 [세트 고치기]에서 박스 번호를 넣어 주세요<div>' + none.map(function (s) { return '<button type="button" data-id="' + escapeHtml(s.id) + '" onclick="spOpenSet(this.dataset.id)">' + escapeHtml(s.name) + '</button>'; }).join('') + '</div></div>' : '')
@@ -21551,7 +21551,7 @@ video {
     <button type="button" id="spSegSets" role="tab" onclick="spShow('sets')">🎁 세트 상품 <i id="spSetCnt"></i></button>
     <button type="button" id="spSegTags" role="tab" onclick="spShow('tags')" hidden>🏷 용도별 상품</button>
     <button type="button" id="spSegBox" role="tab" onclick="spShow('boxes')">📦 박스 재고<i id="spBoxN"></i></button>
-    <button type="button" id="spSegMade" role="tab" onclick="spShow('made')">📝 만든 세트</button>
+    <button type="button" id="spSegMade" role="tab" onclick="spShow('made')">📝 제작 세트</button>
     <button type="button" id="spSegCmp" role="tab" onclick="CV.made=CV.sales=CV.day=null;CV.key='';CV.sel='';spShow('cmp')" hidden>📅 제작 vs 판매</button>
     <button type="button" id="spSegLedger" role="tab" onclick="LG = null; spShow('ledger')" hidden>📒 박스 장부</button>
   </div>
