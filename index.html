@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxcp3ycx">
+  <meta name="ry-build" content="mxcpaueu">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -10086,6 +10086,7 @@ video {
           MD.listKey === r.date + MD.slot && JSON.stringify(MD.list) !== JSON.stringify(r.rows.filter(function (x) { return x.slot === MD.slot; }).map(function (x) { return { id: x.id, q: x.q }; }));
         var same = MD.data && !MD.data.stub && JSON.stringify([MD.data.rows, MD.data.month, MD.data.duty]) === JSON.stringify([r.rows, r.month, r.duty]);
         if (dirty) { MD.data.duty = r.duty; MD.data.month = r.month; MD.data.sets = r.sets; var du = document.querySelector('.md-duty b'); if (du && r.duty) du.textContent = (r.duty[MD.slot] || []).join(' · ') || '근무표에 없음'; return; }   // 적는 중이면 덮어쓰지 않음
+        if (same && JSON.stringify(MD.data.sets) !== JSON.stringify(r.sets)) { MD.data.sets = r.sets; return; }   /* 1207 MJ '만든 세트에 예전 이름' — 기록은 같아도 세트 목록(추가·삭제·이름)은 새 것으로 */
         MD.data = r; if (!same) { MD.listKey = ''; if (SP.view === 'made') mdRender(); }
       }).withFailureHandler(function () { MD.busy = false; if (!quiet) document.getElementById('spBody').innerHTML = '<div class="sp-msg">불러오지 못했어요<button type="button" class="ry-info-sub" onclick="mdLoad(MD.date)">다시 시도</button></div>'; }).getSetMade(date);
     }
@@ -10210,7 +10211,8 @@ video {
       var have = {}; MD.list.forEach(function (x) { have[x.id] = 1; });
       var k = function (t) { return String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); }, qq = k(q);
       var s15n = function (s) { return s.s15 === '' || s.s15 == null ? -1 : +s.s15 || 0; };
-      var list = MD.data.sets.filter(function (st) { return !have[st.id] && (!qq || k(st.name).indexOf(qq) !== -1); }).sort(function (a, b) { return s15n(b) - s15n(a); });
+      var src = (SP.data && SP.data.sets && SP.data.sets.length) ? SP.data.sets : MD.data.sets;   /* 1207 세트 화면에서 방금 고친 목록이 있으면 그걸 */
+      var list = src.filter(function (st) { return !have[st.id] && (!qq || k(st.name).indexOf(qq) !== -1); }).sort(function (a, b) { return s15n(b) - s15n(a); });
       var el = document.querySelector('#mdPick .md-opts'); if (!el) return;
       el.innerHTML = list.length ? list.map(function (st) { return '<button type="button" data-id="' + escapeHtml(st.id) + '" onclick="mdAdd(this.dataset.id)">' + (st.photo ? '<img src="' + escapeHtml(st.photo) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '<i>🎁</i>') + '<span>' + escapeHtml(st.name) + (st.box ? ' <em>📦 ' + escapeHtml(st.box) + '</em>' : '') + '</span></button>'; }).join('') : '<div class="md-empty">맞는 세트가 없어요</div>';
     }
