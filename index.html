@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxcpj5x3">
+  <meta name="ry-build" content="mxctm1be">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -10250,10 +10250,12 @@ video {
       try { document.querySelectorAll('#spBody .md-q').forEach(function (inp) { var i = +inp.getAttribute('data-i'); if (MD.list && MD.list[i]) MD.list[i].q = parseInt(inp.value, 10) || 0; }); } catch (eQ) {}   // 1130 화면에 적힌 숫자 그대로 다시 읽음
       var list = (MD.list || []).filter(function (x) { return x.q > 0; }), date = MD.data.date, slot = MD.slot, key = JSON.stringify(list), removed = (MD.removed || []).concat((MD.list || []).filter(function (x) { return !(x.q > 0); }).map(function (x) { return x.id; }));   // 숫자를 지워 0이 된 세트도 지움
       if (!force && MD.savedKey === date + slot + key && !removed.length) return;
-      var st = document.getElementById('mdSt'), sb = document.getElementById('mdSaveBtn'); if (st) { st.className = 'md-st'; st.textContent = '저장 중…'; } if (sb) { sb.disabled = true; sb.textContent = '저장 중…'; }   // 1130 '✓ 저장했어요'를 먼저 띄우던 것 → 실제로 끝나야 ✓
+      var st = document.getElementById('mdSt'), hm0 = new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16); if (st && force !== 'retry') { st.className = 'md-st ok'; st.textContent = '✓ 저장됨 ' + hm0; } if (force === true) showToast('✓ 제작 세트 저장됐어요', 2000);   // 1207 MJ '저장 누르면 바로 저장 표시, 나머지는 뒤에서' — 화면은 바로 ✓, 서버는 뒤에서(실패하면 혼자 다시 시도)
       MD.saving = true;
-      var done = function () { MD.saving = false; var sb2 = document.getElementById('mdSaveBtn'); if (sb2) { sb2.disabled = false; sb2.textContent = '저장'; } if (MD.again) { MD.again = false; mdSave(); } };
-      google.script.run.withSuccessHandler(function (r) {
+      var done = function () { MD.saving = false; if (MD.again) { MD.again = false; mdSave(); } };
+      var who = currentSelectedMember, tries = 0;
+      var go = function () { google.script.run.withSuccessHandler(ok).withFailureHandler(fail).saveSetMade(date, slot, list, who, removed); };
+      var ok = function (r) {
         var st2 = document.getElementById('mdSt');
         if (r && r.toSlot === 'pm' && slot === 'am' && MD.data.date === date) {   // 오후 담당이 오전 칸에 적음 → 오후 칸에 합쳐서 다시 저장
           var pmL = MD.data.rows.filter(function (x) { return x.slot === 'pm'; }).map(function (x) { return { id: x.id, q: x.q }; });
@@ -10273,11 +10275,15 @@ video {
           (MD.list || []).forEach(function (x, i) { var e = document.getElementById('mdBy' + i); if (e) e.innerHTML = mdByTxt(x.id); });
           var ids = {}, bx = {}; list.forEach(function (x) { ids[x.id] = 1; }); MD.data.sets.forEach(function (s0) { if (ids[s0.id] && s0.box) bx[String(s0.box).replace(/\s|번/g, '')] = 1; });
           var left = (r.boxes || []).filter(function (o) { return bx[o.box]; }).map(function (o) { return o.box + '번 ' + (o.left == null ? '?' : o.left + '개 남음'); });
-          if (force) showToast('✓ 제작 세트 저장됐어요', 2200);
           if (st2) { st2.className = 'md-st ok'; st2.textContent = '✓ 저장됨 ' + new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16) + (left.length ? ' · ' + left.join(' · ') : ''); }
         }
         done();
-      }).withFailureHandler(function (e) { done(); var st3 = document.getElementById('mdSt'); if (st3) { st3.className = 'md-st bad'; st3.textContent = '⚠️ 저장 안 됨 · 인터넷 확인 후 [저장]을 다시 눌러 주세요'; } showToast('⚠️ 제작 세트가 저장되지 않았어요 · [저장]을 다시 눌러 주세요', 4000); }).saveSetMade(date, slot, list, currentSelectedMember, removed);
+      };
+      var fail = function (e) {   // 1207 같은 내용 그대로 뒤에서 4번까지 다시 (4·8·12·16초) — 그래도 안 되면 그때만 알림
+        if (++tries <= 4) { setTimeout(go, 4000 * tries); return; }
+        done(); MD.savedKey = ''; var st3 = document.getElementById('mdSt'); if (st3) { st3.className = 'md-st bad'; st3.textContent = '⚠️ 저장 안 됨 · 인터넷 확인 후 [저장]을 다시 눌러 주세요'; } showToast('⚠️ 제작 세트가 저장되지 않았어요 · [저장]을 다시 눌러 주세요', 4000);
+      };
+      go();
     }
     /* ── 1110 MJ '세트가 매대에 진열돼 있는데 어떤 세트가 부족한지 몰라 — 자동으로 알고 보고 만들게' — 🧺 지금 제작할 세트 (세트 상품 맨 위) + 🧮 매대 개수 세기
        서버 getSetShelf: 매대 추정 = 센 개수 + 그 뒤 만든 − 그 뒤 POS 판매 · 남은 예상 판매 = 4주 같은 요일 평균 × 남은 비율 · setShelfSave 누구나 ── */
