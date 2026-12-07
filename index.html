@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxcoed5p">
+  <meta name="ry-build" content="mxcoqorx">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -10082,7 +10082,8 @@ video {
         MD.busy = false; if (!r || !r.success) { if (!quiet) document.getElementById('spBody').innerHTML = '<div class="sp-msg">불러오지 못했어요<button type="button" class="ry-info-sub" onclick="mdLoad(MD.date)">다시 시도</button></div>'; return; }
         mdCachePut(r);
         if ((MD.date || mdToday()) !== r.date) return;
-        var dirty = MD.data && MD.data.date === r.date && MD.listKey === r.date + MD.slot && JSON.stringify(MD.list) !== JSON.stringify(r.rows.filter(function (x) { return x.slot === MD.slot; }).map(function (x) { return { id: x.id, q: x.q }; }));
+        var dirty = MD.data && !MD.data.stub && MD.data.date === r.date &&   /* 1207 MJ '달력엔 숫자 있는데 안 나와' — 처음 여는 날(빈 임시 화면)을 '적는 중'으로 잘못 봐서 서버 기록을 안 그렸음 */
+          MD.listKey === r.date + MD.slot && JSON.stringify(MD.list) !== JSON.stringify(r.rows.filter(function (x) { return x.slot === MD.slot; }).map(function (x) { return { id: x.id, q: x.q }; }));
         var same = MD.data && !MD.data.stub && JSON.stringify([MD.data.rows, MD.data.month, MD.data.duty]) === JSON.stringify([r.rows, r.month, r.duty]);
         if (dirty) { MD.data.duty = r.duty; MD.data.month = r.month; MD.data.sets = r.sets; var du = document.querySelector('.md-duty b'); if (du && r.duty) du.textContent = (r.duty[MD.slot] || []).join(' · ') || '근무표에 없음'; return; }   // 적는 중이면 덮어쓰지 않음
         MD.data = r; if (!same) { MD.listKey = ''; if (SP.view === 'made') mdRender(); }
