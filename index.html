@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxehvct7">
+  <meta name="ry-build" content="mxehzkny">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -7861,9 +7861,13 @@ video {
       var L = I.filter(function (x) { return x.m !== 'g'; }).concat(G.filter(function (g) { return g.m !== 'i'; }));
       return L.sort(function (a, b) { return stkDay(b.d) - stkDay(a.d); }).slice(0, 8);
     }
+    /* 1208 MJ '새로고침하면 예상 재고가 너무 늦게 떠' — 지난번 재고 자료(getStockCounts, 약 5초)를 기기에 두고 첫 화면에 바로 씀 → 새 자료는 뒤에서 받아 다시 그림 */
+    function scSet(r) { RY_SC = (r && r.map) || {}; try { RY_DS = stkDsPrep(r && r.ds); } catch (eDs) { RY_DS = null; } RY_GIFT = {}; RY_GIFT_T = {}; Object.keys((r && r.gift) || {}).forEach(function (d) { var x = stkDay(d), v = r.gift[d], t = v && typeof v === 'object' ? { b30: +v.b30 || 0, b20: +v.b20 || 0 } : { b30: +v || 0, b20: 0 }; if (x != null) { RY_GIFT_T[x] = t; RY_GIFT[x] = t.b30 + GIFT_B20 * t.b20; } }); }
+    var _scCacheTried = false;
     function stkOf(it) {
       if (!it || !it.name) return null;
-      if (!RY_SC || Date.now() - _scAt > 3600e3) { if (!_scLoading && typeof google !== 'undefined' && google.script) { _scLoading = true; _scAt = Date.now(); google.script.run.withSuccessHandler(function (r) { _scLoading = false; RY_SC = (r && r.map) || {}; try { RY_DS = stkDsPrep(r && r.ds); } catch (eDs) { RY_DS = null; } RY_GIFT = {}; RY_GIFT_T = {}; Object.keys((r && r.gift) || {}).forEach(function (d) { var x = stkDay(d), v = r.gift[d], t = v && typeof v === 'object' ? { b30: +v.b30 || 0, b20: +v.b20 || 0 } : { b30: +v || 0, b20: 0 }; if (x != null) { RY_GIFT_T[x] = t; RY_GIFT[x] = t.b30 + GIFT_B20 * t.b20; } }); try { renderAllViews(); } catch (e) {} stkSrRefresh(); try { giftAutoCheck(); } catch (eG) {} }).withFailureHandler(function () { _scLoading = false; RY_SC = RY_SC || {}; }).getStockCounts(); } if (!RY_SC) return null; }   // 1029 켜 둔 PC도 1시간마다 뒤에서 다시 (아침 8:10 하루 판매 반영)
+      if (!RY_SC && !_scCacheTried) { _scCacheTried = true; try { var c0 = localStorage.getItem('ry_sc_v1'); if (c0) { scSet(JSON.parse(c0)); _scAt = 0; } } catch (eC0) { RY_SC = null; } }
+      if (!RY_SC || Date.now() - _scAt > 3600e3) { if (!_scLoading && typeof google !== 'undefined' && google.script) { _scLoading = true; _scAt = Date.now(); google.script.run.withSuccessHandler(function (r) { _scLoading = false; scSet(r); try { localStorage.setItem('ry_sc_v1', JSON.stringify(r)); } catch (eLs) {} try { renderAllViews(); } catch (e) {} stkSrRefresh(); try { giftAutoCheck(); } catch (eG) {} }).withFailureHandler(function () { _scLoading = false; RY_SC = RY_SC || {}; }).getStockCounts(); } if (!RY_SC) return null; }   // 1029 켜 둔 PC도 1시간마다 뒤에서 다시 (아침 8:10 하루 판매 반영)
       var k = ryPrKey(it.name), s15 = parseFloat(String(it.sales15 == null ? '' : it.sales15).replace(/[^0-9.]/g, '')) || 0, daily = s15 / 15;
       /* 1119 증정: 홍삼팩은 그날 30만↑ 영수증 수만큼 더 빠짐(sold) · 0 밑으로 깎인 증정 몫(clip)은 골드팩에서 (over [날, 개수]) */
       var gk = k === GIFT_K.hong, over = [], sold = function (a, b) { return stkSold(k, daily, a, b, use) + (gk ? giftIn(a, b) : 0); };
@@ -14040,12 +14044,15 @@ video {
     /* 0928 약사 '주문 완료' (엑셀 확인 체크 대신) — 관리약사 · 약사 · 물류관리자에게만 보임. 누르면 바로 입고대기로 */
     /* 0930 제조사·경로 — 발주 담당자(진성·하은·관리약사·물류관리자)만 카드에 보이고 고침. 서버 mrCanSee_ 와 같은 규칙.
        대시보드 목록엔 없고 getMakerRoute 로 따로 받음(세션 캐시 MR.map). 서버에 함수가 없으면 조용히 아무것도 안 보임 */
-    var MR = { map: {}, busy: false, ver: 0 };
+    /* 1208 MJ '새로고침하면 제조사·유통경로가 너무 늦게 떠' — 지난번 값을 기기에 기억해 두고 바로 그림 → 서버 값은 뒤에서 받아 바뀐 것만 고침 (fresh = 이번에 서버에서 받은 줄) */
+    var MR = { map: {}, fresh: {}, busy: false, ver: 0 }, MR_LS = 'ry_mr_v1';
+    try { MR.map = JSON.parse(localStorage.getItem(MR_LS) || '{}') || {}; } catch (eMr) { MR.map = {}; }
+    var mrKeepT = 0; function mrKeep() { clearTimeout(mrKeepT); mrKeepT = setTimeout(function () { try { localStorage.setItem(MR_LS, JSON.stringify(MR.map)); } catch (e) {} }, 800); }
     function mrCanSee() { try { return /^(진성|하은)$/.test(String(currentSelectedMember || '').trim()) || /^(관리약사|물류관리자)$/.test(memberTitle(currentSelectedMember)); } catch (e) { return false; } }
     function mrSlot(item, type) {
       if ((type !== 'order' && type !== 'review' && type !== 'soldout' && type !== 'delayed' && type !== 'search') || !mrCanSee()) return '';   /* 1102 MJ '검색해서 나오는 상품에 유통경로를 나는 볼 수 있고 수정 가능하게' → 검색 결과에도 */   // 1016 지연 탭에도   // 1001 품절 탭에도 제조사·경로 (보면서 바로 재주문)
-      var r = item.rowNumber, has = Object.prototype.hasOwnProperty.call(MR.map, r);
-      return '<div class="ry-mr' + (has ? '' : ' wait') + '" data-mr="' + r + '">' + (has ? mrLineHtml(r) : '') + '</div>';
+      var r = item.rowNumber, has = Object.prototype.hasOwnProperty.call(MR.map, r), fr = !!MR.fresh[r];
+      return '<div class="ry-mr' + (fr ? '' : ' wait') + (has && !fr ? ' old' : '') + '" data-mr="' + r + '">' + (has ? mrLineHtml(r) : '') + '</div>';
     }
     function mrRouteHtml(route) {
       var s = String(route || '').trim();
@@ -14065,10 +14072,10 @@ video {
         + '<div class="ry-mr-row" title="' + escapeHtml(route) + '"><span class="ry-mr-l">유통경로</span>' + (route ? mrRouteHtml(route) : '<span class="ry-mr-none">없음</span>') + '</div>'
         + '</div>' + pen;
     }
-    function mrPaint(r) { [].forEach.call(document.querySelectorAll('.ry-mr[data-mr="' + r + '"]'), function (el) { el.classList.remove('wait'); el.innerHTML = mrLineHtml(r); }); }
+    function mrPaint(r) { mrKeep(); [].forEach.call(document.querySelectorAll('.ry-mr[data-mr="' + r + '"]'), function (el) { el.classList.remove('wait', 'old'); el.innerHTML = mrLineHtml(r); }); }
     function mrFill() {
       if (!mrCanSee() || !window.google || !google.script) return;
-      var need = {}; [].forEach.call(document.querySelectorAll('.ry-mr.wait[data-mr]'), function (el) { var r = parseInt(el.dataset.mr, 10); if (r >= 2 && !Object.prototype.hasOwnProperty.call(MR.map, r)) need[r] = 1; });
+      var need = {}; [].forEach.call(document.querySelectorAll('.ry-mr.wait[data-mr]'), function (el) { var r = parseInt(el.dataset.mr, 10); if (r >= 2 && !MR.fresh[r]) need[r] = 1; });
       var rows = Object.keys(need).map(Number).slice(0, 200);
       if (!rows.length || MR.busy) return;
       MR.busy = true; var member = currentSelectedMember, ver = ++MR.ver;
@@ -14076,8 +14083,9 @@ video {
         MR.busy = false;
         if (ver !== MR.ver || !res || !res.ok || member !== currentSelectedMember) return;   // 늦게 온 응답·사람 바뀜은 버림
         var pd = {}; Object.keys(res.items || {}).forEach(function (k) { MR.map[k] = res.items[k]; pd[k] = 1; });
-        rows.forEach(function (r) { if (!Object.prototype.hasOwnProperty.call(MR.map, r)) { MR.map[r] = { maker: '', route: '' }; pd[r] = 1; } });
-        [].forEach.call(document.querySelectorAll('.ry-mr[data-mr]'), function (el) { var r = el.getAttribute('data-mr'); if (pd[r]) { el.classList.remove('wait'); el.innerHTML = mrLineHtml(r); } });   /* 1119 부드럽게: 줄마다 화면 전체를 찾던 것 → 한 번 */
+        rows.forEach(function (r) { MR.fresh[r] = 1; if (!pd[r]) { MR.map[r] = { maker: '', route: '' }; pd[r] = 1; } });
+        mrKeep();
+        [].forEach.call(document.querySelectorAll('.ry-mr[data-mr]'), function (el) { var r = el.getAttribute('data-mr'); if (pd[r]) { el.classList.remove('wait', 'old'); var h = mrLineHtml(r); if (el.innerHTML !== h) el.innerHTML = h; } });   /* 1119 부드럽게: 줄마다 화면 전체를 찾던 것 → 한 번 */
         mrFill();   /* 1102 받는 동안 새로 그려진 칸(검색 결과 등)도 이어서 */
       }).withFailureHandler(function () { MR.busy = false; }).getMakerRoute(rows, member);   // 서버에 아직 없으면 조용히
     }
