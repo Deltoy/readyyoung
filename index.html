@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxehzkny">
+  <meta name="ry-build" content="mxekeeu8">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -14058,7 +14058,8 @@ video {
       var s = String(route || '').trim();
       if (!s) return '';
       if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(s)) s = 'https://' + s;   // 0930 'hmpmall.co.kr' 처럼 http 없이 적은 주소도 링크로
-      if (/^https?:\/\/\S+$/i.test(s)) { var short = s.replace(/^https?:\/\/(www\.)?/i, ''); if (short.length > 34) short = short.slice(0, 32) + '…'; return '<a class="ry-mr-a" href="' + escapeHtml(s) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + escapeHtml(short) + '</a>'; }
+      /* 1208 MJ '링크 주소를 보여주는 게 아니라 제품 링크로 해서 클릭하면 제품으로' — 주소 대신 '제품 링크 ↗' (어느 사이트인지만 작게) */
+      if (/^https?:\/\/\S+$/i.test(s)) { var host = (s.match(/^https?:\/\/(?:www\.|m\.|link\.)?([^\/?#]+)/i) || [])[1] || '', site = /coupang/i.test(host) ? '쿠팡' : /naver/i.test(host) ? '네이버' : /11st/i.test(host) ? '11번가' : /gmarket/i.test(host) ? 'G마켓' : /oliveyoung/i.test(host) ? '올리브영' : ''; return '<a class="ry-mr-a" href="' + escapeHtml(s) + '" target="_blank" rel="noopener" title="' + escapeHtml(s) + '" onclick="event.stopPropagation()">제품 링크' + (site ? ' · ' + site : '') + ' ↗</a>'; }
       if (/^\+?[\d\-\s().]{8,20}$/.test(s)) return '<a class="ry-mr-a" href="tel:' + escapeHtml(s.replace(/[^\d+]/g, '')) + '" onclick="event.stopPropagation()">' + RYI_MR.tel + escapeHtml(s) + '</a>';
       return '<span class="ry-mr-t">' + escapeHtml(s) + '</span>';
     }
