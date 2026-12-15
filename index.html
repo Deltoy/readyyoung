@@ -7793,12 +7793,16 @@ video {
       if (!RY_IVL) { if (!_ivlLoading && typeof google !== 'undefined' && google.script) { _ivlLoading = true; google.script.run.withSuccessHandler(function (r) { _ivlLoading = false; if (r && r.success) { RY_IVL = r.map || {}; try { renderAllViews(); } catch (e) {} stkSrRefresh(); } }).withFailureHandler(function () { _ivlLoading = false; }).getInvoiceLinks(currentSelectedMember); } return ''; }
       var L = (RY_IVL[ryPrKey(item.name)] || []).filter(function (x) { return x.f !== 'none'; }); if (!L.length) return '';   // 1021 사진 없는 바로 입고는 📄 없음
       var bwP = item.inboundManager === '부외품 사장님';   /* 1109 사장님이 찍은 진열 사진 */
-      return ' <button type="button" class="ry-pr ry-ivd" data-k="' + escapeHtml(ryPrKey(item.name)) + '" onclick="event.stopPropagation(); invDocShow(this)" aria-label="' + (bwP ? '사장님 진열 사진 보기' : '명세서 사진 보기') + '" title="' + (bwP ? '사장님 진열 사진' : '명세서 사진') + '">' + (bwP ? '📷' : '📄') + '</button>';
+      return ' <button type="button" class="ry-pr ry-ivd" data-k="' + escapeHtml(ryPrKey(item.name)) + '" data-d="' + escapeHtml(ivdDay(item.inboundDate)) + '" onclick="event.stopPropagation(); invDocShow(this)" aria-label="' + (bwP ? '사장님 진열 사진 보기' : '명세서 사진 보기') + '" title="' + (bwP ? '사장님 진열 사진' : '명세서 사진') + '">' + (bwP ? '📷' : '📄') + '</button>';
     }
+    function ivdDay(v) { var m = String(v || '').match(/(\d{4})\D{0,2}(\d{1,2})\D{0,2}(\d{1,2})/); return m ? m[1] + ('0' + m[2]).slice(-2) + ('0' + m[3]).slice(-2) : ''; }
     function invDocShow(btn) {   /* 1024 MJ '명세서 볼 때 계정 선택 안 나오게' — 드라이브 앱으로 넘기지 않고 앱 안 사진 보기(두 손가락 확대) · 여러 장이면 좌우로 (최근 순) */
       var L = RY_IVL && (RY_IVL[btn.dataset.k] || []).filter(function (x) { return x.f !== 'none'; }); if (!L || !L.length) return;
       var urls = L.map(function (x) { return 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(x.f); });
-      openImagePreview(urls[0], 0, urls, 0);
+      /* 1215 MJ '예전 명세서 보려고 하니까 최근 명세서로만 보여' — 그 줄 입고일의 명세서부터 열기 (없으면 최근 것 + 안내) */
+      var want = btn.dataset.d || '', at = want ? L.findIndex(function (x) { return ivdDay(x.d) === want; }) : 0;
+      if (at < 0) { at = 0; showToast(want.replace(/^(\d{4})(\d\d)(\d\d)$/, '$2/$3') + ' 입고 명세서 사진은 저장된 게 없어요 · 최근 명세서를 보여 드려요 (‹ › 로 넘겨 보기)', 3600); }
+      openImagePreview(urls[at], 0, urls, at);
     }
     /* ═══ 1020 MJ '명세서 입고 수량 + 15일 판매량으로 지금 몇 개 남았는지 — 직원들도 다 보게'
        예상 재고 = (센 개수 또는 지난 남은 수) + 입고 수량 − 하루 판매(15일 판매 ÷ 15) × 지난 날 · 입고 수량은 명세서 수량, 없으면 주문 수량 ═══ */
