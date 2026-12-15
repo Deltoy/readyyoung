@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxoexz13">
+  <meta name="ry-build" content="mxof0fhv">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -14316,13 +14316,13 @@ video {
         var autoRx = /^(재고부족|재고마이너스|급상승|자주찾음|검색급증|자동)/, isAuto = function (it) { return autoRx.test(String(it.requester || '').trim()); };
         var man = rest.filter(function (it) { return !isAuto(it); }), auto = rest.filter(isAuto);
         /* 1215 MJ '콜대원 노즈는 재고 충분한데 왜 재고부족으로 올라와' — 아침 08:13 에 7일치 안 남아 올린 뒤 입고(명세서)로 채워져도 요청이 그대로 남았음 → 화면 열 때 지금 재고로 다시 계산, 이미 7일치 넘으면 회색 '입고돼서 재고 충분' 묶음 맨 아래 (지우지 않음) */
-        var okNow = function (it) { if (!/^재고부족/.test(String(it.requester || '').trim())) return false; var s = stkOf(it); return !!(s && s.left != null && s.left >= RY_AUTO_DAYS); };
+        var okNow = function (it) { if (!/^재고부족/.test(String(it.requester || '').trim())) return false; var s = stkOf(it); return !!(s && s.left != null && s.left >= 15); };   /* 1215 16:01 MJ '재고가 15일치보다 적은데 왜 옮겨졌어' (오트리빈베이비 6개 = 9일치) → 기준 7일 → 15일치 */
         var autoOk = auto.filter(okNow); auto = auto.filter(function (it) { return autoOk.indexOf(it) < 0; });
         var addOk = function (it) { if (tbody) { var r = createItemTableRow(it, type); r.style.opacity = '.5'; tbody.appendChild(r); } if (cards) { var c = createItemMobileCard(it, type); c.style.opacity = '.5'; cards.appendChild(c); } };
         if ((man.length && auto.length) || autoOk.length) {
           if (man.length) { head('<span class="ry-bwh-tg" style="cursor:default"><span><b>👤 직원 요청</b><small>사람이 요청한 것 · 먼저 처리해요</small></span><span class="ry-bwh-n">' + man.length + '건</span></span>'); man.forEach(add); }
           if (auto.length) { head('<span class="ry-bwh-tg" style="cursor:default"><span><b>📦 재고부족 자동</b><small>판매량·재고로 앱이 올린 것</small></span><span class="ry-bwh-n">' + auto.length + '건</span></span>'); auto.forEach(add); }
-          if (autoOk.length) { head('<span class="ry-bwh-tg" style="cursor:default"><span><b>✅ 입고돼서 재고 충분</b><small>재고부족으로 올라온 뒤 입고로 ' + RY_AUTO_DAYS + '일치 넘게 채워짐 · 확인하고 재고있음 누르면 끝</small></span><span class="ry-bwh-n">' + autoOk.length + '건</span></span>'); autoOk.forEach(addOk); }
+          if (autoOk.length) { head('<span class="ry-bwh-tg" style="cursor:default"><span><b>✅ 입고돼서 재고 충분</b><small>재고부족으로 올라온 뒤 재고가 15일치 넘게 채워짐 · 확인하고 재고있음 누르면 끝</small></span><span class="ry-bwh-n">' + autoOk.length + '건</span></span>'); autoOk.forEach(addOk); }
         } else rest.forEach(add);
       } else rest.forEach(add);
       if (!bw.length) return;
