@@ -12300,6 +12300,7 @@ video {
         '#imgPreviewRetake{position:fixed;bottom:24px;left:0;right:0;margin:0 auto;width:max-content;transform:none!important;background:#2563eb;color:#fff;border:none;border-radius:9999px;padding:12px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:10000}' +
         '#imgPreviewRetake[hidden]{display:none}' +
         '.pv-nav{position:fixed;top:calc(50% - 24px);transform:none!important;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;font-weight:700;line-height:1;z-index:10000;cursor:pointer}.pv-nav[hidden]{display:none}#imgPrevP{left:10px}#imgPrevN{right:10px}' +
+        '#imgPrevZ{position:fixed;right:16px;bottom:20px;display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.45);border-radius:999px;padding:4px;z-index:10001}#imgPrevZ button{min-width:40px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:800;cursor:pointer;padding:0 10px}#imgPrevZ button[data-z="0"]{font-size:13px}#imgPrevZ b{color:#fff;font-size:13px;min-width:46px;text-align:center}#imgPreviewOverlay.pvz{overflow:hidden}#imgPreviewOverlay img{transition:transform .08s ease-out;will-change:transform}' +
         '#imgPrevC{position:fixed;top:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;font-weight:800;background:rgba(0,0,0,.35);border-radius:999px;padding:4px 12px;z-index:10000}#imgPrevC[hidden]{display:none}' +
         '.item-flash{animation:itemFlash 2.2s ease-in-out}' +
         '.sync-pill{position:fixed;bottom:12px;right:12px;z-index:40;display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.96);border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,.10);color:#64748b;cursor:pointer;user-select:none;transition:background .25s,color .25s,border-color .25s}' +
@@ -12317,15 +12318,26 @@ video {
       ov.innerHTML = '<button id="imgPreviewClose" type="button" aria-label="닫기">✕</button>'
         + '<img alt="상품 사진 미리보기">'
         + '<button id="imgPreviewRetake" type="button" hidden style="min-height:52px;padding:0 26px;font-size:17px">📷 다시 찍기</button>'
-        + '<button id="imgPrevP" class="pv-nav" type="button" aria-label="이전 사진" hidden>‹</button><button id="imgPrevN" class="pv-nav" type="button" aria-label="다음 사진" hidden>›</button><span id="imgPrevC" hidden></span>';
+        + '<button id="imgPrevP" class="pv-nav" type="button" aria-label="이전 사진" hidden>‹</button><button id="imgPrevN" class="pv-nav" type="button" aria-label="다음 사진" hidden>›</button><span id="imgPrevC" hidden></span>'
+        + '<div id="imgPrevZ" role="group" aria-label="확대·축소"><button type="button" data-z="-1" aria-label="축소">−</button><b id="imgPrevZp">100%</b><button type="button" data-z="1" aria-label="확대">+</button><button type="button" data-z="0" aria-label="원래 크기">원래</button></div>';
       /* 1018 MJ: 같은 묶음(숙지사항 사진들) 이면 ‹ › · 옆으로 밀어서 연속으로 보기 */
       var pvSx = null, pvSy = 0;
       ov.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { pvSx = e.touches[0].clientX; pvSy = e.touches[0].clientY; } }, { passive: true });
       ov.querySelector('img').addEventListener('load', function () { ov.classList.toggle('tall', this.naturalHeight > this.naturalWidth * 1.6); ov.scrollTop = 0; });
       ov.addEventListener('touchend', function (e) { if (pvSx == null) return; if (window.visualViewport && visualViewport.scale > 1.05) { pvSx = null; return; }   /* 확대 중 손가락 이동은 다음 사진 넘기기 아님 */ var t = e.changedTouches[0], dx = t.clientX - pvSx, dy = t.clientY - pvSy; pvSx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && PV.list.length > 1) { ov._sw = Date.now(); pvStep(dx < 0 ? 1 : -1); } });
+      /* 1215 MJ '명세서 스크롤하면 확대 축소 기능 좀 넣어줘 잘 안보여' — PC: 마우스 휠 = 확대·축소(마우스 있는 곳 기준) · 확대 중 끌어서 이동 · 두 번 클릭 = 2.5배/원래 · 오른쪽 아래 − + 원래 (폰은 원래대로 두 손가락) */
+      var pvIm = ov.querySelector('img'), pvDrag = null;
+      ov.addEventListener('wheel', function (e) { if (!ov.classList.contains('open')) return; if (ov.classList.contains('tall') && !e.ctrlKey && PV.z <= 1) return; e.preventDefault(); pvZoomAt(PV.z * (e.deltaY < 0 ? 1.18 : 1 / 1.18), e.clientX, e.clientY); }, { passive: false });
+      pvIm.addEventListener('dblclick', function (e) { e.preventDefault(); e.stopPropagation(); if (PV.z > 1.05) pvZoomReset(); else pvZoomAt(2.5, e.clientX, e.clientY); });
+      pvIm.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || PV.z <= 1) return; e.preventDefault(); pvDrag = { x: e.clientX, y: e.clientY, ox: PV.x, oy: PV.y, moved: false }; pvIm.setPointerCapture(e.pointerId); pvIm.style.cursor = 'grabbing'; });
+      pvIm.addEventListener('pointermove', function (e) { if (!pvDrag) return; var dx = e.clientX - pvDrag.x, dy = e.clientY - pvDrag.y; if (Math.abs(dx) + Math.abs(dy) > 3) pvDrag.moved = true; PV.x = pvDrag.ox + dx; PV.y = pvDrag.oy + dy; pvApply(); });
+      pvIm.addEventListener('pointerup', function () { if (!pvDrag) return; if (pvDrag.moved) ov._drag = Date.now(); pvDrag = null; pvApply(); });
       ov.addEventListener('click', function (e) {   // 0930 폰에서 '다시 찍기' 탭이 오버레이 닫기로만 잡히던 문제: 버튼 영역이면 다시 찍기
         if (e.target && e.target.closest && e.target.closest('#imgPreviewRetake')) { e.stopPropagation(); const row = parseInt(ov.getAttribute('data-row'), 10); closeImagePreview(); window._pvBlock = 0; if (row) openPhotoPicker(row); return; }   // 1019 닫힘 뒤 0.4초 막기가 사진 고르기 창(input click)까지 막던 것
         var nv = e.target && e.target.closest && e.target.closest('.pv-nav'); if (nv) { e.stopPropagation(); pvStep(nv.id === 'imgPrevN' ? 1 : -1); return; }
+        var zb = e.target && e.target.closest && e.target.closest('#imgPrevZ'); if (zb) { e.stopPropagation(); var zd = e.target.closest('button'); if (zd) { var zv = +zd.getAttribute('data-z'); if (!zv) pvZoomReset(); else { var rc = pvIm.getBoundingClientRect(); pvZoomAt(PV.z * (zv > 0 ? 1.4 : 1 / 1.4), rc.left + rc.width / 2, rc.top + rc.height / 2); } } return; }
+        if (ov._drag && Date.now() - ov._drag < 350) return;   // 1215 끌어서 옮긴 마우스는 닫기로 안 침
+        if (PV.z > 1.05 && e.target.tagName === 'IMG') return;   // 1215 확대 중 사진 누름은 안 닫힘 (✕ 또는 바깥)
         if (ov._sw && Date.now() - ov._sw < 500) return;   // 밀어서 넘긴 손가락은 닫기로 안 침
         if (ov.classList.contains('tall') && e.target.tagName === 'IMG') return;   // 1021 긴 그림은 읽다가 눌러도 안 닫힘 (✕ 또는 바깥)
         closeImagePreview();
@@ -12359,12 +12371,15 @@ video {
       ['click', 'pointerup', 'touchend'].forEach(function (ty) { document.addEventListener(ty, function (e) { if (window._pvBlock && Date.now() < window._pvBlock && !(e.target.type === 'file') && !(e.target.closest && e.target.closest('#imgPreviewOverlay.open, #eduZoom:not([hidden])'))) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); });
     }
 
-    var PV = { list: [], i: 0 };
+    var PV = { list: [], i: 0, z: 1, x: 0, y: 0 };
+    function pvApply() { var ov = document.getElementById('imgPreviewOverlay'); if (!ov) return; var im = ov.querySelector('img'), zp = document.getElementById('imgPrevZp'); if (PV.z <= 1.001) { PV.z = 1; PV.x = 0; PV.y = 0; } im.style.transform = PV.z > 1 ? 'translate(' + PV.x + 'px,' + PV.y + 'px) scale(' + PV.z + ')' : ''; im.style.transformOrigin = 'center center'; im.style.cursor = PV.z > 1 ? 'grab' : 'zoom-in'; ov.classList.toggle('pvz', PV.z > 1); if (zp) zp.textContent = Math.round(PV.z * 100) + '%'; }
+    function pvZoomAt(z, cx, cy) { var ov = document.getElementById('imgPreviewOverlay'); if (!ov) return; var im = ov.querySelector('img'); z = Math.max(1, Math.min(6, z)); var r = im.getBoundingClientRect(), c0x = r.left + r.width / 2 - PV.x, c0y = r.top + r.height / 2 - PV.y; PV.x = cx - c0x - (cx - c0x - PV.x) * z / PV.z; PV.y = cy - c0y - (cy - c0y - PV.y) * z / PV.z; PV.z = z; pvApply(); }
+    function pvZoomReset() { PV.z = 1; PV.x = 0; PV.y = 0; pvApply(); }
     /* 1021 MJ: 사진 크게 보기에서만 두 손가락 확대 허용 (앱 화면은 평소처럼 확대 막음) */
     function pvZoom(on) { var m = document.querySelector('meta[name="viewport"]'); if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0, ' + (on ? 'maximum-scale=5.0, user-scalable=yes' : 'maximum-scale=1.0, user-scalable=no')); }
     function pvBig(url) { return /lh3\.googleusercontent\.com\/d\//.test(url) ? url.split('=')[0] + '=s1600' : url; }
     function pvStep(d) { if (PV.list.length < 2) return; PV.i = (PV.i + d + PV.list.length) % PV.list.length; pvShow(); }
-    function pvShow() { var ov = document.getElementById('imgPreviewOverlay'), n = PV.list.length, c = document.getElementById('imgPrevC'); if (n > 1) ov.querySelector('img').src = pvBig(PV.list[PV.i]); document.getElementById('imgPrevP').hidden = document.getElementById('imgPrevN').hidden = c.hidden = n < 2; c.textContent = (PV.i + 1) + ' / ' + n; }
+    function pvShow() { pvZoomReset(); var ov = document.getElementById('imgPreviewOverlay'), n = PV.list.length, c = document.getElementById('imgPrevC'); if (n > 1) ov.querySelector('img').src = pvBig(PV.list[PV.i]); document.getElementById('imgPrevP').hidden = document.getElementById('imgPrevN').hidden = c.hidden = n < 2; c.textContent = (PV.i + 1) + ' / ' + n; }
     function openImagePreview(url, row, list, idx) {
       const ov = document.getElementById('imgPreviewOverlay');
       if (!ov) return;
@@ -12386,7 +12401,7 @@ video {
       const ov = document.getElementById('imgPreviewOverlay');
       if (!ov) return;
       ov.classList.remove('open'); ov.classList.remove('tall');
-      pvZoom(false);
+      pvZoom(false); pvZoomReset();
       window._pvBlock = Date.now() + 400;
       ryLockScroll(false);
       const im = ov.querySelector('img');
