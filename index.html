@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxr5m32c">
+  <meta name="ry-build" content="mxr67n73">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -13357,6 +13357,7 @@ video {
       }
     }
 
+    function rowNm(r) { var it = [cachedReviewItems, cachedOrderItems, cachedInboundItems, cachedHistoryItems].reduce(function (a, L) { return a || (L || []).find(function (x) { return x && x.rowNumber === r && !x.isLog && x.name; }); }, null); return it ? String(it.name).split('\n')[0] : ''; }   // 1217 서버가 줄 번호 + 이름으로 확인
     function handleUndoInbound(rowNumber, ok0) {
       const key = 'undo-' + rowNumber;
       if (inFlight.has(key)) return;
@@ -13383,7 +13384,7 @@ video {
           alert('되돌리기 실패: ' + err.message);
           loadAllData(true, false, true);
         })
-        .undoInboundComplete(rowNumber);
+        .undoInboundComplete(rowNumber, rowNm(rowNumber));
     }
 
     /* 1102 MJ '주문 검토도 최종발주도 언제 이쪽으로 넘어왔는지 시간을 (입고확인처럼)' — 서버 stageStamp_ 가 그 칸에서 처음 본 시각(분) · 기록 시작 전부터 있던 상품은 안 보임 */
@@ -14028,7 +14029,7 @@ video {
             alert('수량 저장 오류: ' + (err && err.message ? err.message : err));
             loadAllData(true, false, true);
           })
-          .updateItemQuantityAndUnit(rowNumber, cleanQty, unit);
+          .updateItemQuantityAndUnit(rowNumber, cleanQty, unit, rowNm(rowNumber));
       }, 250);
     }
 
@@ -17382,7 +17383,7 @@ video {
       var l = recLine(j, i), c = l && l._c; if (!c || !c.recv) return; var n = invQtyNow(l);
       if (c.h.isLog) qeSend(qeRef(c.h), { qty: n }, '받은 수량을 ' + n + '개로 고쳤어요');
       else if ((cachedInboundItems || []).some(function (x) { return x.rowNumber === c.h.rowNumber; })) { showToast('이 상품은 다시 주문 중이라 입고내역에서 고쳐 주세요', 3000); return; }
-      else google.script.run.withSuccessHandler(function (r) { showToast(r && r.success === false ? '못 고쳤어요: ' + (r.message || '') : '받은 수량을 ' + n + '개로 고쳤어요', 2600); setTimeout(function () { try { loadAllData(true, true, true); } catch (e) {} }, 1200); }).withFailureHandler(function (e) { showToast('못 고쳤어요', 2500); }).updateItemQuantityAndUnit(c.h.rowNumber, n, c.unit);
+      else google.script.run.withSuccessHandler(function (r) { showToast(r && r.success === false ? '못 고쳤어요: ' + (r.message || '') : '받은 수량을 ' + n + '개로 고쳤어요', 2600); setTimeout(function () { try { loadAllData(true, true, true); } catch (e) {} }, 1200); }).withFailureHandler(function (e) { showToast('못 고쳤어요', 2500); }).updateItemQuantityAndUnit(c.h.rowNumber, n, c.unit, rowNm(c.h.rowNumber));
       c.q = n; l.rs = 'fixed'; recRender();
     }
     function recRecv(j, i) {   // 명세서엔 있는데 안 찍힌 주문 → 지금 입고
