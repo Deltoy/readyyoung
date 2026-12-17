@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxplpuzg">
+  <meta name="ry-build" content="mxr3vzan">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -17159,6 +17159,8 @@ video {
         .sort(function (a, b) { return (bcfNeed(b) ? 1 : 0) - (bcfNeed(a) ? 1 : 0); }).slice(0, 8);   /* 바코드 없는 상품 먼저 (바코드 확인 탭 대상) */
       return hit.length ? '<div class="bx-r">' + hit.map(function (x) { var nm = boxNm(x.name), im = invImgOf(x); return '<button type="button" onclick="npqGo(' + npqJs(g.k) + ', \'link\', ' + x.rowNumber + ')">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (bcfNeed(x) ? '<em>바코드 없음</em>' : '') + '</span></button>'; }).join('') + '</div>' : '<div class="inv-n">못 찾았어요 · 다른 낱말로</div>';
     }
+    /* 1217 MJ '이름 입력하려니까 이상하게 입력돼' — 글자마다 다시 그리면 한글 조합이 끊김(ㅎ→히에서 멈춤) → 타자 멈춘 뒤 0.6초에 한 번만 */
+    var NPQ_T = 0; function npqDrawSoon() { clearTimeout(NPQ_T); NPQ_T = setTimeout(npqDraw, 600); }
     function npqDraw() {
       var b = document.getElementById('npqBox'); if (!b) return; var G = npqGroups(), y = b.scrollTop, fa = document.activeElement, fid = fa && fa.id;
       var h = '<div class="bx-hd"><h3>🆕 새 상품 정리</h3><span class="bx-no">' + G.length + '개</span><button type="button" class="bx-x" onclick="npqClose()" aria-label="닫기">✕</button></div>';
@@ -17175,7 +17177,7 @@ video {
         r += '<input type="text" class="npq-nm" id="npqN_' + escapeHtml(g.k) + '" value="' + escapeHtml(nmv) + '" placeholder="상품에 적힌 이름" maxlength="80" oninput="(NPQ.link[' + npqJs(g.k) + '] = NPQ.link[' + npqJs(g.k) + '] || {}).nm = this.value" onchange="npqCatFor({ k: ' + npqJs(g.k) + ' }, this.value.trim())"><small class="npq-cat" id="npqC_' + escapeHtml(g.k) + '">' + (NPQ.cat[nmv] ? '분류: ' + escapeHtml(NPQ.cat[nmv]) : '') + '</small>';
         r += '<div class="npq-act"><button type="button" class="npq-ok" onclick="npqGo(' + npqJs(g.k) + ', \'new\')">✅ 등록</button><button type="button" onclick="npqLinkOpen(' + npqJs(g.k) + ')">기존 상품이에요</button></div>';
         var lk = NPQ.link[g.k];
-        if (lk && lk.on) r += '<div class="npq-lk"><input type="search" class="bx-s" id="npqS_' + escapeHtml(g.k) + '" value="' + escapeHtml(lk.s || '') + '" placeholder="어떤 상품이에요? 이름으로 찾기" oninput="NPQ.link[' + npqJs(g.k) + '].s = this.value; npqDraw()">' + (g.code ? '<label class="npq-ct"><input type="checkbox"' + (lk.carton ? ' checked' : '') + ' onchange="NPQ.link[' + npqJs(g.k) + '].carton = this.checked"> 📦 박스 바코드로 기억 (1박스 = ' + Math.max.apply(null, g.rows.map(function (q) { return q.qty; })) + '개)</label>' : '') + npqLinkList(g) + '</div>';
+        if (lk && lk.on) r += '<div class="npq-lk"><input type="search" class="bx-s" id="npqS_' + escapeHtml(g.k) + '" value="' + escapeHtml(lk.s || '') + '" placeholder="어떤 상품이에요? 이름으로 찾기" oninput="NPQ.link[' + npqJs(g.k) + '].s = this.value; npqDrawSoon()">' + (g.code ? '<label class="npq-ct"><input type="checkbox"' + (lk.carton ? ' checked' : '') + ' onchange="NPQ.link[' + npqJs(g.k) + '].carton = this.checked"> 📦 박스 바코드로 기억 (1박스 = ' + Math.max.apply(null, g.rows.map(function (q) { return q.qty; })) + '개)</label>' : '') + npqLinkList(g) + '</div>';
         return r + '<button type="button" class="npq-back" onclick="npqGo(' + npqJs(g.k) + ', \'back\')">반품 · 안 받음</button></div>';
       }).join('');
       var T = NPQ.teach;   /* D4 박스 바코드 미리 알려 주기 */
@@ -17183,7 +17185,7 @@ video {
       if (T) {
         h += '<div class="npq-trow"><input type="text" inputmode="numeric" id="npqTc" placeholder="박스 겉 바코드" value="' + escapeHtml(T.code) + '" oninput="NPQ.teach.code = this.value.trim()"><button type="button" onclick="ryScanOpen(\'npt\')">📷</button></div>'
           + '<div class="npq-trow"><input type="number" inputmode="numeric" id="npqTq" placeholder="1박스 몇 개" value="' + escapeHtml(T.q) + '" oninput="NPQ.teach.q = this.value"></div>'
-          + '<input type="search" class="bx-s" id="npqTs" placeholder="어떤 상품? 이름으로 찾기" value="' + escapeHtml(T.s) + '" oninput="NPQ.teach.s = this.value; npqDraw()">';
+          + '<input type="search" class="bx-s" id="npqTs" placeholder="어떤 상품? 이름으로 찾기" value="' + escapeHtml(T.s) + '" oninput="NPQ.teach.s = this.value; npqDrawSoon()">';
         var tq = String(T.s || '').replace(/\s+/g, '').toLowerCase();
         if (tq.length >= 2 && RY_CAT && RY_CAT.items) h += '<div class="bx-r">' + RY_CAT.items.filter(function (x) { return String(x.name).replace(/\s+/g, '').toLowerCase().indexOf(tq) >= 0 && !isHiddenItem(x); }).slice(0, 8).map(function (x) { var nm = boxNm(x.name); return '<button type="button" onclick="npqTeachSave(' + x.rowNumber + ')"><span><b>' + escapeHtml(nm.a) + '</b>' + (nm.b ? '<small>' + escapeHtml(nm.b) + '</small>' : '') + (parseInt(x.boxUnit, 10) > 1 ? '<em>1박스 ' + parseInt(x.boxUnit, 10) + '개</em>' : '') + '</span></button>'; }).join('') + '</div>';
       }
