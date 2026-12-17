@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxr6owha">
+  <meta name="ry-build" content="mxr6vphd">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -10626,7 +10626,7 @@ video {
       s.addEventListener('pointermove', mv); s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
     }
     /* ══ 1217 도구 › 설정: 카톡 알림 켜고 끄기 · 낱개→묶음 환산 (물류관리자) ══ */
-    var CFG_AL = [['unordered', '📋 주문 안 한 상품이 들어왔어요', '명세서에 주문 안 한 상품이 있을 때'], ['mismatch', '📦 주문과 다르게 입고됐어요', '주문 수량과 받은 수량이 다를 때']];
+    var CFG_AL = [['unordered', '📋 주문 안 한 상품이 들어왔어요', '명세서에 주문 안 한 상품이 있을 때'], ['mismatch', '📦 주문과 다르게 입고됐어요', '주문 수량과 받은 수량이 다를 때'], ['hiddenInbound', '⚠️ 취급안함·판매종료 상품 입고', '안 하기로 한 상품이 들어왔을 때 (입고한 사람 화면에도 알림)']];
     function cfgOpen() {
       if (!bxMgr()) { showToast('설정은 물류관리자만 바꿀 수 있어요', 2400); return; }
       var d = document.getElementById('cfgDim'); d.hidden = false; d.style.display = 'block'; document.documentElement.classList.add('mb-lock');
@@ -15149,6 +15149,7 @@ video {
             if (res && res.busy && tries++ < 3) { setTimeout(send, 2000 * tries); return; }
             inFlight.delete(key); inbNext();
             if (res && res.success === false) { if (cb) { cb(false, res.message || ''); return; } alert('입고 처리 안 됨: ' + (res.message || '')); inbReload(); return; }
+            ryHiddenIn(res && res.hidden);
             if (cb) { cb(true, res && res.already ? res.message || '이미 입고됨' : ''); return; }   // 1120 이미 다른 사람이 입고 → 두 번째 값으로 알림
             inbReload();
           })
@@ -15709,7 +15710,7 @@ video {
         });
         RY_IVL = null;
       } catch (eX) {}
-      gs.forEach(function (g) { google.script.run.withSuccessHandler(function (r) { if (r && r.added) { showToast('새 상품 ' + r.added + '개 등록했어요', 3000); try { ryCatLoad(true); } catch (e) {} } }).withFailureHandler(function () {}).invoiceFinish(currentSelectedMember, g.info, g.ex); });
+      gs.forEach(function (g) { google.script.run.withSuccessHandler(function (r) { ryHiddenIn(r && r.hidden); if (r && r.added) { showToast('새 상품 ' + r.added + '개 등록했어요', 3000); try { ryCatLoad(true); } catch (e) {} } }).withFailureHandler(function () {}).invoiceFinish(currentSelectedMember, g.info, g.ex); });
       var fullNm = {}; (cachedInboundItems || []).forEach(function (it) { fullNm[it.rowNumber] = it.name; });
       if (!okOnly) try {   /* 1020 입고한 상품 ↔ 명세서 사진 (입고내역 📄) · 1120 okOnly 는 입고된 뒤 줄마다 (이미 입고면 안 남김 = 재고 두 번 X) */
         var byRow = {}; (cachedInboundItems || []).forEach(function (it) { byRow[it.rowNumber] = it; });
@@ -17985,6 +17986,7 @@ video {
       google.script.run.withSuccessHandler(function (r) {
         if (r && r.dupAsk) { ryConfirm({ title: '또 들어온 거예요?', icon: 'warn', items: [{ h: label, d: '오늘 ' + (r.at || '') + '에 ' + (r.by || '') + '님이 ' + (r.qty || '') + '개 넣었어요' }], ok: '또 들어왔어요', cancel: '아니요' }).then(function (y) { if (y) { payload.again = true; qinSend(payload, label, onOk); } else { showToast('안 넣었어요 · 먼저 넣은 것만 남아요', 2600); chk(); } }); return; }
         if (!r || !r.success) { alert(label + ' 입고가 안 됐어요: ' + ((r && r.message) || '') + '\n저장됐는지 입고내역에서 먼저 확인하고, 없을 때만 다시 넣어 주세요.'); chk(); return; }
+        ryHiddenIn(r && r.hidden);
         if (onOk) onOk(r);
       }).withFailureHandler(function (e) { alert(label + ' 입고가 저장됐는지 확인이 안 돼요: ' + (e && e.message ? e.message : e) + '\n저장됐는지 입고내역에서 먼저 확인하고, 없을 때만 다시 넣어 주세요.'); chk(); }).quickInbound(payload, currentSelectedMember);
     }
@@ -18349,6 +18351,16 @@ video {
     /* 1029 MJ '입고확인 누르면 알림창이 너무 안 예뻐 — 우리 앱 스타일로' — 브라우저 기본 confirm 대신 앱 카드 확인창 (Promise → true/false)
        o = 글자 또는 { title, items: [{ t: 'bad'|'warn'|'', h: 굵은 줄, d: 설명(줄바꿈 가능) }], note, ok, cancel } · Enter = 확인 · Esc·뒤로가기·바깥 = 취소 */
     var RY_CF_P = Promise.resolve();   // 확인창·알림창은 하나씩 차례로
+    /* 1217 MJ '취급안함 제품이 입고되면 알람' — 입고한 사람에게 바로 · 물류관리자·문준은 [다시 취급] */
+    function ryHiddenIn(list) {
+      (list || []).forEach(function (h) {
+        var adm = ['문준', '물류관리자'].indexOf(currentSelectedMember) >= 0;
+        ryConfirm({ title: '⚠️ ' + h.why + ' 상품이 들어왔어요', icon: 'warn', items: [{ h: h.name + (h.qty ? ' ' + h.qty : ''), d: '반품할지, 다시 취급할지 물류관리자에게 알려 주세요' }], ok: adm ? '다시 취급' : '확인', cancel: '그대로 두기', alert: !adm }).then(function (y) {
+          if (!y || !adm) return;
+          google.script.run.withSuccessHandler(function (r) { showToast(r && r.success ? '다시 취급해요 · ' + h.name : '다시 취급 못 했어요: ' + ((r && r.message) || ''), 3000); try { ryCatLoad(true); } catch (e) {} }).withFailureHandler(function () { showToast('다시 취급 못 했어요 · 다시 눌러 주세요', 3000); }).unhideProduct(h.row, h.name, currentSelectedMember, true);
+        });
+      });
+    }
     function ryConfirm(o) { var p = RY_CF_P.then(function () { return ryConfirm_(o); }); RY_CF_P = p.catch(function () {}); return p; }
     function ryConfirm_(o) {
       if (typeof o === 'string') o = { title: o.split('\n')[0], items: o.split('\n').slice(1).filter(Boolean).map(function (x) { return { h: x }; }) };
