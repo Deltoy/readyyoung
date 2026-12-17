@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxr6gm0b">
+  <meta name="ry-build" content="mxr6m3d3">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -11787,6 +11787,30 @@ video {
       document.getElementById('npSheet').classList.remove('on');
       if (document.body.classList.contains('np-hi')) { document.body.classList.remove('np-hi'); setTimeout(function () { ryScanOpen('rcv'); setTimeout(function () { var m = document.getElementById('scanMsg'); if (RY_SCAN.mode === 'rcv' && m && !m.classList.contains('bad')) ryScanMsg('등록했으면 그 바코드를 다시 찍어 주세요 → [주문 없이 입고]', false); }, 1200); }, 300); }   /* 1122 바코드 바로 입고에서 연 새 상품 창 → 닫으면 다시 찍기 화면 */
     }
+    /* 1217 MJ '숨긴(판매종료·취급안함) 상품을 없는 줄 알고 또 등록' — 이름을 적는 동안 서버 검색으로 숨긴 같은 상품을 찾아 [다시 취급] */
+    var NP_HID_T = 0;
+    function npHidSoon() { clearTimeout(NP_HID_T); NP_HID_T = setTimeout(npHidChk, 700); }
+    function npHidChk() {
+      var q = document.getElementById('npName').value.trim(), k = q.replace(/\s+/g, '').toLowerCase(); if (k.length < 3 || typeof google === 'undefined' || !google.script) return;
+      google.script.run.withSuccessHandler(function (r) {
+        if (document.getElementById('npName').value.trim() !== q) return;
+        var L = (Array.isArray(r) ? r : []).filter(function (x) { var n = String(x.name || '').split('\n')[0].replace(/\s+/g, '').toLowerCase(); return x && x.rowNumber && !/\(합침\)/.test(x.name) && (isHiddenItem(x) || isEnded(x)) && (n === k || n.indexOf(k) !== -1 || k.indexOf(n) !== -1); })
+          .slice(0, 3).map(function (x) { return { rowNumber: x.rowNumber, name: String(x.name).split('\n')[0], kind: isHiddenItem(x) ? '취급안함 · 숨김' : '판매종료' }; });
+        npHidShow(L);
+      }).withFailureHandler(function () {}).searchCatalogItems(q);
+    }
+    function npHidShow(L) {
+      var h = document.getElementById('npNameH'); if (!h) return;
+      if (!L.length) { if (h.dataset.hid) { h.innerHTML = ''; delete h.dataset.hid; } return; }
+      h.dataset.hid = 1;
+      h.innerHTML = L.map(function (x) { return '<span class="np-bc-dup">이미 있는 상품이에요 (' + escapeHtml(x.kind) + '): ' + escapeHtml(x.name) + '</span> <button type="button" class="ry-bc-fix" data-r="' + x.rowNumber + '" data-n="' + escapeHtml(x.name) + '" onclick="npUnhide(this)">다시 취급</button>'; }).join('<br>');
+    }
+    function npUnhide(b) {
+      var row = parseInt(b.dataset.r, 10), nm = b.dataset.n; b.disabled = true; b.textContent = '✓ 다시 보여요';
+      showToast(nm + ' · 다시 취급해요 (검색·목록에 다시 나와요)', 3000); try { closeNewProduct(); } catch (e) {}
+      google.script.run.withSuccessHandler(function (r) { if (!r || r.success === false) { alert('다시 취급하지 못했어요: ' + ((r && r.message) || '')); return; } try { RY_CAT.t = 0; ryCatLoad(true); } catch (e) {} loadAllData(true, true, true); })
+        .withFailureHandler(function (e) { alert('다시 취급하지 못했어요: ' + (e && e.message || '')); }).unhideProduct(row, nm, currentSelectedMember || '', true);
+    }
     function saveNewProduct() {
       var name = document.getElementById('npName').value.trim();
       var err = document.getElementById('npErr');
@@ -11832,7 +11856,7 @@ video {
       google.script.run
         .withSuccessHandler(function (res) {
           npDone(); ryProgDone(npK, !!(res && res.success !== false), res && res.success !== false ? '등록했어요' : '등록 못 했어요');
-          if (!res || res.success === false) { reopen((res && res.message) ? res.message : '등록에 실패했어요.'); return; }
+          if (!res || res.success === false) { reopen((res && res.message) ? res.message : '등록에 실패했어요.'); if (res && res.duplicate && res.hidden) npHidShow([{ rowNumber: res.rowNumber, name: res.name, kind: res.hidden }]); return; }
           if (res.requested) ry25TrackRequest(res.rowNumber, res.name, parseInt(document.getElementById('npQty').value, 10) || 1);   /* 0925: 하단 요약 바 */
           closeNewProduct();
           if (res.requested) try { optimisticAddToReview(res.rowNumber, { name: res.name, imgUrl: (res.photo && res.photo.ok && res.photo.url) || '', boxUnit: snap.npBox || '', note: snap.npNote || '', category: res.category || '', uses: res.uses || [], sales15: snap.npSales15 || '-' }, parseInt(snap.npQty, 10) || 1, snap.npUnit === '박스' ? '박스' : '개'); } catch (eO) {}   /* 1103 목록 새로 받기(18초쯤) 전에 주문 검토에 바로 */
@@ -21936,7 +21960,7 @@ video {
   <div class="ava-head"><b>새 상품 등록</b><button type="button" onclick="closeNewProduct()">닫기</button></div>
   <div class="np-err" id="npErr"></div>
   <div class="np-field"><label for="npBc">바코드 (선택)</label><div class="np-bc-row"><input type="text" id="npBc" inputmode="numeric" maxlength="120" placeholder="예: 8806…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" onchange="npBcCheck(this.value)" onkeydown="if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); npBcCheck(this.value); }"><button type="button" class="np-bc-scan" onclick="ryScanOpen('np')">바코드 찍기</button></div><div class="np-bc-h" id="npBcH" role="status" aria-live="polite"></div></div>
-  <div class="np-field" id="npNameF"><label for="npName">상품명</label><input type="text" id="npName" placeholder="예: 락토핏 골드 100g"><div class="np-bc-h" id="npNameH"></div></div>
+  <div class="np-field" id="npNameF"><label for="npName">상품명</label><input type="text" id="npName" placeholder="예: 락토핏 골드 100g" oninput="npHidSoon()"><div class="np-bc-h" id="npNameH"></div></div>
   <div class="np-row">
     <div class="np-field"><label>1박스 입수 (선택)</label><input type="text" id="npBox" placeholder="예: 10개입"></div>
     <div class="np-field"><label>주문 수량</label><input type="number" id="npQty" inputmode="numeric" value="1"></div>
