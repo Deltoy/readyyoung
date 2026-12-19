@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxsbis0n">
+  <meta name="ry-build" content="mxu0qhyt">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -5249,7 +5249,7 @@ html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8
 <style>/* 1203 MJ '물류 파이프라인을 빼자' — 제목 줄(● 물류 파이프라인 ———) 숨김, 3칸 탭 버튼은 그대로 */
 html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #tabMenuBar>.ry25-seclabel{display:none!important}
 </style>
-<style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — ~/bin/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
+<style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — tools/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -7624,6 +7624,7 @@ video {
     /* 1021 MJ: 물류관리자 문준은 비밀번호(4자리) 넣어야 고를 수 있음 — 이 기기 기억 가능. 이 패치 전에 이미 문준이던 기기(MJ 폰·컴퓨터)는 그대로 통과
        ponytail: 화면 잠금일 뿐 (서버는 이름만 믿음) — 진짜 막아야 하면 서버에서 기기 토큰 확인 */
     const RY_ADMIN = '문준', PIN_H = 96545;
+    function ryBoss(m) { m = String((m === undefined ? currentSelectedMember : m) || '').trim(); return m === '문준' || m === '원재'; }   /* 1219 MJ 원재님 = 문준과 같은 화면 (서버 BOSS_ 와 같이) */
     function ryPinHash(v) { return String(v).split('').reduce(function (h, c) { return (h * 131 + c.charCodeAt(0)) % 1000003; }, 17); }
     function ryAdminOk() { try { return localStorage.getItem('ry_admin_ok') === '1'; } catch (e) { return false; } }
     function ryAdminInit(saved) { try { if (localStorage.getItem('ry_admin_v') !== '1') { if (saved === RY_ADMIN) localStorage.setItem('ry_admin_ok', '1'); localStorage.setItem('ry_admin_v', '1'); } } catch (e) {} }
@@ -7804,13 +7805,13 @@ video {
     var RY_PR = null, _prLoading = false;
     function ryPrKey(n) { return String(n || '').replace(/\s+/g, '').toLowerCase(); }
     function ryPrLoad() {
-      if (RY_PR || _prLoading || currentSelectedMember !== '문준' || typeof google === 'undefined' || !google.script) return;
+      if (RY_PR || _prLoading || !ryBoss() || typeof google === 'undefined' || !google.script) return;
       _prLoading = true;
-      google.script.run.withSuccessHandler(function (r) { _prLoading = false; if (r && r.success && currentSelectedMember === '문준') { RY_PR = r.map || {}; try { renderAllViews(); } catch (e) {} try { if (lastSearchResults && lastSearchResults.length && !document.getElementById('searchResultView').classList.contains('hidden')) ryRenderSearchSafe(lastSearchResults, RY_SR.q); } catch (e2) {} } })
+      google.script.run.withSuccessHandler(function (r) { _prLoading = false; if (r && r.success && ryBoss()) { RY_PR = r.map || {}; try { renderAllViews(); } catch (e) {} try { if (lastSearchResults && lastSearchResults.length && !document.getElementById('searchResultView').classList.contains('hidden')) ryRenderSearchSafe(lastSearchResults, RY_SR.q); } catch (e2) {} } })
         .withFailureHandler(function () { _prLoading = false; }).getPriceMap(currentSelectedMember);
     }
     function priceBtn(item) {
-      if (currentSelectedMember !== '문준' || !item || !item.name) return '';
+      if (!ryBoss() || !item || !item.name) return '';
       if (!RY_PR) { ryPrLoad(); return ''; }
       var p = RY_PR[ryPrKey(item.name)]; if (!p) return '';
       return ' <button type="button" class="ry-pr" data-k="' + escapeHtml(ryPrKey(item.name)) + '" onclick="event.stopPropagation(); prShow(this)" aria-label="사입가 · 판매가 보기" title="사입가 · 판매가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></button>';
@@ -8937,7 +8938,7 @@ video {
     function scYmd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
     function scAdd(ymd, n) { var p = ymd.split('-'); return scYmd(new Date(+p[0], +p[1] - 1, +p[2] + n)); }
     function scMd(ymd) { var p = ymd.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + '/' + (+p[2]) + '(' + SC_WD[d.getDay()] + ')'; }
-    function scAdm() { return String(currentSelectedMember || '').trim() === '문준'; }   // 1026 MJ '숫자 적는 건 나만 보이게'
+    function scAdm() { return ryBoss(); }   // 1026 MJ '숫자 적는 건 나만 보이게'
     function scBoss() { try { return typeof sdCanEdit === 'function' && sdCanEdit(); } catch (e) { return false; } }   /* 1109 MJ '목표는 관리약사와 물류관리자·팀장만' = 세트 담당 변경과 같은 규칙 (서버 sdCanEdit_) */
     function scWG(w, k) {   /* 1109 MJ '하루 목표 35로 바꿨는데 하루 25개씩' → 주 목표가 하루 목표와 안 맞으면(옛 값) 하루 목표 × 날 수 */
       var G = (w.goal && w.goal[k]) || 0, d = (w.day && w.day[k]) || 0, n = scDaysOf(w, k).length; return d && Math.round(G / n) !== d ? d * n : G;
@@ -10028,7 +10029,7 @@ video {
       var lb = document.getElementById('spSegLedger'); if (lb) lb.hidden = true;   /* 1106 MJ '박스 장부 탭 없어져도 괜찮아' */   // 1023 박스 장부는 문준만
     }
     function spRender() {
-      if (SP.view === 'ledger' && String(currentSelectedMember || '').trim() === '문준') {   /* 1023 MJ 박스 장부 (문준만) */
+      if (SP.view === 'ledger' && ryBoss()) {   /* 1023 MJ 박스 장부 (문준만) */
         document.getElementById('spSeg').hidden = false; document.getElementById('spNewBtn').hidden = true;
         document.getElementById('spBackBtn').textContent = '✕ 닫기'; document.getElementById('spTitle').textContent = '박스 장부';
         spSegSync(); return lgRender();
@@ -10173,7 +10174,7 @@ video {
     /* ── 1110 MJ '제작 세트 vs 팔린 세트 달력' (문준만) — 파란 막대 = 만든(getSetMade 달 합계 오전+오후) · 주황 = POS 세트 판매(getSalesDash 의 it.set)
        칸 색 = 판정: 만든/팔린 0.85~1.15 맞음 · 0.85 미만 부족 · 1.15 초과 많이 · 날짜를 누르면 세트별 (만든 − 팔린) 적은 순 ── */
     var CV = { ym: '', made: null, sales: null, sel: '', day: null, key: '' };
-    var CV_USERS = ['문준'];
+    var CV_USERS = ['문준', '원재'];
     function cvAllowed() { return CV_USERS.indexOf(String(currentSelectedMember || '').trim()) !== -1; }
     function cvShift(ym, n) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + ('0' + (m + 1)).slice(-2); }
     function cvVerdict(mk, sd) { if (!sd) return ''; var r = mk / sd; return r < 0.85 ? 'lo' : r > 1.15 ? 'hi' : 'ok'; }
@@ -10265,7 +10266,7 @@ video {
     function mdIsDuty(names) { var m = String(currentSelectedMember || '').trim(); return !!m && (names || []).some(function (k) { k = String(k || '').trim(); return k === m || (k.length > m.length && k.slice(-m.length) === m); }); }
     function mdPmDuty(d) { return !!(d && d.duty) && d.date === mdToday() && mdIsDuty(d.duty.pm) && !mdIsDuty(d.duty.am); }
     function mdLocked(date, slot) {
-      if (['문준', '물류관리자'].indexOf(currentSelectedMember) >= 0) return '';
+      if (['문준', '원재', '물류관리자'].indexOf(currentSelectedMember) >= 0) return '';
       if (date !== mdToday()) return '지난 날짜는 볼 수만 있어요 · 고칠 게 있으면 문준 님께';
       if (mdPmDuty(MD.data)) return slot === 'pm' ? '' : '오후 세트 담당이라 오후 칸에 적어요';
       var now = mdNowSlot(); return slot === now ? '' : now === 'pm' ? '오전 시간(오후 4시 30분 전)이 지나서 오전에는 더 못 적어요 · 오후에 적어 주세요' : '오후 세트는 오후 4시 30분부터 적을 수 있어요';
@@ -10326,7 +10327,7 @@ video {
     /* ── 1110 MJ '세트가 매대에 진열돼 있는데 어떤 세트가 부족한지 몰라 — 자동으로 알고 보고 만들게' — 🧺 지금 제작할 세트 (세트 상품 맨 위) + 🧮 매대 개수 세기
        서버 getSetShelf: 매대 추정 = 센 개수 + 그 뒤 만든 − 그 뒤 POS 판매 · 남은 예상 판매 = 4주 같은 요일 평균 × 남은 비율 · setShelfSave 누구나 ── */
     var SS = { data: null, busy: false, at: 0, err: 0, counting: false };
-    function ssAllowed() { return String(currentSelectedMember || '').trim() === '문준'; }   // 1110 MJ 먼저 확인 — 직원 모두에게 열 때는 이 조건만 빼면 됨
+    function ssAllowed() { return ryBoss(); }   // 1110 MJ 먼저 확인 — 직원 모두에게 열 때는 이 조건만 빼면 됨
     function ssLoad() {
       if (SS.busy) { SS.again = 1; return; } SS.busy = true; SS.again = 0;
       google.script.run.withSuccessHandler(function (r) { SS.busy = false; if (r && r.success) { SS.data = r; SS.at = Date.now(); SS.err = 0; } else SS.err = 1; ssPaint(); if (SS.again) ssLoad(); })
@@ -10560,7 +10561,7 @@ video {
         var g = '', gm = ''; for (var i = 1; i <= 9; i++) g += bxCell(String(i), i + '번');
         BX_M.forEach(function (i) { gm += bxCell('무지' + i, '무지 ' + i + '번'); });
         body.innerHTML = '<div id="bxTab" class="bx-tab">'
-          + '<details class="bx-card bx-count"' + (currentSelectedMember === PF_ADMIN ? '' : ' hidden') + '><summary><h3>📝 실제 개수로 고치기</h3><small>자동 계산(제작 세트·판매량·입고)이 틀릴 때만 · 문준</small></summary><p class="bx-done"></p><p class="bx-last" id="bxTabLast"></p>' + BX_GUIDE
+          + '<details class="bx-card bx-count"' + (ryBoss() ? '' : ' hidden') + '><summary><h3>📝 실제 개수로 고치기</h3><small>자동 계산(제작 세트·판매량·입고)이 틀릴 때만 · 문준</small></summary><p class="bx-done"></p><p class="bx-last" id="bxTabLast"></p>' + BX_GUIDE
           + '<div class="bx-grid">' + g + '</div>'
           + '<button type="button" class="bx-more" onclick="var g=document.getElementById(\'bxTabM\'); g.hidden=!g.hidden; this.textContent = g.hidden ? \'＋ 무지박스도 적기\' : \'－ 무지박스 접기\'">＋ 무지박스도 적기</button>'
           + '<div id="bxTabM" class="bx-grid" hidden>' + gm + '</div>'
@@ -10607,7 +10608,7 @@ video {
       }
       /* 1019 MJ: 번호마다 1박스 개수 — 입고 뒤 아침에 다시 세면 늘어난 만큼 자동으로 배우고, 물류관리자는 직접 고칠 수 있음 → 자동 발주 박스 수 계산 */
       function bxPerHtml(arr) {
-        var mgr = ['문준', '물류관리자'].indexOf(String(currentSelectedMember || '').trim()) >= 0, all = ((SP.box && SP.box.rows) || []).filter(function (r) { return /^\d+$/.test(r.box); });
+        var mgr = ['문준', '원재', '물류관리자'].indexOf(String(currentSelectedMember || '').trim()) >= 0, all = ((SP.box && SP.box.rows) || []).filter(function (r) { return /^\d+$/.test(r.box); });
         var known = all.filter(function (r) { return r.perBox; }).length;
         return '<details class="bx-fold bxv-per"><summary>📦 번호별 1박스 개수 <b>' + known + '/' + all.length + '</b> <span>펼쳐 보기</span></summary><div class="bxv-pw"><p>박스가 입고된 뒤 아침에 다시 세면 늘어난 만큼을 1박스 개수로 자동으로 기억해요. 이 숫자로 자동 발주를 ‘한 달 + 도착 3일’치 박스 수만큼 넣어요.</p>'
           + all.map(function (r) { return '<label class="bxv-pr"><b>' + escapeHtml(bxName(r.box)) + '</b>' + (mgr ? '<input type="number" inputmode="numeric" min="0" step="10" data-b="' + escapeHtml(r.box) + '" value="' + (r.perBox || '') + '" placeholder="모름">' : '<span>' + (r.perBox ? r.perBox.toLocaleString() + '개' : '모름') + '</span>') + (mgr ? '<span class="bxv-cf">가득 <input type="number" inputmode="numeric" min="1" max="10" data-full="' + escapeHtml(r.box) + '" value="' + (r.fullN || 1) + '" onchange="bxCfgSave({ box: this.dataset.full, full: parseInt(this.value, 10) })">박스 · 주문 기준 <input type="number" inputmode="numeric" min="1" step="10" data-at="' + escapeHtml(r.box) + '" value="' + (r.at0 || '') + '" placeholder="영업일 10일" onchange="bxCfgSave({ box: this.dataset.at, at: this.value.trim() ? parseInt(this.value, 10) : \'off\' })">개 이하' + (bxCustom(r.box) ? ' <button type="button" class="bxv-df" data-b="' + escapeHtml(r.box) + '" onclick="bxCfgSave({ box: this.dataset.b, at: null, full: null })">기본값으로</button>' : '') + '</span>' : '')
@@ -10623,7 +10624,7 @@ video {
     }
     /* 1016 MJ: '세트 N개'를 누르면 그 박스를 쓰는 세트를 한눈에 (사진 · 15일 판매 · 누르면 세트 상세) */
     /* ══ 1217 MJ '아크릴박스 기준 점선을 움직여서 임의로 기준 변경' · '5번은 2박스 1200개가 맥스, 다른 박스는 1박스 기준 게이지' — 서버 setAppCfg 에 저장 → 박스 색·자동 발주/거둠 바로 */
-    function bxMgr() { return ['문준', '물류관리자'].indexOf(String(currentSelectedMember || '').trim()) >= 0; }
+    function bxMgr() { return ['문준', '원재', '물류관리자'].indexOf(String(currentSelectedMember || '').trim()) >= 0; }
     function bxCut(r) { return r.at0 || Math.round((r.warnCal || 0) * (r.daily || 0)); }   // 점선 = 개수 기준, 없으면 영업일 10일치 개수
     function bxLineAt(r) { var F = r.perBox * (r.fullN || 1); return F ? Math.min(98, Math.max(1, Math.round(bxCut(r) / F * 1000) / 10)) : 33; }
     function bxCustom(k) { var c = SP.cfg; if (!c) { bxCfgLoad(); return false; } var a0 = (c.boxAt0 || {})[k], a = (c.boxAt || {})[k], f0 = (c.boxFull0 || {})[k] || 1, f = (c.boxFull || {})[k] || 1; return a !== a0 || f !== f0; }
@@ -12605,7 +12606,7 @@ video {
     }
 
     /* 0926 이름 뒤 직함 (이름 목록 · 위쪽 "OO 님" 자리) */
-    var MEMBER_TITLES = { '문준': '물류관리자', '순주': '팀장', '유현': '약사', '새희': '약사', '지수': '약사', '진성': '관리약사', '하은': '관리약사' };
+    var MEMBER_TITLES = { '문준': '물류관리자', '원재': '물류관리자', '순주': '팀장', '유현': '약사', '새희': '약사', '지수': '약사', '진성': '관리약사', '하은': '관리약사' };
     var SD_T0 = (function () { try { return JSON.parse(localStorage.getItem('ry_sd_t') || 'null') || {}; } catch (e) { return {}; } })();   // 1029 MJ '이름선택에 일본어가 안보여' — 근무표를 다 읽기 전(앱 열고 몇 초)에도 지난번 부서로 탭·직함
     function memberTitle(n) {   // 정해 둔 직함 먼저, 없으면 근무표의 팀(중국어 · 일본어). 앱 이름이 짧으면 근무표 이름 끝이 같은 사람 한 명일 때만
       if (!n) return ''; if (MEMBER_TITLES[n]) return MEMBER_TITLES[n];
@@ -12984,7 +12985,7 @@ video {
     var HIST_OPEN = {};
     function histToggle(head) { var d = head.dataset.date; if (!d) return; HIST_OPEN[d] = !HIST_OPEN[d]; try { renderAllViews(); } catch (e) {} var again = document.querySelector('.hist-date-head[data-date="' + d + '"]'); if (again) again.scrollIntoView({ block: 'nearest' }); }
     function renderAllViews() {
-      try { var _bm = String(currentSelectedMember || '').trim() !== '문준';   /* 1116 MJ '직원들 폰에서는 부외품 탭이 안 보이게 · 나만' */ ['bwQuick', 'bwEntry'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = _bm; }); } catch (eBq) {}   /* 1109 MJ '전체 물류앱에서 부외품으로도 전환' — 문준만 홈 버튼 줄에 */
+      try { var _bm = !ryBoss();   /* 1116 MJ '직원들 폰에서는 부외품 탭이 안 보이게 · 나만' */ ['bwQuick', 'bwEntry'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = _bm; }); } catch (eBq) {}   /* 1109 MJ '전체 물류앱에서 부외품으로도 전환' — 문준만 홈 버튼 줄에 */
       var aeQ = document.activeElement; if (aeQ && /^(m-)?in-qty-/.test(aeQ.id || '') && aeQ.value !== aeQ.defaultValue) { INB_RPEND = 1; return; }   // 1027 입고 수량 입력 중이면 나중에 (inbQtyBlur) · 1029 숫자를 안 고친 칸(방향키로 옮겨 온 칸)은 바로 그림 — 커서는 ryQty 가 지킴
       try { if (document.getElementById('invDim')) setTimeout(invLive, 0); if (RY_SCAN.mode === 'rcv') setTimeout(rcvDraw, 0); } catch (eIv) {}   // 1120 입고하기 창 열려 있으면 남은 줄 다시 (다른 사람이 받은 것 빠짐)
       try { var sn = document.getElementById('satNudge'); if (sn) sn.hidden = new Date(Date.now() + 9 * 3600000).getUTCDay() !== 6; } catch (eSn) {}   // 1001 토요일 안내
@@ -14979,7 +14980,7 @@ video {
     /* 1027 MJ '최종 입고완료를 한 번 누르면 대답이 없어서 두세 번 눌러야 묻는 창이 떠' — 근무 확인이 서버까지 2~6초(표시 없음)였음
        → 확인 중엔 '확인 중' 표시 · 그 사이 더 누른 건 한 번으로 · 입고대기 탭을 열 때 미리 확인(go 없이) */
     var DUTY_Q = {};
-    function dutyFree(me) { return me === '문준' || me === '물류관리자'; }   /* 1105 MJ '문준은 근무시간 확인할 필요 없어' — 서버 inboundDutyBlock_ 와 같은 면제 */
+    function dutyFree(me) { return ryBoss(me) || me === '물류관리자'; }   /* 1105 MJ '문준은 근무시간 확인할 필요 없어' — 서버 inboundDutyBlock_ 와 같은 면제 */
     function dutyGate(go) {
       var me = currentSelectedMember || ''; if (!go && !me) return;
       if (dutyFree(me)) { DUTY_OK[me] = Date.now(); return go && go(); }
@@ -15008,7 +15009,7 @@ video {
       google.script.run.withSuccessHandler(function (r) { if (r && r.success) { DUTY_OK[me] = Date.now(); alert('✅ 관리자가 근무 요청을 승인했어요\n\n오늘은 ' + me + ' 이름으로 입고할 수 있어요.'); return; } DUTY_ASK.t = setTimeout(dutyAskPoll, 30000); }).withFailureHandler(function () { DUTY_ASK.t = setTimeout(dutyAskPoll, 30000); }).inboundDutyCheck(me);
     }
     /* 관리자(문준·물류관리자) 화면 위 카드: 오늘 들어온 근무 요청 [승인]/[거절] · 1분마다 + 화면에 돌아올 때 */
-    function dtAdm() { var m = String(currentSelectedMember || '').trim(); return m === '문준' || m === '물류관리자' || (typeof sdCanEdit === 'function' && sdCanEdit()); }   /* 1112 MJ 관리약사 두 명·팀장·물류관리자에게 */
+    function dtAdm() { var m = String(currentSelectedMember || '').trim(); return ryBoss(m) || m === '물류관리자' || (typeof sdCanEdit === 'function' && sdCanEdit()); }   /* 1112 MJ 관리약사 두 명·팀장·물류관리자에게 */
     function dtPop() {
       var host = document.getElementById('ryTopPops'), el = document.getElementById('dtPop');
       if (!host || !dtAdm() || document.hidden || typeof google === 'undefined' || !google.script) { if (el && !dtAdm()) el.hidden = true; return; }
@@ -16075,7 +16076,7 @@ video {
        POS 상품별 통계 엑셀을 한 달씩 올림(문준·물류관리자) → 계절 배수 = 그 계절 한 달 평균 ÷ 1년 한 달 평균 · 1년 20개 이상 팔린 것만 ═══ */
     var MS = { data: null, loading: false, at: 0, season: null, busy: false, ym: '' };
     var MS_SEASONS = [['봄', [3, 4, 5]], ['여름', [6, 7, 8]], ['가을', [9, 10, 11]], ['겨울', [12, 1, 2]]];
-    function msAdmin() { return currentSelectedMember === PF_ADMIN || currentSelectedMember === '물류관리자'; }
+    function msAdmin() { return ryBoss() || currentSelectedMember === '물류관리자'; }
     function msLoad(force) {
       if (MS.loading || (!force && MS.data && Date.now() - MS.at < 600000)) { msRender(); return; }
       if (typeof google === 'undefined' || !google.script || !google.script.run) return;
@@ -16821,7 +16822,7 @@ video {
         return '<div class="rcv-r rcv-' + e.st + '"><i>' + (e.st === 'fail' ? '⚠' : '✓') + '</i><span>' + escapeHtml(e.nm.slice(0, 30)) + '</span>' + st + '</div>'; }).join('');
       if (RCV.view === 'photos') { var f = String(RCV.f || '').replace(/\s+/g, '').toLowerCase(), its = Object.keys(lv).map(function (k) { return lv[k]; }).filter(function (it) { return !f || String(it.name).replace(/\s+/g, '').toLowerCase().indexOf(f) >= 0; }).slice(0, 60);
         h += '<div class="rcv-box"><b>📋 바코드 없는 상품 · 눌러서 입고</b><input type="search" class="rcv-f" placeholder="이름으로 좁히기" value="' + escapeHtml(RCV.f || '') + '" oninput="RCV.f=this.value; var a=this; setTimeout(function(){ a.blur(); rcvDraw(); var n=document.querySelector(\'.rcv-f\'); if(n){n.focus(); n.setSelectionRange(n.value.length,n.value.length);} },0)"><div class="rcv-grid">' + its.map(function (it) { var im = invImgOf(it); return '<button type="button" onclick="rcvOne(' + it.rowNumber + ')">' + (im ? '<img src="' + escapeHtml(im) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<i class="inv-noimg">📦</i>') + '<span>' + escapeHtml(String(it.name).split('\n')[0]) + '</span><small>' + escapeHtml(String(it.targetQty || '') + (it.unit || '개')) + '</small></button>'; }).join('') + '</div></div>'; }
-      if (RCV.view === 'queue') h += '<div class="rcv-box"><b>❓ 확인 필요 ' + RCV.q.length + '개 · 같이 봐요</b>' + (RCV.q.length ? RCV.q.map(function (q) { return '<div class="rcv-qi">' + (q.photo ? '<img src="' + escapeHtml(q.photo) + '" alt="">' : '<i class="inv-noimg">❓</i>') + '<span><b>' + escapeHtml(q.code || '바코드 없음') + ' · ' + q.qty + '개</b><small>' + escapeHtml(q.t.slice(5) + ' ' + q.by) + '</small></span>' + (String(currentSelectedMember).trim() === '문준' || q.by === currentSelectedMember ? '<button type="button" onclick="rcvqDone(\'' + q.id + '\', \'처리\')">처리 끝</button><button type="button" onclick="rcvqDone(\'' + q.id + '\', \'반품\')">반품</button>' : '') + '</div>'; }).join('') + '<div class="inv-n">새 상품은 첫 화면 [+ 새 상품]에서 바코드를 넣어 등록하고 [처리 끝]</div>' : '<div class="inv-n">비어 있어요 👍</div>') + '</div>';
+      if (RCV.view === 'queue') h += '<div class="rcv-box"><b>❓ 확인 필요 ' + RCV.q.length + '개 · 같이 봐요</b>' + (RCV.q.length ? RCV.q.map(function (q) { return '<div class="rcv-qi">' + (q.photo ? '<img src="' + escapeHtml(q.photo) + '" alt="">' : '<i class="inv-noimg">❓</i>') + '<span><b>' + escapeHtml(q.code || '바코드 없음') + ' · ' + q.qty + '개</b><small>' + escapeHtml(q.t.slice(5) + ' ' + q.by) + '</small></span>' + (ryBoss() || q.by === currentSelectedMember ? '<button type="button" onclick="rcvqDone(\'' + q.id + '\', \'처리\')">처리 끝</button><button type="button" onclick="rcvqDone(\'' + q.id + '\', \'반품\')">반품</button>' : '') + '</div>'; }).join('') + '<div class="inv-n">새 상품은 첫 화면 [+ 새 상품]에서 바코드를 넣어 등록하고 [처리 끝]</div>' : '<div class="inv-n">비어 있어요 👍</div>') + '</div>';
       h += '<div class="rcv-2 rcv-foot"><button type="button" onclick="RCV.view = RCV.view === \'photos\' ? \'\' : \'photos\'; rcvDraw()">📋 바코드 없는 상품</button><button type="button" onclick="RCV.view = RCV.view === \'queue\' ? \'\' : \'queue\'; rcvqLoad(); rcvDraw()">❓ 확인 필요 <b class="' + (RCV.q.length ? 'dot' : '') + '">' + RCV.q.length + '</b></button><button type="button" onclick="rcvqPhoto(\'\')">📷 모르는 상품</button></div>';
       b.innerHTML = h;
     }
@@ -17251,7 +17252,7 @@ video {
        [✅ 등록] = 상품 만들기 + 받은 수량을 박스 입고와 같은 길로 바로 재고에 (서버 npqDo) · [기존 상품이에요] = 바코드 잇고 수량 · 처리할 때까지 안 사라짐
        같은 바코드 여러 박스 = 한 줄(합계) · 앱에 이미 있는 바코드(텔레그램으로 먼저 등록 등) = [수량만 넣기] · 맨 아래 📦 박스 바코드 미리 알려 주기 ═══ */
     var NPQ = { L: [], cat: {}, link: {}, dup: {}, busy: {}, teach: null };
-    function npqAdm() { var m = String(currentSelectedMember || '').trim(); return m === '문준' || m === '물류관리자'; }
+    function npqAdm() { var m = String(currentSelectedMember || '').trim(); return ryBoss(m) || m === '물류관리자'; }
     function npqJs(x) { return escapeHtml(JSON.stringify(String(x))); }
     function npqGroups() {
       var G = {}, out = [];
@@ -18381,7 +18382,7 @@ video {
     /* 1217 MJ '취급안함 제품이 입고되면 알람' — 입고한 사람에게 바로 · 물류관리자·문준은 [다시 취급] */
     function ryHiddenIn(list) {
       (list || []).forEach(function (h) {
-        var adm = ['문준', '물류관리자'].indexOf(currentSelectedMember) >= 0;
+        var adm = ['문준', '원재', '물류관리자'].indexOf(currentSelectedMember) >= 0;
         ryConfirm({ title: '⚠️ ' + h.why + ' 상품이 들어왔어요', icon: 'warn', items: [{ h: h.name + (h.qty ? ' ' + h.qty : ''), d: '반품할지, 다시 취급할지 물류관리자에게 알려 주세요' }], ok: adm ? '다시 취급' : '확인', cancel: '그대로 두기', alert: !adm }).then(function (y) {
           if (!y || !adm) return;
           google.script.run.withSuccessHandler(function (r) { showToast(r && r.success ? '다시 취급해요 · ' + h.name : '다시 취급 못 했어요: ' + ((r && r.message) || ''), 3000); try { ryCatLoad(true); } catch (e) {} }).withFailureHandler(function () { showToast('다시 취급 못 했어요 · 다시 눌러 주세요', 3000); }).unhideProduct(h.row, h.name, currentSelectedMember, true);
@@ -19365,9 +19366,9 @@ video {
 
     /* 자동 채우기 (문준만 · 서버에서도 막는다) */
     var PFA = { applied: [], review: [], seen: [], remaining: 0, running: false, sel: {}, dirty: false };
-    function pfSyncAdmin() { if (typeof scrSyncEntry === 'function') scrSyncEntry(); var b = document.getElementById('pfAutoEntry'); if (b) b.hidden = (currentSelectedMember !== PF_ADMIN); var s = document.getElementById('s15Entry'); if (s) s.hidden = (currentSelectedMember !== PF_ADMIN); var cf = document.getElementById('cfgEntry'); if (cf) cf.hidden = !bxMgr(); setTimeout(function () { try { s15Dot(); s15InfoLoad(false); } catch (e) {} }, 0); }
+    function pfSyncAdmin() { if (typeof scrSyncEntry === 'function') scrSyncEntry(); var b = document.getElementById('pfAutoEntry'); if (b) b.hidden = (!ryBoss()); var s = document.getElementById('s15Entry'); if (s) s.hidden = (!ryBoss()); var cf = document.getElementById('cfgEntry'); if (cf) cf.hidden = !bxMgr(); setTimeout(function () { try { s15Dot(); s15InfoLoad(false); } catch (e) {} }, 0); }
     function pfaOpen() {
-      if (currentSelectedMember !== PF_ADMIN) { showToast('사진 자동 채우기는 ' + PF_ADMIN + ' 프로필에서만 쓸 수 있어요'); return; }
+      if (!ryBoss()) { showToast('사진 자동 채우기는 ' + PF_ADMIN + ' 프로필에서만 쓸 수 있어요'); return; }
       document.getElementById('pfaDim').classList.add('on');
       document.getElementById('pfaSheet').classList.add('on');
       pfaRender();
@@ -19623,7 +19624,7 @@ video {
           : '<div class="lt-kpis" aria-busy="true">' + [0, 1, 2].map(function () { return '<div class="lt-card lt-sk"><i></i><i></i></div>'; }).join('') + '</div><div class="lt-card lt-sk tall"><i></i><i></i></div>';
         return;
       }
-      var d = RJA.data, t = d.totals || {}, admin = currentSelectedMember === PF_ADMIN;
+      var d = RJA.data, t = d.totals || {}, admin = ryBoss();
       if (!(parseInt(t.requests, 10) > 0)) { box.innerHTML = '<div class="lt-card lt-empty">' + RYI.searchcheck + '<b>요청 기록이 더 쌓이면 보여요</b><span>최근 ' + (parseInt(d.days, 10) || 90) + '일 요청 · 재고있음 기록이 아직 없어요.</span></div>'; return; }
       var over = d.overstock || [];
       var h = '<div class="lt-kpis three">'
@@ -19972,7 +19973,7 @@ video {
       document.head.appendChild(s);
     }
     function s15Open() {
-      if (currentSelectedMember !== PF_ADMIN) { showToast('15일 판매량 엑셀은 ' + PF_ADMIN + ' 프로필에서만 쓸 수 있어요'); return; }
+      if (!ryBoss()) { showToast('15일 판매량 엑셀은 ' + PF_ADMIN + ' 프로필에서만 쓸 수 있어요'); return; }
       try { if (RY_CAT) RY_CAT.t = 0; ryCatLoad(true); } catch (eCat) {}   /* 1102 옛 상품 목록(행 삭제 전 줄 번호)으로 맞추지 않게 열 때 새로 받기 */
       document.getElementById('s15Dim').classList.add('on');
       document.getElementById('s15Sheet').classList.add('on');
@@ -19985,7 +19986,7 @@ video {
       document.getElementById('s15Sheet').classList.remove('on');
     }
     function s15InfoLoad(force) {
-      if (currentSelectedMember !== PF_ADMIN || typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.getSales15Info !== 'function') return;
+      if (!ryBoss() || typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.getSales15Info !== 'function') return;
       if (S15.info && !force) return s15Dot();
       google.script.run.withSuccessHandler(function (r) { if (r && r.success) { S15.info = r; s15Dot(); if (!S15.groups.length) s15Render(); } }).withFailureHandler(function () {}).getSales15Info();
     }
@@ -20007,10 +20008,10 @@ video {
       if (!t.value) t.value = nx && nx.to < s15Ymd(today) ? nx.to : s15Ymd(today);
     }
     function s15Dot() {
-      var b = document.getElementById('s15Entry'), due = currentSelectedMember === PF_ADMIN && S15.info && (s15Days() == null || s15Days() >= 7);
-      var nx = S15.info && s15Next(S15.info.to); if (nx) due = currentSelectedMember === PF_ADMIN && nx.due;
-      var dm = s15DayMode() && S15.info && S15.info.to; if (dm) { due = currentSelectedMember === PF_ADMIN && S15.info.to < s15Yday(); nx = null; }   // 1026 하루치 모드: 어제 것이 안 올라왔으면 점
-      if (b) { b.hidden = currentSelectedMember !== PF_ADMIN; var sm = b.querySelector('small'); if (sm && S15.info) sm.textContent = dm ? '마지막 ~' + s15Md(S15.info.to) + ' · 매일 아침 어제 하루치' + (due ? ' 올릴 차례' : ' 올렸어요') : nx ? '마지막 ' + s15Md(S15.info.from) + '~' + s15Md(S15.info.to) + ' · 다음 ' + nx.label + ' 자료를 ' + nx.when : S15.info.last ? '마지막 ' + S15.info.last.slice(5).replace('-', '/') + (due ? ' · ' + s15Days() + '일 지났어요' : '') : '판매량 통계 엑셀로 한 번에'; b.classList.toggle('due', !!due); }
+      var b = document.getElementById('s15Entry'), due = ryBoss() && S15.info && (s15Days() == null || s15Days() >= 7);
+      var nx = S15.info && s15Next(S15.info.to); if (nx) due = ryBoss() && nx.due;
+      var dm = s15DayMode() && S15.info && S15.info.to; if (dm) { due = ryBoss() && S15.info.to < s15Yday(); nx = null; }   // 1026 하루치 모드: 어제 것이 안 올라왔으면 점
+      if (b) { b.hidden = !ryBoss(); var sm = b.querySelector('small'); if (sm && S15.info) sm.textContent = dm ? '마지막 ~' + s15Md(S15.info.to) + ' · 매일 아침 어제 하루치' + (due ? ' 올릴 차례' : ' 올렸어요') : nx ? '마지막 ' + s15Md(S15.info.from) + '~' + s15Md(S15.info.to) + ' · 다음 ' + nx.label + ' 자료를 ' + nx.when : S15.info.last ? '마지막 ' + S15.info.last.slice(5).replace('-', '/') + (due ? ' · ' + s15Days() + '일 지났어요' : '') : '판매량 통계 엑셀로 한 번에'; b.classList.toggle('due', !!due); }
       s15PeriodDefaults();
       var m = document.getElementById('toolMoreBtn'); if (m) m.classList.toggle('s15-due', !!due);
       /* 1002 사용자: 15일 판매량 엑셀은 도구 모음에서만 (퀵버튼 뺌) */
@@ -20748,7 +20749,7 @@ video {
       }).withFailureHandler(function () { NT_TRB = ''; var b = document.querySelector('#ntLang .nt-trw'); if (b) b.remove(); }).getNoticeTr(need, lg);
     }
     function ntCardHtml(n) {
-      var admin = currentSelectedMember === PF_ADMIN;
+      var admin = ryBoss();
       return '<article class="nt-card" data-nt="' + escapeHtml(n.id) + '">'
         + '<div class="nt-card-h"><span class="nt-tag t-' + (NT_TAGS.indexOf(n.tag) + 1) + '">' + escapeHtml(ntTagL(n.tag)) + '</span><span class="nt-date">' + escapeHtml(n.date) + '</span>'
         + (n.corrections && n.corrections.length ? '<span class="nt-cn">정정 ' + n.corrections.length + '</span>' : '')
@@ -20801,7 +20802,7 @@ video {
         + (mine ? '' : '<small class="ntr-hint">' + (me ? '참석 여부를 눌러 주세요 · 다시 누르면 취소' : '위에서 내 이름을 고르면 누를 수 있어요') + '</small>') + '</div>';
     }
     function ntCmtHtml(n) {
-      var cs = n.comments || [], me = ntMe(), admin = currentSelectedMember === PF_ADMIN, all = NT.cmtAll && NT.cmtAll[n.id], hid = all ? 0 : Math.max(0, cs.length - NT_CMT_SHOW);
+      var cs = n.comments || [], me = ntMe(), admin = ryBoss(), all = NT.cmtAll && NT.cmtAll[n.id], hid = all ? 0 : Math.max(0, cs.length - NT_CMT_SHOW);
       var id = escapeHtml(n.id);
       return '<div class="ntc"><div class="ntc-h">' + NT_ICON_CMT + '댓글 <b>' + cs.length + '</b></div>'
         + (hid ? '<button type="button" class="ntc-more" data-id="' + id + '" onclick="NT.cmtAll = NT.cmtAll || {}; NT.cmtAll[this.dataset.id] = 1; ntRedraw(this.dataset.id)">이전 댓글 ' + hid + '개 더 보기</button>' : '')
@@ -20954,14 +20955,14 @@ video {
       showToast('“' + name + '” 검색했어요', 1500);
     }
     function ntDelete(id) {
-      if (currentSelectedMember !== PF_ADMIN) return;
+      if (!ryBoss()) return;
       if (!ryAsk('이 공지를 지울까요? (정정도 함께 지워져요)', function () { ntDelete(id); }, { danger: true, ok: '지우기' })) return;   // 1103 앱 확인창
       google.script.run.withSuccessHandler(function (res) { if (!res || !res.success) { alert('지우지 못했어요: ' + ((res && res.message) || '')); return; } showToast('공지를 지웠어요'); ntLoad(); })
         .withFailureHandler(function (e) { alert('지우기 오류: ' + (e && e.message ? e.message : e)); }).deleteNotice(id, currentSelectedMember);
     }
     /* 1013 MJ: 고치기 = 제목 · 내용 · 사진(추가·빼기) · 태그 · 날짜 (전엔 제목만 prompt) — 서버 updateNotice 가 원래 다 받음 */
     function ntEditTitle(id) {
-      if (currentSelectedMember !== PF_ADMIN) return;
+      if (!ryBoss()) return;
       var n = ntFind(id); if (!n) return;
       NT.editId = id; NT.phMode = 'edit'; NT.ephotos = (n.photos || []).map(function (u) { return { url: u }; });
       document.getElementById('ntETag').value = NT_TAGS.indexOf(n.tag) !== -1 ? n.tag : '공지';
@@ -21097,7 +21098,7 @@ video {
     }
     /* 1001 사용자: 도구 메뉴와 분석·기록이 겹침 → 한 패널로 통합(정의 한 줄씩). 옛 드롭다운은 숨긴 채 두어 관리자 표시 플래그만 쓴다 */
     function ryLaunchGroups() {
-      var k = ryLaunchKpis(), isAdmin = (typeof PF_ADMIN !== 'undefined') && currentSelectedMember === PF_ADMIN;
+      var k = ryLaunchKpis(), isAdmin = (typeof PF_ADMIN !== 'undefined') && ryBoss();
       var scr = document.getElementById('scrEntry'), scrN = (document.getElementById('scrCnt') || {}).textContent || '', s15 = document.getElementById('s15Entry');
       var mo = (typeof RY_CAT !== 'undefined' && RY_CAT && RY_CAT.items) ? '15일 판매 많은데 주문 안 한 상품' : '15일 판매 많은데 주문 안 한 상품';
       return [
@@ -21138,7 +21139,7 @@ video {
       ];
     }
     function tlTools() {
-      var k = ryLaunchKpis(), isAdmin = (typeof PF_ADMIN !== 'undefined') && currentSelectedMember === PF_ADMIN;
+      var k = ryLaunchKpis(), isAdmin = (typeof PF_ADMIN !== 'undefined') && ryBoss();
       var scr = document.getElementById('scrEntry'), scrN = parseInt((document.getElementById('scrCnt') || {}).textContent || '', 10) || 0, s15 = document.getElementById('s15Entry');
       var sc = (cachedStockCheckItems || []).length, rg = (typeof rfGroups === 'function' && RF.data) ? rfGroups() : null, rNow = rg ? rg.now.length : 0;
       var stN = (typeof ST !== 'undefined' && ST.data && ST.data.items) ? ST.data.items.filter(function (x) { return x.status !== '처리 중'; }).length : 0;
@@ -21229,7 +21230,7 @@ video {
        ② 판매: 서버 getSalesDash = 매일 아침 POS 에서 들어오는 날짜별 판매(_하루판매_) · 앞 기간과 비교 (어제는 지난주 같은 요일)
        ③ 판매 순위: 상품마다 주문 상태(지금 주문·주문 검토·발주 확정·입고 대기) → 보고 바로 판단 · 검수 3팀(디자인·쓸모·QA) 반영 ══ */
     var DSH = { preset: 15, from: '', to: '', data: null, loading: false, err: '', sort: 'q', metric: 'q', cat: '', q: '', open: '', more: 30, links: null, pm: null, pmN: 0, ms: null, msOpen: '', missed: null, pick: -1 };
-    var DSH_USERS = ['문준'];   // 1029 MJ '일단 나만' (서버 MS_USERS_ 와 같이)
+    var DSH_USERS = ['문준', '원재'];   // 1029 MJ '일단 나만' (서버 MS_USERS_ 와 같이)
     function dshAllowed() { return DSH_USERS.indexOf(currentSelectedMember || '') !== -1; }
     function dshYmd(ms) { return new Date(ms + 9 * 3600e3).toISOString().slice(0, 10); }
     function dshToday() { return dshYmd(Date.now()); }
@@ -23910,7 +23911,7 @@ function eduPhoto(c) {
 function eduImg(c, cls) { var u = eduPhoto(c); return u ? '<img class="' + cls + '" src="' + eduE(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; }
 function eduFind(id) { return eduCards().filter(function (c) { return c.id === id; })[0] || null; }
 function eduMe() { return typeof currentSelectedMember !== 'undefined' && currentSelectedMember && currentSelectedMember !== '미선택' ? currentSelectedMember : ''; }
-function eduCanEdit() { var m = eduMe(); return m === '문준' || m === '물류관리자' || (typeof memberTitle === 'function' && !!m && memberTitle(m) === '물류관리자'); }
+function eduCanEdit() { var m = eduMe(); return ryBoss(m) || m === '물류관리자' || (typeof memberTitle === 'function' && !!m && memberTitle(m) === '물류관리자'); }
 /* 1007 AI 초안: 모두에게 보이고 'AI 초안' 표시 · 직원은 이상한 점 알리기 · 관리자는 신고 보고 확인 완료/고치기/지우기 */
 function eduIsDraft(x) { return !!(x && x.status === 'draft'); }
 /* 처음 연 기기는 이름이 '문준'으로 기본 설정돼 있어서, 초안 확인 · 신고는 이 기기에서 이름을 직접 고른 경우만 (저장된 이름 = 지금 이름) */
@@ -25268,7 +25269,7 @@ html:not(#q):not(#w):not(#e) body:not(#r) #dvGate .dv-link{width:100%;min-height
   if (!host || !window.MutationObserver) return;
   var sync = function () {
     if (true) { host.classList.remove('force'); return; }   // 1023 MJ '일하는데 숙지사항·공지가 계속 떠서 일을 못 해 — 강제 창은 일단 보류' (켜려면 이 줄 지우기)
-    if (String((typeof currentSelectedMember !== 'undefined' && currentSelectedMember) || '').trim() === '문준') { host.classList.remove('force'); return; }   // 1023 MJ '나는 알림은 띄우되 강제 안 해도 돼' — 예전처럼 위에 작게 · × 로 닫기
+    if (String((typeof currentSelectedMember !== 'undefined' && currentSelectedMember) || '').trim() === '문준' || ryBoss()) { host.classList.remove('force'); return; }   // 1023 MJ '나는 알림은 띄우되 강제 안 해도 돼' — 예전처럼 위에 작게 · × 로 닫기
     host.classList.toggle('force', F.some(function (id) { var e = document.getElementById(id); return e && !e.hidden && e.style.display !== 'none'; }));
   };
   new MutationObserver(sync).observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'style'] });
@@ -25376,7 +25377,7 @@ function rlShut(fromPop) { if (!RL.open) return; RL.open = ''; rlRender(); if (!
 function rlMembers() { return (typeof sharedMemberList !== 'undefined' && sharedMemberList ? sharedMemberList : []).filter(function (n) { return n && n !== '관리약사' && n !== '미선택'; }); }
 function rlCardHtml(r) {
   var me = rlMe(), read = (r.reads || []).indexOf(me) !== -1, mem = rlMembers(), done = mem.filter(function (n) { return (r.reads || []).indexOf(n) !== -1; }), not = mem.filter(function (n) { return (r.reads || []).indexOf(n) === -1; });
-  var can = me && (me === r.author || me === '문준'), id = escapeHtml(r.id), ph = rlPhs(r), tx = rlTx(r);
+  var can = me && (me === r.author || ryBoss(me)), id = escapeHtml(r.id), ph = rlPhs(r), tx = rlTx(r);
   var vids = ph.filter(function (p) { return p.v; }); ph = ph.filter(function (p) { return !p.v; });   /* 1024 사용법 영상 — 글 맨 위에서 바로 재생 */
   return '<article class="rl-card' + (!read && !r.archived ? ' new' : '') + (RL.hit === r.id ? ' rl-hit' : '') + '" data-rl="' + id + '">'
     + '<div class="rl-h"><span class="rl-t">' + escapeHtml(rlW(r.topic)) + '</span>' + (!read && !r.archived ? '<span class="rl-new">' + rlW('새 규칙') + '</span>' : '') + (r.archived ? '<span class="rl-arch">보관</span>' : '') + '<span class="rl-meta">' + escapeHtml(r.author) + ' · ' + escapeHtml(String(r.updatedAt).slice(5, 10).replace('.', '/')) + (r.updatedAt !== r.createdAt ? ' 고침' : '') + '</span><button type="button" class="rl-share" data-id="' + id + '" onclick="rlShare(this.dataset.id)" aria-label="' + escapeHtml(rlW('공유') + ' · ' + tx.title) + '"><span aria-hidden="true">🔗</span> ' + rlW('공유') + '</button></div>'
