@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxu1hrh5">
+  <meta name="ry-build" content="mxu27luh">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -7915,7 +7915,10 @@ video {
       var inQty = iv ? (iv.bx ? iv.q : boxQ(iv.q)) : (it.unit === '박스' && bu ? oq * bu : oq), src = iv ? '명세서' : '주문 수량';
       var est, how, baseD, rowBase = false, use = { n: 0 };
       if (cnt && (inbD == null || cntD >= inbD)) { est = cnt.n; how = cnt.d.slice(5) + '에 ' + cnt.by + '님이 센 ' + cnt.n + '개'; baseD = cntD; }
-      else if (inbD != null && inQty > 0) { rowBase = true; var carry = cnt ? clip(cnt.n - sold(cntD, inbD), cntD, inbD) : 0; est = carry + inQty; how = String(it.inboundDate).slice(5, 10) + ' 입고 ' + inQty + '개(' + src + ')' + (carry ? ' + 그때 남은 약 ' + Math.round(carry) + '개' : ''); baseD = inbD; }
+      else if (inbD != null && inQty > 0) { rowBase = true; var carry = 0; { var c0 = cnt ? cnt.n : 0, t0 = cnt ? cntD : -Infinity;   /* 1219 MJ '리쥬비넥스 그 전 재고가 있었을 텐데 입고된 수량만 나와' — 센 날과 이번 입고 사이에 들어온 입고(11/24 120개 등)가 빠져 있었음 → 그 사이 입고도 날짜 순으로 더함 (센 개수 없으면 0에서) */
+        ivk.filter(function (x) { var d = stkDay(x.d); return x.q > 0 && d != null && d > t0 && d < inbD && !(iv && x === iv); }).sort(function (p, q) { return stkDay(p.d) - stkDay(q.d); })
+          .forEach(function (x) { var d = stkDay(x.d); c0 = (t0 === -Infinity ? c0 : clip(c0 - sold(t0, d), t0, d)) + (x.bx ? x.q : boxQ(x.q)); t0 = d; });
+        carry = t0 === -Infinity ? 0 : clip(c0 - sold(t0, inbD), t0, inbD); } est = carry + inQty; how = String(it.inboundDate).slice(5, 10) + ' 입고 ' + inQty + '개(' + src + ')' + (carry ? ' + 그때 남은 약 ' + Math.round(carry) + '개' : ''); baseD = inbD; }
       else { var first = ivk.filter(function (x) { return x.q > 0; }).slice(-1)[0]; if (!first) return null; baseD = stkDay(first.d) - 0.5; est = 0; how = first.log ? '입고 기록으로만 (센 개수 없음)' : '주문 없이 명세서로 들어온 것만'; }   // 주문 없이 명세서로만 들어온 상품
       /* 1020 주문 안 했는데 명세서로 들어온 것 (입고일 뒤에 추가로 들어온 수량) · 1023 날짜 순으로 — 재고는 0 밑으로 안 내려감 (전엔 −90 + 300 = 210 처럼 모자란 만큼 새 입고에서 빠졌음) */
       var t = baseD;
