@@ -355,10 +355,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
   var TOK = (location.hash.match(/[#&]t=([A-Za-z0-9]{24,64})/) || [])[1] || '';
   try { if (TOK) localStorage.setItem('bw_t', TOK); else TOK = localStorage.getItem('bw_t') || ''; } catch (e) {}
   /* 1109 MJ '컴퓨터에서도 보게' — 사장님 링크가 없는 기기라도 물류앱을 '문준'으로 쓰는 기기면 앱 암호로 '관리자 보기'(읽기 전용, 기기 자리 안 씀) */
-  var MJK = ''; try { if (localStorage.getItem('s_selected_member') === '문준') MJK = localStorage.getItem('ry_pages_k') || ''; } catch (e) {}   /* 1109 MJ 기기 = 납품 내역 [취소] (앱 암호로 bwCancelAdmin) */
-  var ADM = ''; try { if (!TOK && localStorage.getItem('s_selected_member') === '문준') ADM = localStorage.getItem('ry_pages_k') || ''; } catch (e) {}
+  var MJK = ''; try { if (['문준', '원재'].indexOf(localStorage.getItem('s_selected_member')) >= 0) MJK = localStorage.getItem('ry_pages_k') || ''; } catch (e) {}   /* 1109 MJ 기기 = 납품 내역 [취소] (앱 암호로 bwCancelAdmin) */
+  var ADM = ''; try { if (!TOK && ['문준', '원재'].indexOf(localStorage.getItem('s_selected_member')) >= 0) ADM = localStorage.getItem('ry_pages_k') || ''; } catch (e) {}
   if (ADM) document.documentElement.classList.add('bw-adm');
-  try { var _me = localStorage.getItem('s_selected_member') || ''; if (_me === '문준') {   /* 1109 MJ '전환은 나만 · 사장님은 못 하게' */ var _tm = document.getElementById('toMain'); _tm.hidden = false; _tm.href = './?me=' + encodeURIComponent(_me); document.getElementById('tutBtn').textContent = '?'; } } catch (e) {}
+  try { var _me = localStorage.getItem('s_selected_member') || ''; if (_me === '문준' || _me === '원재') {   /* 1219 MJ 원재님도 같은 화면 */   /* 1109 MJ '전환은 나만 · 사장님은 못 하게' */ var _tm = document.getElementById('toMain'); _tm.hidden = false; _tm.href = './?me=' + encodeURIComponent(_me); document.getElementById('tutBtn').textContent = '?'; } } catch (e) {}
   /* 1109b 기기 번호 (서버가 승인한 폰만) — 이 폰에서 처음 한 번 만들고 계속 씀 */
   var DEV = ''; try { DEV = localStorage.getItem('bw_dev') || ''; } catch (e) {}
   if (!/^[0-9a-f]{32}$/.test(DEV)) {
