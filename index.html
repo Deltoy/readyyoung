@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxu3rcgk">
+  <meta name="ry-build" content="mxu6ee55">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -7876,7 +7876,7 @@ video {
     /* 1124 MJ '파마티크 홍삼 팩 84개 입고됐는데 예상 재고 0 → 126개 자동 주문' — 다시 주문하면(자동 발주·재주문) 지난 입고가 입고내역(_입고기록_)으로 옮겨지고 줄의 입고일은 지워짐
        → 명세서 연결(RY_IVL)이 없는 입고는 예상 재고에서 사라졌음. 입고내역 보관 줄도 입고로 셈 (같은 날·같은 수량 명세서 연결과는 한 번만) · 최근 6개 (RY_IVL 과 같게) */
     var _stkLogIdx = null, _stkLogSrc = null;
-    var STK_LOG_FROM = Date.UTC(2026, 10, 24) / 864e5;   // 1124 MJ '예전 입고내역은 지금 재고랑 안 맞을 수 있어 — 넣지 마' → 입고내역 줄은 11/24 입고부터만 셈 (그 전 것은 예전처럼 명세서 연결만)
+    var STK_LOG_FROM = Date.UTC(2026, 10, 4) / 864e5;   /* 1219 MJ '예상 재고가 입고 수량으로 바뀌어 — 기존 재고 + 입고' → 11/24 → 11/4(POS 하루 판매 자료 시작일)로 당김: 핑크 콜라겐 11/18 33개가 빠지던 것. 판매는 하루 자료로 빼서 예전 기록이 남아도 0 밑으로 안 감 */   // 1124 MJ '예전 입고내역은 지금 재고랑 안 맞을 수 있어 — 넣지 마' → 입고내역 줄은 11/24 입고부터만 셈 (그 전 것은 예전처럼 명세서 연결만)
     function stkIns(k, it, inbD) {
       if (_stkLogSrc !== cachedHistoryItems) { _stkLogSrc = cachedHistoryItems; _stkLogIdx = {}; (cachedHistoryItems || []).forEach(function (h) { if (h && h.isLog && h.name) { var hk = ryPrKey(String(h.name).split('\n')[0]); (_stkLogIdx[hk] = _stkLogIdx[hk] || []).push(h); } }); }
       /* 1124b MJ '골드팩 오늘 42 + 84(성수) + 84(아이나) 다 따로 들어온 거' — 같은 날 입고도 기록마다 따로 셈. 같은 입고가 두 곳에 남은 것만 한 번:
@@ -7936,7 +7936,7 @@ video {
     }
     /* 1023 MJ '84개 입고됐다는데 예상 재고가 왜 달라' — 입고내역 줄(그날 입고만 보고 계산)과 상품 목록(전체 기록)이 다른 숫자를 냈음 → 어디서든 같은 상품 = 같은 숫자 (상품 목록 기준) */
     var _stkCM = null, _stkCMs = null;
-    function stkCatItem(it) { var a = RY_CAT && RY_CAT.items; if (!a || !it) return it; if (_stkCMs !== a) { _stkCMs = a; _stkCM = {}; a.forEach(function (x) { _stkCM[x.name] = x; }); } return _stkCM[it.name] || it; }
+    function stkCatItem(it) { var a = RY_CAT && RY_CAT.items; if (!a || !it) return it; if (_stkCMs !== a) { _stkCMs = a; _stkCM = {}; a.forEach(function (x) { _stkCM[x.name] = x; }); } var c = _stkCM[it.name]; if (!c) return it; return !it.isLog && (stkDay(it.inboundDate) || 0) > (stkDay(c.inboundDate) || 0) ? it : c; }   /* 1219 MJ '입고된 수량만큼 안 늘어' — 상품 목록(RY_CAT)이 방금 입고 전 것이면 이 줄(새 입고일)을 씀 (컷팅 젤리 17:43 입고 → 예상 재고 7 그대로) */
     function stkN(n) { return n < 0 ? '−' + (-n) : String(n); }
     /* 1107 MJ '상품이 구글·네이버에서 얼마나 검색되는지 · 네이버는 네이버 로고, 구글은 구글 로고' — 맥 수집기(~/bin/searchvol) 매일 07:45 → getSearchVol
        네이버 = 최근 30일 검색수 + 데이터랩 최근 7일÷그전 28일 · 구글 = 전 세계 영어 검색어(구글 자동완성에서 고른 실제 검색어) 트렌드 같은 비율. 1.3배↑ 빨강 */
