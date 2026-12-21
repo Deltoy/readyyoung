@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxu6ee55">
+  <meta name="ry-build" content="mxwkis70">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -5249,7 +5249,7 @@ html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8
 <style>/* 1203 MJ '물류 파이프라인을 빼자' — 제목 줄(● 물류 파이프라인 ———) 숨김, 3칸 탭 버튼은 그대로 */
 html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #tabMenuBar>.ry25-seclabel{display:none!important}
 </style>
-<style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — tools/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
+<style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — ~/bin/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -6895,7 +6895,7 @@ video {
         <button type="button" class="ry-ghost ry-quick" onclick="openSetPage(); spShow('sets')" title="세트 상품 · 박스 재고 · 오늘 제작 세트 기록"><span class="qi">🎁</span><span class="ql">세트 상품</span><i id="bxDot" class="bx-today" hidden>박스 아직</i></button>
         <button type="button" class="ry-ghost ry-quick" id="scQuick" onclick="slOpen()" title="주 목표 · 판매 달력 · 행사 효과"><span class="qi">📊</span><span class="ql">판매 목표</span><i id="scQuickN"></i></button>
         <a class="ry-ghost ry-quick" id="bwQuick" href="https://deltoy.github.io/readyyoung/bw.html" title="부외품 사장님 화면" hidden><span class="qi">🧺</span><span class="ql">부외품</span></a>
-        <button type="button" id="rosterQuick" class="ry-ghost ry-quick" onclick="window.open('https://pallang-0258.github.io/seongsu/viewer.html', '_blank', 'noopener')" title="근무표를 새 창으로 열기"><span class="qi">🗓️</span><span class="ql">근무표</span></button>
+        <button type="button" id="rosterQuick" class="ry-ghost ry-quick" onclick="sdOpenWeek()" title="세트·인플루언서 담당 · 근무표 (1221)"><span class="qi">🗓️</span><span class="ql">근무표</span></button>
         <!-- 1126 MJ '직원들도 잘 안 보는 것 같다' → 뷰티 브리핑 퀵메뉴 뺌 (되돌리려면 이 줄 복구) -->
         <button type="button" class="ry-ghost ry-quick" onclick="eduOpen()" title="제품 교육 자료"><span class="qi">🎓</span><span class="ql">교육 자료실</span><i id="eduDot" class="mb-dot edu-qdot" hidden aria-label="새 교육 자료"></i></button>
         <button type="button" id="qmMore" class="ry-ghost" onclick="var t=this.parentNode;t.classList.toggle('qm-open');this.setAttribute('aria-expanded',t.classList.contains('qm-open'))" aria-expanded="false" title="다른 메뉴 펼치기"><span class="qi">⋯</span><span class="ql">더보기</span></button>
@@ -6926,7 +6926,8 @@ video {
       </div>
 
     <!-- 0925: 오늘 세트 · 인플루언서 담당 (근무표 앱에서 자동 배정) -->
-    <section id="sdCard" class="sd-card" data-open="0" aria-label="오늘 세트·인플루언서 담당">
+    <!-- 1221 MJ '오늘 세트 인플루언서 담당 이부분만 지워줘, 근무표에서 보면 될 거 같아' → 첫 화면에선 숨김, 근무표 버튼이 이 담당표(sdSheet)를 엶. 되살리기: style 속성 빼기 -->
+    <section id="sdCard" class="sd-card" data-open="0" aria-label="오늘 세트·인플루언서 담당" style="display:none!important">
       <div class="sd-bar" onclick="sdToggle()">
         <span class="sd-ic"><svg class="ry-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <b class="sd-bt"><span class="sd-bt-s">세트 담당</span><span class="sd-bt-l">오늘 세트·인플루언서 담당</span></b>
@@ -21962,7 +21963,7 @@ video {
 
 <div class="ava-dim" id="sdDim" onclick="sdCloseWeek()"></div>
 <div class="ava-sheet sd-sheet" id="sdSheet" role="dialog" aria-label="세트·인플루언서 담당 이번 주 · 다음 주">
-  <div class="ava-head"><b class="ry-info-title">세트·인플루언서 담당</b><button type="button" onclick="sdCloseWeek()">닫기</button></div>
+  <div class="ava-head"><b class="ry-info-title">세트·인플루언서 담당</b><button type="button" onclick="window.open('https://pallang-0258.github.io/seongsu/viewer.html', '_blank', 'noopener')">전체 근무표</button><button type="button" onclick="sdCloseWeek()">닫기</button></div>
   <div id="sdBody" class="sd-body"></div>
 </div>
 <div class="ava-dim" id="sdPkDim" onclick="sdPkClose()"></div>
