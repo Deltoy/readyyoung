@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta name="ry-build" content="mxwl9rkm">
+  <meta name="ry-build" content="mxwlbycm">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -20921,7 +20921,7 @@ video {
       var RV = /^🎉 구글 리뷰 칭찬/, yd = new Date(Date.now() + 9 * 3600000 - 864e5).toISOString().slice(0, 10), seen = {};
       var L = [NT.latest].concat(NT.recent || []).filter(function (n) { if (!n || seen[n.id] || !RV.test(n.title) || String(n.date) < yd) return false; seen[n.id] = 1; return true; });
       /* 1115 MJ '입사 1주년·2주년 축하 · 신입 오면 환영' — 서버 cel(오늘 기념일·입사 7일 안)을 같은 줄에 먼저 */
-      L = ((NT.data && NT.data.cel) || []).map(function (c) { return { id: 'cel_' + c.k + c.name, cel: c }; }).concat(L);
+      L = ((NT.data && NT.data.cel) || []).map(function (c) { return { id: 'cel_' + c.k + c.name, cel: c }; });   /* 1221 MJ '구글리뷰 나오는 것도 없어도 될 거 같아' → 첫 화면 줄에서 리뷰 칭찬 뺌(축하·환영만). 되살리기: 끝에 .concat(L) */
       b.hidden = !L.length; b.classList.toggle('rv', !!L.length);
       if (!L.length) { clearInterval(NT.rvT); NT.rvT = 0; NT.rvSig = ''; return; }
       var sig = L.map(function (n) { return n.id; }).join(','); if (NT.rvT && NT.rvSig === sig) return;   // 같은 목록이면 돌리던 것 그대로
