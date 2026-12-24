@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my1jge2e">
+  <meta name="ry-build" content="my1om900">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -26021,7 +26021,19 @@ function rlOpen(mode) {
   RL.topic = (mode === 'new' || (!mode && rlUnread().length)) ? '__new' : (RL.topic === '__arch' ? '' : RL.topic);
   RL.open = '';
   rlRender(); rlLoad();
-  try { history.pushState({ rl: 1 }, ''); } catch (e) {}
+  /* 1224 메뉴 숙지사항 이동 버그: 모바일 ☰ 전체 화면 메뉴는 뒤로가기용 기록 한 칸({ry:n} · 'hmenu')을 쌓아 둔다.
+     그 메뉴에서 숙지사항을 누르면 메뉴가 닫히며 rySync 가 그 칸을 되감고(history.go -1), 그 popstate 가
+     방금 연 숙지사항까지 닫아 버렸다. 메뉴가 맨 위 층일 때는 새 칸을 쌓지 않고, 메뉴가 쓰던 그 기록 칸을
+     숙지사항 기록({rl:1})으로 바꿔 물려받는다 (메뉴가 없을 때는 지금까지처럼 새 칸을 쌓는다). */
+  var tookMenu = false;
+  try {
+    var mp = document.getElementById('hdrMenuPanel'), N = typeof RY_NAV !== 'undefined' ? RY_NAV : null;
+    if (N && mp && !mp.hidden && window.matchMedia('(max-width: 768px)').matches && typeof ryLayers === 'function') {
+      var L = ryLayers();
+      if (L.length && L[L.length - 1] === 'hmenu') { history.replaceState({ rl: 1 }, ''); N.pushed = L.length - 1; tookMenu = true; }
+    }
+  } catch (e) {}
+  if (!tookMenu) { try { history.pushState({ rl: 1 }, ''); } catch (e) {} }
 }
 function rlClose(fromPop) {
   var v = document.getElementById('rlView'); if (v.hidden) return;
