@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my1om900">
+  <meta name="ry-build" content="my26t6lj">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -28310,5 +28310,538 @@ html.ry-skin.ry-blue.ry-line:not(#p10a1):not(#p10a2):not(#p10a3):not(#p10a4):not
   html.ry-skin.ry-blue.ry-line:not(#p10a1):not(#p10a2):not(#p10a3):not(#p10a4):not(#p10a5):not(#p10a6):not(#p10a7):not(#p10a8):not(#p10a9):not(#p10a10):not(#p10a11):not(#p10a12):not(#p10a13):not(#p10a14):not(#p10a15):not(#p10a16):not(#p10a17):not(#p10a18) body:not(#p10b1):not(#p10b2):not(#p10b3):not(#p10b4):not(#p10b5):not(#p10b6):not(#p10b7):not(#p10b8):not(#p10b9):not(#p10b10):not(#p10b11):not(#p10b12):not(#p10b13):not(#p10b14):not(#p10b15):not(#p10b16):not(#p10b17):not(#p10b18) #ryHeatSay, html.ry-skin.ry-blue.ry-line:not(#p10a1):not(#p10a2):not(#p10a3):not(#p10a4):not(#p10a5):not(#p10a6):not(#p10a7):not(#p10a8):not(#p10a9):not(#p10a10):not(#p10a11):not(#p10a12):not(#p10a13):not(#p10a14):not(#p10a15):not(#p10a16):not(#p10a17):not(#p10a18) body:not(#p10b1):not(#p10b2):not(#p10b3):not(#p10b4):not(#p10b5):not(#p10b6):not(#p10b7):not(#p10b8):not(#p10b9):not(#p10b10):not(#p10b11):not(#p10b12):not(#p10b13):not(#p10b14):not(#p10b15):not(#p10b16):not(#p10b17):not(#p10b18) #ryHeatSay.up{transition:none!important}
 }
 </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="ry-27-v12-1225">
+/* ═══ 1225 #27 v12 (v11 후속) — 원재 님 IMG_3755 피드백: 빠른 실행 5버튼 한 줄 균등 그리드 · 진행 현황 파이프/타일 정렬 · 글자 크기 위계 + 뮤즈 UX 리뷰 4건 ═══
+   - [html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20)] = html.ry-skin.ry-blue.ry-line:not(…20개…) body:not(…20개…) — v8(10)·v9(16)·v10(18) 위로 덮는 특이도.
+   - 데이터·서버(Code.gs)·시트 무변경. 새 요소(#ry11Tabbar · #ry11Filterbar · #ry11Fempty)와
+     body 클래스(ry-has-tab · ry-compact · ry-kbd · ry11-hg-open)는 맨 끝 스크립트가 붙인다.
+   - PC(≥769px): 하단 바 숨김 · 컴팩트 규칙 없음(원래 화면 그대로). 필터 칩·✎ 터치 영역은 PC에서도 동일.
+   - v12: ① 빠른 실행 5버튼 가로 스와이프 → 균등 5등분 그리드(높이 60 · 11px) · ② 파이프 숫자 알약 제거(18px bold ·
+     tabular-nums · 빨강 #C81E1E 텍스트만) · 보조 타일 38px/12px · 카드 제목 16px/메타 12px */
+
+
+/* ⓪ 새 요소 기본 (PC 포함) */
+.ry11-tabbar{display:none}
+.ry11-tabbar [hidden]{display:none!important}
+
+/* ⓪-1 ✎ 제조사·유통경로 수정 — 터치 영역 44×44, 보이는 칩은 기존 24×22 그대로 (::before) */
+html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20) .ry-mr-pen{position:relative!important;isolation:isolate;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:-11px 0!important;padding:0!important;justify-self:center!important;align-self:center!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:13px!important;line-height:1!important;color:var(--ry-ink-3)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;z-index:1;-webkit-tap-highlight-color:transparent}
+html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20) .ry-mr-pen::before{content:'';position:absolute;left:50%;top:50%;width:24px;height:22px;transform:translate(-50%,-50%);border-radius:7px;background:var(--ry-sunken);z-index:-1;pointer-events:none}
+html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20) .ry-mr-pen:hover::before,html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20) .ry-mr-pen:active::before{background:var(--ry-brand-soft)}
+html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20) .ry-mr-pen:focus-visible{outline:2px solid #0054B7!important;outline-offset:-6px!important;border-radius:10px!important}
+
+/* ⓪-2 ③ 상품 목록 필터 바 (긴급/품절 원탭 · 모바일+PC) */
+.ry11-filterbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:34px;min-width:0;width:100%;margin:0;box-sizing:border-box}
+.ry11-filterbar[hidden]{display:none!important}
+.ry11-fchip{display:inline-flex!important;align-items:center;gap:5px;min-height:34px!important;height:34px;padding:0 11px!important;border-radius:999px!important;border:1.5px solid #CBD5E1!important;border-bottom-width:3px!important;border-bottom-color:#B8C4D4!important;background:#fff!important;color:#334155!important;font:inherit;font-size:12.5px!important;font-weight:700!important;line-height:1!important;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.ry11-fchip b{font-style:normal;font-weight:800;color:#0F172A;font-variant-numeric:tabular-nums}
+.ry11-fchip:active{transform:translateY(1px)}
+.ry11-fchip.on{background:#0054B7!important;border-color:#003F8F!important;border-bottom-color:#002F6E!important;color:#fff!important;box-shadow:0 2px 0 rgba(0,20,60,.18)}
+.ry11-fchip.on b{color:#fff!important}
+.ry11-fchip:focus-visible{outline:2px solid #0054B7!important;outline-offset:2px}
+.ry11-fdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.ry11-fdot.soldout{background:#D92D20}
+.ry11-fdot.urgent{background:#F79009}
+.ry11-fspacer{flex:1 1 auto;min-width:0}
+.ry11-compact-toggle{display:none;align-items:center;justify-content:center;min-height:32px;padding:0 10px;border-radius:999px;border:1.5px dashed #94A3B8;background:#F8FAFC;color:#334155;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ry11-compact-toggle:focus-visible{outline:2px solid #0054B7;outline-offset:2px}
+.ry11-fempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;padding:18px 12px;border:1.5px dashed #CBD5E1;border-radius:14px;background:#F8FAFC;color:#475467;font-size:12.5px;font-weight:600;line-height:1.4;text-align:center}
+.ry11-fempty[hidden]{display:none!important}
+.ry11-fempty b{display:block;font-size:14px;font-weight:800;color:#0F172A}
+.ry11-fempty button{display:inline-flex!important;align-items:center;justify-content:center;min-height:40px!important;margin-top:4px;padding:0 18px!important;border-radius:999px!important;border:1.5px solid #0054B7!important;background:#fff!important;color:#0054B7!important;font:inherit;font-size:13px!important;font-weight:800!important;cursor:pointer}
+html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20) .ry11-off{display:none!important}
+
+/* ═══ 모바일(≤768px) 전용 ═══ */
+@media (max-width:768px){
+
+  /* ── 하단 4탭 바 ── */
+  body.ry-has-tab .ry11-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;height:calc(56px + env(safe-area-inset-bottom,0px));box-sizing:border-box;padding:0 0 env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:space-around;background:#FFFFFF;border-top:1px solid #CBD5E1;box-shadow:0 -6px 18px rgba(16,24,40,.12),0 -1px 0 rgba(16,24,40,.04);-webkit-tap-highlight-color:transparent;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s,opacity .18s}
+  body.ry-has-tab.ry-kbd .ry11-tabbar,body.ry-has-tab.ry25-has-bar .ry11-tabbar{transform:translateY(120%);visibility:hidden;opacity:0;pointer-events:none}
+  body.ry-has-tab.sp-open .ry11-tabbar{display:none}
+  html.ry-hmenu-open body.ry-has-tab .ry11-tabbar{visibility:hidden;opacity:0;pointer-events:none}
+  .ry11-tab{position:relative;flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px 2px;border:0;background:transparent;color:#475467;font:inherit;font-family:inherit;font-size:11px;font-weight:700;line-height:1.15;letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ry11-tab .ry11-ic{display:block;width:22px;height:22px;flex:none}
+  .ry11-tab .ry11-ic svg{display:block;width:22px;height:22px}
+  .ry11-tab .ry11-tl{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ry11-tab.on{color:#0054B7}
+  .ry11-tab.on::before{content:'';position:absolute;left:10px;right:10px;top:0;height:3px;border-radius:0 0 3px 3px;background:#0054B7}
+  .ry11-tab:active{transform:scale(.96)}
+  .ry11-tab:focus-visible{outline:2px solid #0054B7;outline-offset:-3px;border-radius:10px}
+  .ry11-badge{position:absolute;top:2px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#C81E1E;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-sizing:border-box;box-shadow:0 0 0 2px #fff;font-variant-numeric:tabular-nums}
+
+  /* 본문 아래 여백 (탭 바 높이 + 기존 28px). 요청 요약 바가 뜨면 탭 바를 숨기고 기존 112px 여백을 그대로 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px) + 28px)!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab.ry25-has-bar{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+
+  /* 떠 있는 것들 — 탭 바 위로 (요청 요약 바가 뜨면 탭 바가 없으므로 기존 규칙을 그대로 씀) */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar) #ryHeatSay.up{bottom:calc(56px + 12px + env(safe-area-inset-bottom,0px))!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar) #ryDzFloat{bottom:calc(56px + 18px + env(safe-area-inset-bottom,0px))!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar) #ryArr{bottom:calc(56px + 28px + env(safe-area-inset-bottom,0px))!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar) #appToast{bottom:calc(56px + 16px + env(safe-area-inset-bottom,0px))!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar) .sync-pill{bottom:calc(56px + 12px + env(safe-area-inset-bottom,0px))!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar) #invUndo{bottom:calc(56px + 16px + env(safe-area-inset-bottom,0px))!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar):has(#ryHeatSay.up:not([hidden])) #appToast{bottom:calc(56px + 90px + env(safe-area-inset-bottom,0px))!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-has-tab:not(.ry25-has-bar):has(#ryHeatSay.up:not([hidden])) .sync-pill{bottom:calc(56px + 86px + env(safe-area-inset-bottom,0px))!important}
+
+  /* ── 컴팩트 홈 (기본) ── */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain{margin-top:6px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > .ry8-box{padding:8px!important;gap:8px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > .ry8-box ~ .ry8-box{margin-top:8px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #ryHG:not([hidden]) ~ .ry8-box{margin-top:8px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #ryHG:not([hidden]) + #npqPop:not([hidden]){margin-top:8px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #npqPop:not([hidden]) + .ry8-box{margin-top:8px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain .ry3-sec-head{display:none!important}
+
+  /* ① 검색 — 살짝 낮게 (입력 글씨 16px 유지: iOS 자동 확대 방지) */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-search{height:50px!important;border-radius:14px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #globalSearchInput{height:48px!important;font-size:16px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-s-ic{left:15px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-s-right{right:5px!important}
+
+  /* ① 빠른 실행 5버튼 — 한 줄 균등 5등분 그리드 (스와이프 0 · 잘림 0 · 높이 60) */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow{display:block!important;width:100%!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important;justify-content:stretch!important;width:100%!important;max-width:100%!important;overflow:visible!important;padding:0!important;margin:0!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button{position:relative!important;flex:none!important;grid-column:auto!important;grid-row:auto!important;order:0!important;width:auto!important;min-width:0!important;min-height:60px!important;height:60px!important;padding:8px 2px 6px!important;border-radius:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;font-size:11px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:-.02em!important;white-space:nowrap!important;overflow:hidden!important;box-sizing:border-box!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button .qi{width:22px!important;height:22px!important;min-width:22px!important;font-size:17px!important;line-height:1!important;margin:0!important;border-radius:8px!important;display:inline-grid!important;place-items:center!important;flex:none!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button .qi .ry-i{width:18px!important;height:18px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button .ql{display:block!important;max-width:100%!important;font-size:11px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:-.02em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
+  /* 주문예측 빨간 건수 배지 — 작게(14px) 오른쪽 위 모서리(top 3 · right 4)로 옮겨 아이콘과 겹치지 않게 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button>#dfQuickN[data-alert="1"]{top:3px!important;right:4px!important;left:auto!important;min-width:14px!important;height:14px!important;padding:0 2px!important;font-size:9.5px!important;line-height:1!important;border-width:2px!important;box-sizing:border-box!important}
+  @media (max-width:357px){ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button .qi{width:20px!important;height:20px!important;min-width:20px!important;font-size:15px!important} html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button>#dfQuickN[data-alert="1"]{top:2px!important;right:2px!important;min-width:12px!important;height:12px!important;padding:0 1px!important;font-size:8.5px!important;border-width:1.5px!important} }
+
+  /* ② 진행 현황 — 파이프 3개 + 보조 타일 3개 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipes{padding:3px!important;gap:3px!important;border-radius:14px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe{padding:4px 8px!important;column-gap:7px!important;row-gap:0!important;border-radius:11px!important;min-height:0!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe-top svg{width:16px!important;height:16px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe-l{font-size:11.5px!important;font-weight:700!important;line-height:1.2!important;margin:0!important;letter-spacing:-.01em!important;white-space:nowrap!important}
+  /* 숫자 3칸 동일 타이포 — 빨간 테두리 알약 없이 18px bold · tabular-nums, 주문 검토만 빨강 글씨(#C81E1E) */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe-n,
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe #tabReviewBadge[data-alert="1"],
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe #tabOrderBadge,
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe #tabInboundBadge{font-size:18px!important;font-weight:800!important;line-height:1.1!important;letter-spacing:-.03em!important;font-variant-numeric:tabular-nums!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:block!important;white-space:nowrap!important;box-sizing:border-box!important;text-align:left!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-pipe-n[data-alert="1"]{color:#C81E1E!important}   /* 앱 기본 경고 빨강 — 활성 타일 바탕(#EEF5FF) 위 대비 5.23:1 (#DC2626 은 4.4:1 로 4.5 미만) */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-arrow{width:8px!important;min-width:8px!important}
+  /* 보조 3타일(오늘 입고 · 품절 · 도구) — 높이 38 · 글자 12px · 세로 중앙 정렬 통일 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray{padding:3px!important;gap:3px!important;border-radius:14px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab{min-height:38px!important;height:38px!important;padding:0 4px!important;border-radius:10px!important;gap:4px!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;line-height:1!important;white-space:nowrap!important;box-sizing:border-box!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab .ry-i{width:16px!important;height:16px!important;flex:none!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab .ry25-st-l{font-size:12px!important;line-height:1!important;display:inline-block!important;white-space:nowrap!important;letter-spacing:-.03em!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab .subtab-badge{font-size:15px!important;line-height:1!important;display:inline-flex!important;align-items:center!important}
+  @media (max-width:340px){ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray{padding:3px!important;gap:3px!important} html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab{padding:0 2px!important;gap:2px!important} html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab .ry-i{width:14px!important;height:14px!important} html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab .ry25-st-l{font-size:11px!important;letter-spacing:-.04em!important} html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #subtabTray .subtab .subtab-badge{font-size:13px!important} }
+
+  /* ③ 상품 목록 — 단계 머리 · 카드 사이 간격 낮게 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 .tab-head{padding:8px 10px!important;border-radius:14px!important}
+  /* 컴팩트에서는 단계 머리(제목·건수)가 파이프 버튼과 겹치므로 머리만 있는 탭은 통째로 숨김 — 정렬·검색 같은 도구가 든 머리(입고 대기 등)는 그대로 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 .tab-head:not(:has(> :not(.th-row):not(details))){display:none!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 .tab-head .th-title{font-size:14px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 .tab-head .th-count{font-size:13px!important;padding:2px 9px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 > div[id$="View"] > * + *{margin-top:8px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 > div[id$="View"] > .tab-head + div{margin-top:8px!important}
+  /* ③ 카드 글자 크기 위계 — 제목 16px · 메타 12px (컴팩트 모바일) */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 .ry6-card .ry6-name{font-size:16px!important;line-height:1.3!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ry8Sec3 .ry6-card .ry6-meta{font-size:12px!important}
+  .ry11-compact-toggle{display:inline-flex}
+
+  /* ② 판매 목표 바(#ryHG) — 컴팩트에서는 한 줄 칩. 누르면 펼침(ry11-hg-open) → 기존 v8 모양 그대로 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG{grid-template-columns:32px minmax(0,1fr)!important;gap:8px!important;min-height:40px!important;padding:4px 12px 4px 6px!important;border-radius:14px!important;border:1px solid #D5E0EF!important;border-bottom:3px solid #B8C4D4!important;box-shadow:0 4px 10px rgba(0,20,60,.24),0 1px 0 rgba(0,20,60,.14)!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-r,html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-r svg{width:30px!important;height:30px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-r b{font-size:10px!important;font-weight:800!important;letter-spacing:-.03em!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-s{display:block!important;gap:0!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-h{font-size:13px!important;gap:4px!important;line-height:1.3!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-h .hg-v{display:none!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-c{display:none!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact:not(.ry11-hg-open) #ryMain > #ryHG .hg-h i{font-size:16px!important}
+  /* 펼친 판매 목표 바 — 오른쪽 '›' 를 누르면 판매 목표 화면(slOpen) */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact.ry11-hg-open #ryMain > #ryHG .hg-h i{display:inline-grid!important;place-items:center!important;width:36px!important;height:36px!important;margin:-10px -8px -10px 0!important;border-radius:10px!important;background:#EEF5FF!important;color:#0054B7!important;font-size:20px!important;font-weight:800!important;line-height:1!important}
+
+  /* ③ 새 상품 알림(#npqPop) — 컴팩트에서도 슬림 인라인 줄 */
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #npqPop{min-height:48px!important;padding:5px 8px!important;gap:8px!important;border-bottom-width:3px!important;border-radius:16px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #npqPop .npq-th img,html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #npqPop .npq-th i{width:34px!important;height:34px!important;border-radius:10px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #npqPop .npq-t{font-size:13px!important}
+  html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact #ryMain > #npqPop .tp-go{min-height:38px!important;min-width:48px!important;padding:0 12px!important;font-size:13px!important}
+}
+</style>
+<script id="ry-27-v12-1225-js">
+/* ═══ 1225 #27 v12 스크립트 (v11 후속) — 하단 4탭 바 · 컴팩트 홈 토글 · 판매목표 칩 · 긴급/품절 필터 · 키보드 회피 ═══
+   - v12 뮤즈 UX 리뷰 4건: ① 탭1 라벨 검색·스캔 ② 탭2 배지=주문 검토만 ③ 탭3 입고=입고 대기 목록(switchTab('inbound'))
+    ④ 긴급/품절 상호배타(품절 우선) + 긴급 필터는 예상 재고 낮은 순 정렬. 컴팩트 5버튼 라벨은 모바일에서 '새 상품'으로 짧게
+   - 기존 함수(id·onclick·RY_NAV·Code.gs)는 그대로 두고, 이 스크립트는 새 요소만 만들고 상태 클래스를 붙인다.
+   - body 클래스: ry-has-tab(모바일 ≤768 · 탭 바 있음) · ry-compact(컴팩트 홈) · ry-kbd(입력칸 포커스=키보드)
+     · ry11-hg-open(컴팩트에서 판매목표 바 펼침)
+   - localStorage: ry11_home_full('1'=홈 펼친 상태) · ry11_hg_open('1'=판매목표 펼침) */
+(function () {
+  'use strict';
+  var doc = document;
+  if (window.__ry11) return; window.__ry11 = 1;
+
+  function mqMobile() { return window.matchMedia ? window.matchMedia('(max-width: 768px)').matches : (window.innerWidth <= 768); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function curTab() { try { return (typeof currentTab !== 'undefined') ? currentTab : ''; } catch (e) { return ''; } }
+  function byId(id) { return doc.getElementById(id); }
+  function scrollTopTo(el, pad) {
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + (window.pageYOffset || doc.documentElement.scrollTop || 0) - (pad || 0);
+    try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+  }
+
+  var homeFull = lsGet('ry11_home_full') === '1';
+  var hgOpen = lsGet('ry11_hg_open') === '1';
+  var NAV = null, filter = 'all', lastViewId = '', moTimer = 0;
+
+  /* ─────────── 1. 하단 4탭 바 ─────────── */
+  var IC = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 12 2 2 4-4"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>'
+  };
+
+  function buildNav() {
+    if (NAV || byId('ry11Tabbar')) { NAV = byId('ry11Tabbar'); return; }
+    NAV = doc.createElement('nav');
+    NAV.id = 'ry11Tabbar'; NAV.className = 'ry11-tabbar'; NAV.setAttribute('aria-label', '빠른 이동');
+    NAV.innerHTML =
+      '<button type="button" class="ry11-tab" data-tab="home" aria-label="검색·스캔 — 맨 위 검색창으로, 이미 검색 중이면 바코드 스캔"><span class="ry11-ic">' + IC.search + '</span><span class="ry11-tl">검색·스캔</span></button>' +
+      '<button type="button" class="ry11-tab" data-tab="review" aria-label="검토·발주 — 진행 현황과 상품 목록으로"><span class="ry11-ic">' + IC.list + '</span><span class="ry11-tl">검토·발주</span><i class="ry11-badge" id="ry11BadgeReview" hidden></i></button>' +
+      '<button type="button" class="ry11-tab" data-tab="inbound" aria-label="입고 대기 — 입고 대기 중인 상품 목록으로"><span class="ry11-ic">' + IC.box + '</span><span class="ry11-tl">입고</span></button>' +
+      '<button type="button" class="ry11-tab" data-tab="menu" aria-label="전체 메뉴 열기"><span class="ry11-ic">' + IC.menu + '</span><span class="ry11-tl">메뉴</span></button>';
+    doc.body.appendChild(NAV);
+    NAV.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target && e.target.closest ? e.target.closest('.ry11-tab') : null;
+      if (!b) return;
+      var tab = b.getAttribute('data-tab');
+      try {
+        if (tab === 'home') onHomeTab();
+        else if (tab === 'review') onReviewTab();
+        else if (tab === 'inbound') onInboundTab();
+        else if (tab === 'menu') onMenuTab();
+      } catch (err) {}
+      setTimeout(syncActive, 60);
+    });
+  }
+
+  function searchOpen() { var sv = byId('searchResultView'); return !!(sv && !sv.classList.contains('hidden')); }
+
+  function onHomeTab() {
+    var gi = byId('globalSearchInput');
+    var onReview = curTab() === 'review';
+    var searching = searchOpen() || !!(gi && (doc.activeElement === gi || String(gi.value || '').trim() !== ''));
+    if (!onReview) { try { window.switchTab('review'); } catch (e) {} }
+    if (onReview && searching) {   /* 이미 홈 검색 중 → 다시 누르면 바코드 스캔 */
+      if (typeof window.ryScanOpen === 'function') { window.ryScanOpen('find'); return; }
+      var sb = byId('scanBtn'); if (sb) { sb.click(); return; }
+    }
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    if (gi) setTimeout(function () { try { gi.focus({ preventScroll: true }); } catch (e) { try { gi.focus(); } catch (_) {} } }, 260);
+  }
+
+  function onReviewTab() {
+    var gi = byId('globalSearchInput');
+    if (gi && String(gi.value || '').trim() !== '' && typeof window.clearGlobalSearch === 'function') { try { window.clearGlobalSearch(); } catch (e) {} }
+    var c = curTab();
+    if (c !== 'review' && c !== 'order') { try { window.switchTab('review'); } catch (e) {} }
+    setTimeout(function () { scrollTopTo(byId('tabMenuBar') || byId('ry8Sec3'), 8); }, 40);
+  }
+
+  /* 1225 v12 뮤즈: 입고 탭 = 예측 가능한 탭 전환 — 모달(invOpen) 대신 '입고 대기' 목록(switchTab('inbound'))으로 */
+  function onInboundTab() {
+    var gi = byId('globalSearchInput');
+    if (gi && String(gi.value || '').trim() !== '' && typeof window.clearGlobalSearch === 'function') { try { window.clearGlobalSearch(); } catch (e) {} }
+    if (curTab() !== 'inbound') { try { window.switchTab('inbound'); } catch (e) {} }
+    setTimeout(function () { scrollTopTo(byId('ry8Sec3'), 8); }, 40);
+  }
+
+  function onMenuTab() {
+    var p = byId('hdrMenuPanel'), btn = byId('hdrMenuBtn');
+    if (!p) return;
+    if (p.hidden) { if (btn) btn.click(); else if (typeof window.hdrMenuToggle === 'function') window.hdrMenuToggle(); }
+    else if (typeof window.hdrMenuClose === 'function') window.hdrMenuClose();
+  }
+
+  function txtNum(id) { var e = byId(id); if (!e) return 0; var m = String(e.textContent || '').match(/\d+/); return m ? parseInt(m[0], 10) : 0; }
+
+  function syncActive() {
+    if (!NAV) return;
+    var p = byId('hdrMenuPanel');
+    var menuOpen = !!(p && !p.hidden) && mqMobile();
+    var invOpen = !!byId('invDim');
+    var c = curTab();
+    var active = '';
+    if (menuOpen) active = 'menu';
+    else if (invOpen) active = 'inbound';
+    else if (searchOpen()) active = 'home';
+    else if (c === 'inbound') active = 'inbound';
+    else if (c === 'review') {
+      var pipe = byId('tabMenuBar');
+      var y = pipe ? pipe.getBoundingClientRect().top : 1e4;
+      active = (y < window.innerHeight * 0.45) ? 'review' : 'home';
+    } else if (c) active = 'review';
+    var tabs = NAV.querySelectorAll('.ry11-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === active;
+      tabs[i].classList.toggle('on', on);
+      if (on) tabs[i].setAttribute('aria-current', 'true'); else tabs[i].removeAttribute('aria-current');
+    }
+    var badge = byId('ry11BadgeReview');
+    if (badge) {
+      var n = txtNum('tabReviewBadge');   /* 1225 v12 뮤즈: 검토+확정 합산 대신 '주문 검토' 건수만 */
+      if (n > 0) { badge.hidden = false; badge.textContent = n > 99 ? '99+' : String(n); } else { badge.hidden = true; badge.textContent = ''; }
+    }
+  }
+
+  /* ─────────── 2. 키보드 올라올 때 탭 바 숨김 ─────────── */
+  var KBD_SEL = 'input, textarea, select, [contenteditable="true"], [contenteditable=""]';
+  function isField(el) { return !!(el && el.matches && el.matches(KBD_SEL)); }
+  function setKbd(on) { doc.body.classList.toggle('ry-kbd', !!on); }
+  doc.addEventListener('focusin', function (e) { if (mqMobile() && isField(e.target)) setKbd(true); }, true);
+  doc.addEventListener('focusout', function () { if (!mqMobile()) return; setTimeout(function () { if (!isField(doc.activeElement)) setKbd(false); }, 60); }, true);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      if (!mqMobile()) { setKbd(false); return; }
+      var kb = (window.innerHeight - window.visualViewport.height) > 120;
+      if (kb) setKbd(true); else if (!isField(doc.activeElement)) setKbd(false);
+    });
+  }
+
+  /* ─────────── 3. 컴팩트 홈 · 판매목표 칩 ─────────── */
+  /* 컴팩트 5버튼 — '새 상품 등록' 라벨은 모바일에서 '새 상품'으로 짧게 (1줄 유지), 펼친 홈·PC는 원래 라벨 그대로 */
+  function applyQuickLabels(compact) {
+    var btn = byId('newProductBtn'); if (!btn) return;
+    var ql = btn.querySelector('.ql'); if (!ql) return;
+    if (!ql.hasAttribute('data-ry-full')) ql.setAttribute('data-ry-full', ql.textContent);
+    var full = ql.getAttribute('data-ry-full');
+    var want = compact ? '새 상품' : full;
+    if (ql.textContent !== want) ql.textContent = want;
+    if (compact) btn.setAttribute('aria-label', full); else btn.removeAttribute('aria-label');
+  }
+  function applyCompact() {
+    var compact = mqMobile() && !homeFull;
+    try { applyQuickLabels(compact); } catch (e) {}
+    doc.body.classList.toggle('ry-compact', compact);
+    doc.body.classList.toggle('ry11-hg-open', compact && hgOpen);
+    var tv = byId('ry11CompactToggle');
+    if (tv) {
+      tv.textContent = compact ? '펼치기 ▾' : '접기 ▴';
+      tv.setAttribute('aria-expanded', compact ? 'false' : 'true');
+      tv.title = compact ? '홈 화면 펼치기 — 판매 목표·빠른 실행 5버튼을 모두 보여요' : '홈 화면 접기 — 컴팩트 보기';
+    }
+  }
+  function onCompactToggle() {
+    homeFull = !homeFull;
+    lsSet('ry11_home_full', homeFull ? '1' : '0');
+    applyCompact();
+    setTimeout(refreshFilter, 30);
+  }
+  /* 컴팩트 홈에서 #ryHG(판매 목표 바) 탭 → 펼침/접기. 펼친 상태에서 오른쪽 '›' 탭 → 기존 판매 목표 화면(slOpen) */
+  doc.addEventListener('click', function (e) {
+    if (!mqMobile() || homeFull) return;
+    var t = e.target;
+    var hg = t && t.closest ? t.closest('#ryHG') : null;
+    if (!hg) return;
+    if (hgOpen && t.closest('#ryHG .hg-h i')) return;   /* '›' 는 기존 onclick(slOpen) 그대로 */
+    e.preventDefault(); e.stopPropagation();
+    hgOpen = !hgOpen;
+    lsSet('ry11_hg_open', hgOpen ? '1' : '0');
+    applyCompact();
+  }, true);
+
+  /* ─────────── 4. 긴급/품절 필터 바 ─────────── */
+  var VIEWS = ['reviewView', 'orderView', 'inboundView', 'historyView', 'soldOutView', 'delayedView', 'stockCheckView', 'rankingView', 'reorderView', 'demandView', 'leadView', 'rejAView', 'noticeView'];
+  var FILTERABLE = { reviewView: 1, orderView: 1, inboundView: 1, soldOutView: 1, delayedView: 1, stockCheckView: 1 };
+  var UNIT_SEL = '.ry-ocard, .ry-inrow.ry6-card, #reviewTableBody > tr, #readyTableBody > tr, #inboundTableBody > tr, #soldOutTableBody > tr, #delayedTableBody > tr, #stockCheckTableBody > tr';
+
+  function curView() {
+    for (var i = 0; i < VIEWS.length; i++) { var e = byId(VIEWS[i]); if (e && !e.classList.contains('hidden')) return e; }
+    return null;
+  }
+  function visibleNow(el) { return !!(el && el.getClientRects && el.getClientRects().length); }
+  function unitsOf(view) { return view ? [].slice.call(view.querySelectorAll(UNIT_SEL)) : []; }
+  function classify(unit, view) {
+    var sold = false, urg = false;
+    if (view && view.id === 'soldOutView') sold = true;
+    if (unit.querySelector('.ry-rc')) sold = true;
+    var nameEl = unit.querySelector('.ry6-name') || unit.querySelector('td .font-bold');
+    var noteEl = unit.querySelector('.ry6-note') || unit.querySelector('.ry-note');
+    var nm = nameEl ? nameEl.textContent : '';
+    var nt = noteEl ? noteEl.textContent : '';
+    if (nm.indexOf('품절') !== -1 || nt.indexOf('품절') !== -1) sold = true;   /* 서버 목록 분류(품절 → 품절 탭)와 같은 기준 */
+    if (unit.querySelector('.ry-stk.red')) urg = true;                        /* 예상 재고 마이너스·0 (빨강) */
+    if (nm.indexOf('긴급') !== -1 || nt.indexOf('긴급') !== -1) urg = true;
+    if (sold) urg = false;   /* 1225 v12 뮤즈: 상호배타 — 품절 우선(품절 상품은 긴급에서 빼 중복 집계 방지) */
+    return { sold: sold, urg: urg };
+  }
+
+  /* 긴급 정렬 — 예상 재고 숫자(마이너스 큰 순 → 낮은 순). .ry-stk b 예: 19 / −2 */
+  function estStock(unit) {
+    var el = unit.querySelector('.ry-stk');
+    if (!el) return 9999;
+    var b = el.querySelector('b');
+    var t = String(b ? b.textContent : el.textContent).replace(/[\u2212\u2013\u2014]/g, '-');
+    var m = t.match(/-?\d+/);
+    return m ? parseInt(m[0], 10) : 9999;
+  }
+  function ensureUnitOrd(units) {
+    if (!units.length) return;
+    for (var i = 0; i < units.length; i++) { if (!units[i].hasAttribute('data-ryord')) { units.forEach(function (u, k) { u.setAttribute('data-ryord', String(k)); }); return; } }
+  }
+  function reorderUnits(units, mode) {
+    /* 같은 부모끼리 묶어 각각 정렬 — 모바일 카드(.ry-ocard)와 PC 표 행(tbody>tr)이 한 화면(view) 안에 함께 있어도 서로 안 섞이게 */
+    var groups = [];
+    units.forEach(function (u) {
+      var p = u.parentNode, g = null;
+      for (var i = 0; i < groups.length; i++) { if (groups[i].p === p) { g = groups[i]; break; } }
+      if (!g) { g = { p: p, list: [] }; groups.push(g); }
+      g.list.push(u);
+    });
+    groups.forEach(function (g) {
+      if (g.list.length < 2) return;
+      var sorted = g.list.slice().sort(function (a, b) {
+        if (mode === 'urgent') { var d = estStock(a) - estStock(b); if (d) return d; }
+        return (parseInt(a.getAttribute('data-ryord'), 10) || 0) - (parseInt(b.getAttribute('data-ryord'), 10) || 0);
+      });
+      var same = true;
+      for (var j = 0; j < sorted.length; j++) { if (sorted[j] !== g.list[j]) { same = false; break; } }
+      if (same) return;
+      /* 첫 카드 자리에 임시 표식을 두고 그 앞에 정렬 순서대로 넣는다 — 카드 밖 형제(입고 대기 부외품 상자 .ry-bwh 등)의 자리는 그대로 */
+      var ph = doc.createComment('ryord');
+      g.p.insertBefore(ph, g.list[0]);
+      sorted.forEach(function (u) { g.p.insertBefore(u, ph); });
+      g.p.removeChild(ph);
+    });
+  }
+
+  function buildFilterbar() {
+    if (byId('ry11Filterbar')) return;
+    var sec = byId('ry8Sec3'); if (!sec) return;
+    var fb = doc.createElement('div');
+    fb.id = 'ry11Filterbar'; fb.className = 'ry11-filterbar';
+    fb.setAttribute('role', 'group'); fb.setAttribute('aria-label', '상품 목록 필터');
+    fb.innerHTML =
+      '<button type="button" class="ry11-fchip on" data-f="all" aria-pressed="true">전체 <b data-n="all">0</b></button>' +
+      '<button type="button" class="ry11-fchip" data-f="soldout" aria-pressed="false"><span class="ry11-fdot soldout" aria-hidden="true"></span>품절 <b data-n="soldout">0</b></button>' +
+      '<button type="button" class="ry11-fchip" data-f="urgent" aria-pressed="false"><span class="ry11-fdot urgent" aria-hidden="true"></span>긴급 <b data-n="urgent">0</b></button>' +
+      '<span class="ry11-fspacer"></span>' +
+      '<button type="button" class="ry11-compact-toggle" id="ry11CompactToggle" aria-expanded="true" title="홈 화면 접기">접기 ▴</button>';
+    var head = byId('ry3Head3');
+    if (head && head.parentNode === sec) sec.insertBefore(fb, head.nextSibling); else sec.insertBefore(fb, sec.firstChild);
+    var fe = doc.createElement('div'); fe.id = 'ry11Fempty'; fe.className = 'ry11-fempty'; fe.hidden = true;
+    sec.insertBefore(fe, fb.nextSibling);
+    fb.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var t = e.target;
+      if (t && t.closest && t.closest('#ry11CompactToggle')) { onCompactToggle(); return; }
+      var ch = t && t.closest ? t.closest('.ry11-fchip') : null;
+      if (!ch) return;
+      filter = ch.getAttribute('data-f') || 'all';
+      refreshFilter();
+    });
+    fe.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target && e.target.closest && e.target.closest('button')) { filter = 'all'; refreshFilter(); }
+    });
+  }
+
+  function clearOff(view) { unitsOf(view).forEach(function (u) { u.classList.remove('ry11-off'); }); }
+
+  function refreshFilter() {
+    var fb = byId('ry11Filterbar'); if (!fb) return;
+    var view = curView();
+    var vid = view ? view.id : '';
+    if (vid !== lastViewId) { lastViewId = vid; filter = 'all'; }   /* 목록이 바뀌면 필터는 전체로 */
+    var ok = !!(view && FILTERABLE[vid]);
+    fb.hidden = !ok;
+    var fe = byId('ry11Fempty');
+    if (!ok) { if (view) clearOff(view); if (fe) fe.hidden = true; return; }
+    var units = unitsOf(view);
+    units.forEach(function (u) { u.classList.remove('ry11-off'); });
+    var cnt = { all: 0, soldout: 0, urgent: 0 };
+    units.forEach(function (u) {
+      if (!visibleNow(u)) return;
+      var c = classify(u, view);
+      cnt.all++; if (c.sold) cnt.soldout++; else if (c.urg) cnt.urgent++;   /* 품절 우선 상호배타 */
+    });
+    ['all', 'soldout', 'urgent'].forEach(function (k) {
+      var b = fb.querySelector('[data-n="' + k + '"]'); if (b) b.textContent = String(cnt[k]);
+    });
+    var chips = fb.querySelectorAll('.ry11-fchip');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-f') === filter;
+      chips[i].classList.toggle('on', on); chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var shown = 0;
+    units.forEach(function (u) {
+      if (!visibleNow(u)) { u.classList.add('ry11-off'); return; }
+      var c = classify(u, view);
+      var match = filter === 'all' || (filter === 'soldout' && c.sold) || (filter === 'urgent' && c.urg);
+      u.classList.toggle('ry11-off', !match);
+      if (match) shown++;
+    });
+    ensureUnitOrd(units);
+    reorderUnits(units, filter === 'urgent' ? 'urgent' : 'orig');   /* 긴급 = 예상 재고 낮은 순 · 나머지는 원래 순서 */
+    if (fe) {
+      if (filter !== 'all' && shown === 0) {
+        fe.hidden = false;
+        fe.innerHTML = '<b>' + (filter === 'soldout' ? '품절인 상품이 없어요' : '긴급 상품이 없어요') + '</b>' +
+          '<span>' + (filter === 'soldout' ? '이 목록에는 품절 표시가 된 상품이 없어요.' : '이 목록에는 예상 재고가 마이너스이거나 0인 상품이 없어요.') + '</span>' +
+          '<button type="button">전체 보기</button>';
+      } else fe.hidden = true;
+    }
+  }
+
+  /* ③ 파이프(주문 검토·발주 확정·입고 대기) 누르면 → 그 목록으로 스크롤 (탭 전환은 기존 onclick 이 함) */
+  doc.addEventListener('click', function (e) {
+    if (!mqMobile()) return;
+    var p = e.target && e.target.closest ? e.target.closest('.ry25-pipe') : null;
+    if (!p) return;
+    setTimeout(function () { scrollTopTo(byId('ry8Sec3'), 8); }, 70);
+  });
+
+  /* ─────────── 5. 상태 반영 · 감시 ─────────── */
+  function scheduleRefresh() {
+    if (moTimer) return;
+    moTimer = setTimeout(function () { moTimer = 0; try { applyCompact(); } catch (e) {} try { refreshFilter(); } catch (e) {} try { syncActive(); } catch (e) {} }, 140);
+  }
+  function watch() {
+    var sec = byId('ry8Sec3');
+    if (!sec || !window.MutationObserver) return;
+    try { new MutationObserver(scheduleRefresh).observe(sec, { childList: true, subtree: true }); } catch (e) {}
+    try { new MutationObserver(scheduleRefresh).observe(sec, { attributes: true, attributeFilter: ['class', 'hidden'], childList: true }); } catch (e) {}
+  }
+
+  function initState() { doc.body.classList.toggle('ry-has-tab', mqMobile()); }
+
+  function init() {
+    buildNav(); buildFilterbar();
+    initState(); applyCompact(); refreshFilter(); syncActive(); watch();
+  }
+
+  var rzT = 0;
+  window.addEventListener('resize', function () {
+    if (rzT) return; rzT = setTimeout(function () { rzT = 0; initState(); applyCompact(); refreshFilter(); syncActive(); if (!mqMobile()) setKbd(false); }, 120);
+  });
+  var scT = 0;
+  window.addEventListener('scroll', function () { if (scT) return; scT = setTimeout(function () { scT = 0; syncActive(); }, 120); }, { passive: true });
+  setInterval(function () { try { syncActive(); } catch (e) {} }, 800);
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+  window.addEventListener('load', function () { setTimeout(function () { try { applyCompact(); refreshFilter(); syncActive(); } catch (e) {} }, 400); });
+})();
+</script>
 </body>
 </html>
