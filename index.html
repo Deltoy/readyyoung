@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my2lzj1o">
+  <meta name="ry-build" content="my2i9060">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -8808,7 +8808,6 @@ video {
       document.getElementById('noteDim').classList.remove('on');
       document.getElementById('noteSheet').classList.remove('on');
       ryLockScroll(false);
-      setTimeout(checkForChanges, 300);   // 1225 메모 창이 열린 동안 멈춘 변경 확인을 바로
     }
     function quickNote(text) {
       var ta = document.getElementById('noteText');
@@ -8842,7 +8841,7 @@ video {
       var newCat = document.getElementById('noteCat').value;
       if (newCat === NOTE_NEWCAT) newCat = NOTE_CAT_PREV;
       newCat = catJoin(newCat, document.getElementById('noteSub').value);   // 0930 '대분류 › 하위'
-      var rawNote = item.note || '', before = rawNote, beforeName = item.name, beforeCat = item.category || '', row = NOTE_ROW;
+      var before = item.note || '', beforeName = item.name, beforeCat = item.category || '', row = NOTE_ROW;
       /* 1225 findItemByRow 가 먼저 집는 객체가 '지난 입고 기록(isLog)'일 수 있어(같은 행 번호) 되돌릴 값이 비지 않게,
          시트에 쓰기 전 기준값은 시트를 열었을 때 보인 값(NOTE_TEXT0·NOTE_NAME0·NOTE_CAT0)을 쓴다 */
       var _opened = NOTE_OPEN_ROW === row;
@@ -8856,7 +8855,7 @@ video {
       /* 1003 사용자: 저장이 느림 → 서버 답을 기다리지 않고 바로 닫는다. 실패하면 되돌리고 입력한 내용 그대로 다시 열어준다 */
       btn.disabled = false; btn.textContent = '저장하기';
       closeNote(); renderAllViews();
-      showToast(beforeName !== newName ? ('이름을 ' + newName + ' 으로 바꿨어요') : (newCat !== beforeCat && text === before) ? ('카테고리를 ' + newCat + ' (으)로 바꿨어요') : (text ? '특이사항 저장 중…' : '특이사항 비우는 중…'));
+      showToast(beforeName !== newName ? ('이름을 ' + newName + ' 으로 바꿨어요') : (newCat !== beforeCat && text === before) ? ('카테고리를 ' + newCat + ' (으)로 바꿨어요') : (text ? '특이사항을 저장했어요' : '특이사항을 비웠어요'));
       function undo(msg) {
         ryPendDrop(row);
         var shN = String(msg || '').match(/\(시트: (.+)\)$/); if (shN) { try { loadAllData(true, true, true); } catch (eL) {} msg = '앱에 보이던 이름이 시트와 달라서(' + shN[1] + ') 맞췄어요 · 한 번 더 저장해 주세요'; }   /* 1117 MJ 겔포스 — 이름을 연달아 바꾸다 한 번이 서버에서 거절되면 화면 이름이 시트와 어긋나 다음 저장이 계속 막혔음 → 시트 이름으로 맞추고 다시 받기 */
@@ -8871,15 +8870,15 @@ video {
           noteErrShow(msg, null);   /* 1225 오류 칸으로 스크롤 (알림은 위 showToast 가 이미 띄움) */
         } catch (e) {}
       }
-      if (window.RY_VIEW) { google.script.run.updateProduct(row, beforeName, newName, text, currentSelectedMember || '', newCat); return; }   // 보기 전용은 저장 안 함
-      ryOutSave('note', 'updateProduct', row, [row, beforeName, newName, text, currentSelectedMember || '', newCat], { name: beforeName, newName: newName, note: text, cat: newCat, base: [rawNote, before] }, {   /* 1225 서버 확인 전까지 폰에 남김 */
-        ok: function (res) {
+      google.script.run
+        .withSuccessHandler(function (res) {
           try { delete lmBusy[row]; } catch (e) {}
+          if (!res || res.success === false) { undo((res && res.message) ? res.message : '저장 실패'); return; }
           if (res.name && res.name !== newName) { try { ryNoteSyncAll(row, [newName, beforeName], text, res.name, newCat); } catch (eN) {} }
           renderAllViews();
-        },
-        no: function (m) { try { delete lmBusy[row]; } catch (e) {} undo(m); }   // 연결 문제(wait)는 되돌리지 않고 폰에 남겨 다시 보냄 · lmBusy 도 그대로(자동 꼬리표가 끼어들지 않게)
-      });
+        })
+        .withFailureHandler(function () { try { delete lmBusy[row]; } catch (e) {} undo('잠시 뒤 다시 시도해주세요.'); })
+        .updateProduct(row, beforeName, newName, text, currentSelectedMember || '', newCat);
     }
 
     /* ===== 숨기기 · 삭제 ===== */
@@ -12424,12 +12423,12 @@ video {
     function ryPendApply(res) {
       var o = ryPendGet(), keys = Object.keys(o), ch = false; if (!keys.length || !res) return;
       keys.forEach(function (row) {
-        var p = o[row]; if (!p || (Date.now() - p.t > 180000 && !ryOutHas('note', row))) { delete o[row]; ch = true; return; }
+        var p = o[row]; if (!p || Date.now() - p.t > 180000) { delete o[row]; ch = true; return; }
         var hit = false;
         var one = function (it) {
           if (!it || String(it.rowNumber) !== String(row) || (it.name !== p.old && it.name !== p.name)) return;
           hit = true;
-          if (ryNoteSame(it.note, p.note) && it.name === p.name && (it.category || '') === (p.cat || '')) { delete o[row]; ch = true; return; }   // 시트에 반영됨 (뒤에 자동 꼬리표가 붙어도 반영으로 봄)
+          if (String(it.note || '').indexOf(p.note) === 0 && it.name === p.name && (it.category || '') === (p.cat || '')) { delete o[row]; ch = true; return; }   // 시트에 반영됨 (뒤에 자동 꼬리표가 붙어도 반영으로 봄)
           it.note = p.note; it.name = p.name; it.category = p.cat;
         };
         ['reviewItems', 'orderItems', 'inboundItems', 'stockCheckItems'].forEach(function (k) {   // 지난 입고 기록(isLog)은 덮지 않음
@@ -12463,12 +12462,12 @@ video {
       var ch = false, changed = false;
       keys.forEach(function (row) {
         var p = o[row]; if (!p) return;
-        if (Date.now() - p.t > 180000 && !ryOutHas('note', row)) { delete o[row]; ch = true; return; }
+        if (Date.now() - p.t > 180000) { delete o[row]; ch = true; return; }
         var found = false, reflected = false;
         RY_CAT.items.forEach(function (it) {
           if (!it || String(it.rowNumber) !== String(row) || (it.name !== p.old && it.name !== p.name)) return;
           found = true;
-          if (ryNoteSame(it.note, p.note) && it.name === p.name && (it.category || '') === (p.cat || '')) { reflected = true; return; }
+          if (String(it.note || '').indexOf(p.note) === 0 && it.name === p.name && (it.category || '') === (p.cat || '')) { reflected = true; return; }
           it.note = p.note; it.name = p.name; it.category = p.cat; changed = true;
         });
         if (found && reflected) { delete o[row]; ch = true; }
@@ -12481,173 +12480,9 @@ video {
         try { RY_SR_FULL = ''; } catch (eF) {}
       }
     }
-    /* 1225 P0 '주문 넘긴 상품이 몇 분 뒤 발주확정에 다시' · '메모가 늦게/안 남음' — 연결이 끊긴 채 앱이 닫히거나 새로고침되면 저장 요청이 기록 없이 사라졌음.
-       → 주문완료·특이사항은 서버가 '저장됨'이라고 할 때까지 이 폰(ry_outbox_v1)에 남기고, 다시 열면 서버의 새 목록과 견준 뒤에만 다시 보낸다.
-       이미 반영됨 = 지움 · 아직 그대로 = 다시 보냄 · 그 사이 다른 사람이 바꿈 = 덮어쓰지 않고 물어봄 */
-    var RY_OUT_KEY = 'ry_outbox_v1', RY_OUT_AUTO = 30 * 60000, RY_OUT_ME = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    var _ryOutMem = null, _ryOutLive = {}, _ryOutCb = {}, _ryOutBusy = false, _ryOutChk = 0, _ryOutOpen = false;
-    function ryOutGet() { if (_ryOutMem) return _ryOutMem; try { var o = JSON.parse(localStorage.getItem(RY_OUT_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
-    function ryOutSet(o) {
-      var s = JSON.stringify(o);
-      try { localStorage.setItem(RY_OUT_KEY, s); _ryOutMem = null; return; } catch (e) {}
-      try { localStorage.removeItem('s_dashboard_cache_v7'); localStorage.setItem(RY_OUT_KEY, s); _ryOutMem = null; } catch (e2) { _ryOutMem = o; }   // 폰 저장 공간이 꽉 참 → 다시 받을 수 있는 화면 사본을 비움, 그래도 안 되면 이 창에서만 기억
-    }
-    function ryOutEdit(key, id, f) { var o = ryOutGet(), e = o[key]; if (!e || (id && e.id !== id)) return null; if (f(e) === false) delete o[key]; ryOutSet(o); return e; }
-    function ryOutHas(kind, row) { return !!ryOutGet()[kind + '-' + row]; }
-    function ryOutNm(x) { return String(x == null ? '' : x).replace(/\s+/g, ''); }
-    /* 서버 메모가 내 메모와 같은가 — 뒤에 자동 꼬리표([..])만 더 붙은 건 같은 것. 비운 메모('')나 앞부분만 같은 옛 메모를 '반영됨'으로 잘못 보지 않게 */
-    function ryNoteSame(server, mine) {
-      var a = String(server || '').trim(), b = String(mine || '').replace(/\[요청자:[^\]]*\]/g, '').trim().slice(0, 300).trim();
-      return a.indexOf(b) === 0 && /^\s*(\[[^\]]*\]\s*)*$/.test(a.slice(b.length));
-    }
-    function ryOutSave(kind, fn, row, args, x, cb) {
-      var o = ryOutGet(), key = kind + '-' + row, old = o[key], id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      var e = { id: id, key: key, kind: kind, fn: fn, row: row, args: args, t: Date.now(), own: RY_OUT_ME, hb: Date.now(), st: 'wait' };
-      for (var k in x) e[k] = x[k];
-      if (old && old.kind === 'note') e.base = (old.base || []).concat([old.note], e.base || []);   // 앞 메모가 아직 가는 중이면 그 값에서 이어 쓴 것도 내 수정
-      o[key] = e; ryOutSet(o); _ryOutCb[id] = cb || {};
-      ryOutFire(e);
-    }
-    function ryOutFire(e) {
-      if (_ryOutLive[e.key]) return;   // 같은 상품의 앞 저장이 끝난 뒤 이어서 (늦게 도착한 옛 메모가 새 메모를 덮지 않게)
-      _ryOutLive[e.key] = { id: e.id, t: Date.now() };
-      ryOutEdit(e.key, e.id, function (c) { c.own = RY_OUT_ME; c.hb = Date.now(); c.st = 'wait'; });
-      ryOutBusy();
-      var end = function (f) {
-        var lv = _ryOutLive[e.key]; delete _ryOutLive[e.key];
-        var cur = ryOutGet()[e.key];
-        if (cur && cur.id !== e.id && cur.own === RY_OUT_ME) { delete _ryOutCb[e.id]; ryOutFire(cur); return; }   // 그 사이 다시 고침 → 새 것만 보냄
-        f(_ryOutCb[e.id] || {}, Date.now() - (lv ? lv.t : 0)); ryOutBusy();
-      };
-      var run = google.script.run.withSuccessHandler(function (res) {
-        end(function (cb) {
-          ryOutEdit(e.key, e.id, function () { return false; }); delete _ryOutCb[e.id];
-          if (!res || res.success === false) { if (cb.no) cb.no((res && res.message) || '저장 실패'); else { if (e.kind === 'note') ryPendDrop(e.row); showToast('저장 안 됐어요 · ' + ((res && res.message) || e.name), 5000); loadAllData(true, true, true); } return; }
-          var d = new Date(); _ryOutOk[e.row] = { t: Date.now(), at: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }; showToast((e.kind === 'confirm' ? '주문 완료 저장됨 · ' : '특이사항 저장됨 · ') + _ryOutOk[e.row].at);
-          if (cb.ok) cb.ok(res); else loadAllData(true, true, true);
-        });
-      }).withFailureHandler(function (err) {
-        console.error('저장 대기로 남김:', e.fn, err);
-        end(function (cb) { ryOutEdit(e.key, e.id, function (c) { c.st = 'fail'; c.last = Date.now(); }); _ryOutChk = Date.now(); if (cb.wait) cb.wait(); });
-      });
-      run[e.fn].apply(run, e.args);
-    }
-    /* 보내는 중엔 새 판 자동 새로고침을 막는다 (pages-shim busy 가 이 숫자를 봄) */
-    function ryOutBusy() {
-      var on = Object.keys(_ryOutLive).length > 0;
-      if (on !== _ryOutBusy) { _ryOutBusy = on; window.__ryInflight = Math.max(0, (window.__ryInflight || 0) + (on ? 1 : -1)); }
-      ryOutBar();
-    }
-    function ryOutMine(e) { return e.own === RY_OUT_ME || Date.now() - (e.hb || 0) > 30000; }   // 다른 창이 보내는 중이면 건드리지 않음
-    function ryOutFind(e, arr) {
-      var ns = [e.name, e.newName].filter(Boolean).map(ryOutNm), hit = (arr || []).filter(function (it) { return it && !it.isLog && ns.indexOf(ryOutNm(it.name)) >= 0; });
-      return hit.filter(function (it) { return String(it.rowNumber) === String(e.row); })[0] || hit[0] || null;
-    }
-    /* 서버 목록(from 에 물어봄)과 견줘서 남은 저장을 정리. 서버 rpcCall_ 은 강제 새로고침을 무시하고 캐시를 줄 수 있음 → 캐시 버전 검사(PR #24)가 먼저 배포돼 있어야 옛 목록으로 판단하지 않음 */
-    function ryOutReconcile(res, from) {
-      var o = ryOutGet();
-      Object.keys(o).forEach(function (key) {
-        var e = o[key]; if (_ryOutLive[key] || !ryOutMine(e) || (e.last || e.t) >= from || (/^(ask|conflict|gone)$/.test(e.st) && !e.force)) return;
-        var set = function (st) { ryOutEdit(key, e.id, function (c) { c.st = st; c.force = false; }); }, done = function () { ryOutEdit(key, e.id, function () { return false; }); delete _ryOutCb[e.id]; if (e.kind === 'note') delete lmBusy[e.row]; showToast('저장 확인됨 · ' + String(e.name).split('\n')[0]); };
-        if (e.kind === 'confirm') {
-          if (ryOutFind(e, res.inboundItems)) done();
-          else if (!ryOutFind(e, res.orderItems)) set('gone');
-          else if (e.force || Date.now() - e.t < RY_OUT_AUTO) ryOutFire(e);
-          else set('ask');
-          return;
-        }
-        var it = ryOutFind(e, [].concat(res.reviewItems || [], res.orderItems || [], res.inboundItems || [], res.stockCheckItems || [], res.historyItems || []));
-        if (it && ryNoteSame(it.note, e.note) && ryOutNm(it.name) === ryOutNm(e.newName) && (it.category || '') === (e.cat || '')) done();
-        else if (e.force || (it && (e.base || []).some(function (b) { return ryNoteSame(it.note, b); }))) ryOutFire(e);
-        else set(it ? 'conflict' : 'ask');
-      });
-      ryOutBar();
-    }
-    /* 아직 저장 전인 주문완료: 새로 받은 옛 목록에서도 '입고 대기'에 둔다 (발주 확정에 다시 떠 두 번 주문하지 않게) */
-    function ryOutApply(res) {
-      var o = ryOutGet(); if (!res) return;
-      Object.keys(o).forEach(function (key) {
-        var e = o[key]; if (e.kind !== 'confirm' || e.st === 'gone') return;
-        var it = ryOutFind(e, res.orderItems); if (!it) return;
-        res.orderItems = res.orderItems.filter(function (x) { return x !== it; });
-        it.orderDate = e.day || it.orderDate;
-        if (!ryOutFind(e, res.inboundItems)) res.inboundItems = [it].concat(res.inboundItems || []);
-      });
-    }
-    function ryOutTick(now) {
-      var o = ryOutGet(), need = false, live = false;
-      Object.keys(o).forEach(function (key) {
-        var e = o[key];
-        if (_ryOutLive[key]) { live = true; return; }
-        if (e.st === 'gone' && Date.now() - e.t > 864e5) { ryOutEdit(key, e.id, function () { return false; }); return; }
-        if (ryOutMine(e) && (e.force || !/^(ask|conflict|gone)$/.test(e.st))) need = true;
-      });
-      if (live) { var p = ryOutGet(); Object.keys(_ryOutLive).forEach(function (key) { if (p[key] && p[key].own === RY_OUT_ME) p[key].hb = Date.now(); }); ryOutSet(p); }
-      ryOutBar();
-      if (!need || document.hidden || window.RY_VIEW || inFlight.size > 0 || (!now && (_loadInFlight > 0 || Date.now() - _ryOutChk < 45000))) return;
-      _ryOutChk = Date.now(); loadAllData(true, true);
-    }
-    function ryOutRetry(key) { ryOutEdit(key, null, function (e) { e.force = true; e.st = 'wait'; e.own = RY_OUT_ME; }); ryOutTick(true); }
-    function ryOutDrop(key) {
-      var e = ryOutGet()[key]; if (!e || _ryOutLive[key]) return;
-      ryOutEdit(key, null, function () { return false; }); delete _ryOutCb[e.id]; if (e.kind === 'note') { ryPendDrop(e.row); delete lmBusy[e.row]; }
-      ryOutBar(); loadAllData(true, true, true);
-    }
-    function ryOutBar() {
-      try { ryOutMark(); } catch (eMk) { console.error(eMk); }
-      var o = ryOutGet(), now = Date.now(), l = Object.keys(o).map(function (k) { return o[k]; }).filter(function (e) { return !(_ryOutLive[e.key] || (e.st === 'wait' && !e.force)) || now - e.t > 3000; });   // 3초 안에 끝나는 보통 저장엔 안 띄움
-      var b = document.getElementById('ryOutBar');
-      if (!l.length) { if (b) b.remove(); _ryOutOpen = false; return; }
-      if (!b) {
-        b = document.createElement('div'); b.id = 'ryOutBar'; b.setAttribute('role', 'status');
-        b.addEventListener('click', function (ev) {
-          var t = ev.target.closest('button'); if (!t) return;
-          if (t.dataset.a === 'open') _ryOutOpen = !_ryOutOpen; else if (t.dataset.a === 'retry') ryOutRetry(t.dataset.k); else ryOutDrop(t.dataset.k);
-          ryOutBar();
-        });
-        ryOutCss();
-        document.body.appendChild(b);
-      }
-      var bad = l.filter(function (e) { return !_ryOutLive[e.key] && e.st !== 'wait'; }), why = { fail: '연결이 안 돼 아직 저장 전 · 자동으로 다시 보내요', ask: '저장됐는지 확인이 필요해요', conflict: '그 사이 다른 내용으로 바뀌었어요', gone: '이미 처리됐거나 발주 확정에 없어요' };
-      var h = '<button type="button" class="h" data-a="open" aria-expanded="' + _ryOutOpen + '">' + (bad.length ? '저장 안 됨 ' + bad.length + '건' : '저장 중 ' + l.length + '건') + '<span>' + (_ryOutOpen ? '접기' : '보기') + '</span></button>';
-      if (_ryOutOpen) h += l.map(function (e) {
-        var live = !!_ryOutLive[e.key] || e.st === 'wait';
-        return '<div class="r"><b>' + escapeHtml(String(e.newName || e.name).split('\n')[0]) + '</b><small>' + (e.kind === 'confirm' ? '주문 완료' : '특이사항: ' + escapeHtml(String(e.note || '(비움)').slice(0, 60))) + '</small><small>' + (live ? '저장 중…' : why[e.st]) + '</small>'
-          + (live ? '' : '<p>' + (e.st === 'gone' ? '' : '<button type="button" data-a="retry" data-k="' + e.key + '">' + (e.st === 'conflict' ? '내 메모로 저장' : '다시 저장') + '</button>') + '<button type="button" class="x" data-a="drop" data-k="' + e.key + '">' + (e.st === 'gone' ? '확인' : '저장 취소') + '</button></p>') + '</div>';
-      }).join('');
-      b.className = bad.length ? 'bad' : ''; if (b._h !== h) { b._h = h; b.innerHTML = h; }
-    }
-    /* 상품 줄 안에도 표시 — 전송 대기 / 저장 안 됨(다시 저장) / 저장됨 HH:MM(10분) */
-    var _ryOutOk = {};
-    function ryOutCss() {
-      if (document.getElementById('ryOutCss')) return;
-      var cs = document.createElement('style'); cs.id = 'ryOutCss'; document.head.appendChild(cs);
-      cs.textContent = '#ryOutBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:5900;width:min(420px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:#fff;color:#101828;border:1px solid #EAECF0;border-radius:14px;box-shadow:0 8px 24px rgba(16,24,40,.16);font-size:14px;line-height:1.45}#ryOutBar.bad{border-color:#F04438}#ryOutBar button{min-height:44px;font:inherit;font-weight:700;cursor:pointer}#ryOutBar .h{width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 14px;background:none;border:0;color:inherit}#ryOutBar.bad .h{color:#B42318}#ryOutBar .h span{color:#475467;font-weight:600}#ryOutBar .r{padding:10px 14px;border-top:1px solid #EAECF0}#ryOutBar .r b,#ryOutBar .r small{display:block;overflow-wrap:anywhere}#ryOutBar .r small{font-size:13px;color:#475467}#ryOutBar .r p{display:flex;gap:8px;margin:8px 0 0}#ryOutBar .r p button{flex:1;border-radius:10px;border:1px solid #155EEF;background:#155EEF;color:#fff}#ryOutBar .r p .x{background:#fff;color:#344054;border-color:#D0D5DD}.ry-outmk{display:flex;flex-basis:100%;width:100%;align-items:center;gap:8px;box-sizing:border-box;padding:8px 12px 0;margin:0 0 6px;font-size:13px;font-weight:700;color:#475467}.ry-outmk .bad{color:#B42318}.ry-outmk .ok{color:#067647}.ry-outmk button{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid #155EEF;background:#fff;color:#155EEF;font:inherit;cursor:pointer}';
-    }
-    function ryOutMark() {
-      ryOutCss();
-      var o = ryOutGet(), want = {}, now = Date.now();
-      Object.keys(_ryOutOk).forEach(function (r) { if (now - _ryOutOk[r].t > 600000) delete _ryOutOk[r]; else want[r] = '<span class="ok">저장됨 ' + _ryOutOk[r].at + '</span>'; });
-      Object.keys(o).forEach(function (k) {
-        var e = o[k], w = e.kind === 'confirm' ? '주문 완료' : '메모';
-        want[e.row] = _ryOutLive[k] || e.st === 'wait' ? '<span>' + w + ' 전송 대기</span>' : '<span class="bad">' + w + ' 저장 안 됨' + '</span>' + (e.st === 'gone' ? '' : '<button type="button" onclick="event.stopPropagation(); ryOutRetry(\'' + k + '\')">다시 저장</button>');
-      });
-      [].forEach.call(document.querySelectorAll('.ry-outmk'), function (m) { if (!want[m.dataset.r]) m.remove(); });
-      Object.keys(want).forEach(function (r) {
-        [].forEach.call(document.querySelectorAll('[onclick^="completeInbound(' + r + ')"],[onclick^="confirmOrderPlaced(' + r + ')"],[data-approve-row="' + r + '"],[onclick^="reorderSoldOut(' + r + ')"]'), function (b) {
-          var c = b.closest('.ry-ocard, .ry-inrow, .ry25-pc, tr') || b.parentElement, m = c.querySelector('.ry-outmk');
-          if (!m) { m = document.createElement('div'); m.className = 'ry-outmk'; m.dataset.r = r; var h = c.tagName === 'TR' ? b.parentElement : c; h.insertBefore(m, h.firstChild); }
-          if (m._h !== want[r]) { m._h = want[r]; m.innerHTML = want[r]; }
-        });
-      });
-    }
-    window.addEventListener('pagehide', function () { var o = ryOutGet(), ch = false; Object.keys(o).forEach(function (k) { if (o[k].own === RY_OUT_ME) { o[k].hb = 0; ch = true; } }); if (ch) ryOutSet(o); });   // 다시 열면 바로 이어받게
-    window.addEventListener('online', function () { ryOutTick(true); });
-    setInterval(ryOutTick, 5000);
     var _lastResJson = '';
     function applyDashboardData(res) {
       try { ryPendApply(res); } catch (e) {}
-      try { ryOutApply(res); } catch (eO) {}   /* 1225 저장 대기 중인 주문완료 */
       try {
         var _j = JSON.stringify(res);
         if (_j === _lastResJson) return;      // 바뀐 게 없으면 화면을 다시 그리지 않는다
@@ -13116,7 +12951,6 @@ video {
         if (savedData) {
           const parsed = JSON.parse(savedData);
           try { ryPendApply(parsed); } catch (e) {}
-          try { ryOutApply(parsed); } catch (eO) {}
           cachedReviewItems = parsed.reviewItems || [];
           cachedOrderItems = parsed.orderItems || [];
           cachedInboundItems = parsed.inboundItems || [];
@@ -13591,7 +13425,6 @@ video {
     var HIST_OPEN = {};
     function histToggle(head) { var d = head.dataset.date; if (!d) return; HIST_OPEN[d] = !HIST_OPEN[d]; try { renderAllViews(); } catch (e) {} var again = document.querySelector('.hist-date-head[data-date="' + d + '"]'); if (again) again.scrollIntoView({ block: 'nearest' }); }
     function renderAllViews() {
-      setTimeout(function () { try { ryOutMark(); } catch (eMk) {} }, 0);   /* 1225 다시 그린 줄에도 저장 표시 */
       try { setTimeout(function () { try { if (currentTab === 'demand') { _dfQAt = 0; } dfQuickT(); } catch (eD) {} }, 0); } catch (eDf) {}   /* 1223 #23 자료가 새로 오면 주문예측 건수(·열려 있으면 목록)도 다시 */
       try { var _bm = !ryBoss();   /* 1116 MJ '직원들 폰에서는 부외품 탭이 안 보이게 · 나만' */ ['bwQuick', 'bwEntry'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = _bm; }); } catch (eBq) {}   try { bwPendWatch(); } catch (eBp) {}   /* 1109 MJ '전체 물류앱에서 부외품으로도 전환' — 문준만 홈 버튼 줄에 */
       var aeQ = document.activeElement; if (aeQ && /^(m-)?in-qty-/.test(aeQ.id || '') && aeQ.value !== aeQ.defaultValue) { INB_RPEND = 1; return; }   // 1027 입고 수량 입력 중이면 나중에 (inbQtyBlur) · 1029 숫자를 안 고친 칸(방향키로 옮겨 온 칸)은 바로 그림 — 커서는 ryQty 가 지킴
@@ -15025,7 +14858,7 @@ video {
       const key = 'confirm-' + rowNumber;
       if (inFlight.has(key)) return;
       inFlight.add(key);
-      showToast(window.RY_VIEW ? '주문 완료 · 입고대기로 넘겼어요' : '입고대기로 넘겼어요 · 저장 중…');
+      showToast('주문 완료 · 입고대기로 넘겼어요');
       const _nm = ryNameOf(rowNumber);
       try { ryMoveFx('[onclick^="confirmOrderPlaced(' + rowNumber + ')"]', cachedOrderItems.find(it => it.rowNumber === rowNumber), 'tabInboundBadge'); } catch (eFx) {}
       ryDoneFx(rowNumber, 'confirm', function () {   /* 1026 모션: 버튼 체크 → 카드 접힘 → 입고대기로 */
@@ -15038,12 +14871,18 @@ video {
           persistSnapshot();
         }
       });
-      if (window.RY_VIEW) { inFlight.delete(key); google.script.run.confirmOrderPlaced(rowNumber, currentSelectedMember, _nm); return; }   // 보기 전용은 저장 안 함
-      ryOutSave('confirm', 'confirmOrderPlaced', rowNumber, [rowNumber, currentSelectedMember, _nm], { name: _nm, day: cachedTodayStr || '' }, {   /* 1225 서버 확인 전까지 폰에 남김 */
-        ok: function () { inFlight.delete(key); loadAllData(true, true, true); },
-        no: function (m) { inFlight.delete(key); alert('주문 완료 처리 안 됨: ' + m); loadAllData(true, true, true); },
-        wait: function () { inFlight.delete(key); if (_reloadPending) { _reloadPending = false; loadAllData(false, true); } }
-      });
+      google.script.run
+        .withSuccessHandler(function (res) {
+          inFlight.delete(key);
+          if (res && res.success === false) { alert('주문 완료 처리 안 됨: ' + (res.message || '')); }
+          loadAllData(true, true, true);
+        })
+        .withFailureHandler(function (err) {
+          inFlight.delete(key);
+          alert('주문 완료 처리 오류: ' + (err && err.message ? err.message : err));
+          loadAllData(true, false, true);
+        })
+        .confirmOrderPlaced(rowNumber, currentSelectedMember, _nm);
     }
     /* 1216 MJ '아예 지워버려': 입고로 15일치 넘게 채워진 재고부족 자동 요청 → 화면에서 빼고 서버에서 발주 체크 끔(한 번만) */
     var _ryClrSent = {};
@@ -17239,7 +17078,7 @@ video {
     setInterval(function () { if (_reloadPending && inFlight.size === 0 && _loadInFlight === 0) { _reloadPending = false; loadAllData(true, true, true); } }, 300);
     function loadAllData(forceRefresh, silent, afterMutation) {
       if (inFlight.size > 0) { _reloadPending = true; return; }
-      const seq = ++_loadSeq, askedAt = Date.now();
+      const seq = ++_loadSeq;
       if (afterMutation) _minAcceptSeq = seq;
       _loadInFlight++;
       setSyncState('syncing', silent ? '목록 갱신 중…' : '동기화 중…');
@@ -17253,7 +17092,6 @@ video {
           if (seq < _appliedSeq || seq < _minAcceptSeq) { if (_loadInFlight === 0) setSyncState(_lastSyncAt ? 'idle' : 'error'); return; }
           if (!res) { setSyncState('error'); return; }
           _appliedSeq = seq;
-          if (forceRefresh) { try { ryOutReconcile(res, askedAt); } catch (eO) { console.error(eO); } }   /* 1225 남은 저장 정리 (ryOutTick · 저장 뒤 받은 목록) */
           if (isEditingQty()) {                  // 수량 입력 중이면 입력이 끝난 뒤 반영
             _pendingRes = res;
             setSyncState('done');
@@ -17323,7 +17161,6 @@ video {
           _verChecking = false;
           var v = r && r.v ? String(r.v) : null;
           if (!v) return;
-          try { ryNews(r); } catch (eNw) { console.error(eNw); }   // 1225 바뀐 메모는 목록을 기다리지 않고 바로
           if (_dataVer === null) { _dataVer = v; return; }      // 처음엔 기준만 잡는다
           if (v !== _dataVer) {
             _dataVer = v;
@@ -17345,26 +17182,7 @@ video {
         try { t.textContent = '새 변경 확인 · 동기화 중'; } catch (e) {}
       }
     }
-    /* 1225 P0 다른 폰이 방금 고친 특이사항을 바로 반영 · 입고 메모/지연 사유/제조사·경로가 바뀌었으면 그것만 다시 받음 */
-    var _ryNewsSeen = null, _ryMemoVer = null, _ryTouch = Date.now();
-    function ryNews(r) {
-      var l = r.n || [], first = !_ryNewsSeen, hit = false; if (first) _ryNewsSeen = {};
-      l.forEach(function (x) {
-        if (_ryNewsSeen[x.id]) return; _ryNewsSeen[x.id] = 1;
-        if (first || ryOutHas('note', x.r)) return;   // 첫 확인은 기준만 · 내가 저장 중인 메모는 안 덮음
-        ryNoteSyncAll(x.r, [x.o, x.m], x.t, x.m, x.c || undefined); hit = true;
-      });
-      if (hit) { persistSnapshot(); if (!isEditingQty()) renderAllViews(); }
-      if (r.m && _ryMemoVer !== null && r.m !== _ryMemoVer) {
-        if (IN_MEMO_AT) refreshInMemos(true);
-        if (DELAY_AT) refreshDelayReasons(true);
-        if (!document.querySelector('.ry-mr-ed')) { MR.fresh = {}; [].forEach.call(document.querySelectorAll('.ry-mr[data-mr]'), function (el) { el.classList.add('wait'); }); mrFill(); }
-      }
-      if (r.m) _ryMemoVer = r.m;
-    }
-    ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { _ryTouch = Date.now(); }, { capture: true, passive: true }); });
-    var _ryPoll = 0;
-    setInterval(function () { if (++_ryPoll % 2 === 0 || Date.now() - _ryTouch < 120000) checkForChanges(); }, 10000);   // 1225 쓰는 중(2분 안에 만짐)엔 10초, 아니면 예전처럼 20초 (구글 동시 실행 한도 때문에 모두 짧게는 안 함)
+    setInterval(checkForChanges, 20000);
     setTimeout(checkForChanges, 3000);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') setTimeout(checkForChanges, 500);
