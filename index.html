@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my28rwhv">
+  <meta name="ry-build" content="my2fu4x3">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -8638,7 +8638,35 @@ video {
                           rejectedItemsAll());
       return all.filter(function (x) { return x.rowNumber === rowNumber; })[0];
     }
-    var NOTE_BOX0 = '', NOTE_MR0 = null, NOTE_BC0 = '';
+    var NOTE_BOX0 = '', NOTE_MR0 = null, NOTE_BC0 = '', NOTE_TEXT0 = '', NOTE_CAT0 = '', NOTE_OPEN_ROW = 0;
+    /* 1225 '특이사항 수정이 저장 안 된다' — 같은 상품이 검색 결과(lastSearchResults) · 입고내역(cachedHistoryItems) ·
+       폰 상품 목록(RY_CAT) · 탭 목록에 서로 다른 객체로 들어 있어, 한 곳만 고치면 검색 카드와 다시 연 시트에 옛 특이사항이 그대로 남았다.
+       → 같은 줄(rowNumber)·이름의 사본 전부에 note·name·category 를 같이 반영하고 RY_CAT 도 저장한다 */
+    function ryNoteSyncAll(row, matchNames, note, newName, category) {
+      var nk = function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); };
+      var names = (matchNames || []).map(function (x) { return nk(x); }).filter(Boolean);
+      var lists = [cachedReviewItems, cachedOrderItems, cachedInboundItems, cachedHistoryItems, cachedStockCheckItems,
+        (typeof lastSearchResults !== 'undefined' ? lastSearchResults : null), rejectedItemsAll(),
+        (typeof RY_CAT !== 'undefined' && RY_CAT && RY_CAT.items ? RY_CAT.items : null)];
+      lists.forEach(function (arr) {
+        (arr || []).forEach(function (x) {
+          if (!x || x.rowNumber !== row) return;
+          if (x.isLog) return;   /* 1225 지난 입고 기록(isLog) 줄은 건드리지 않음 — 같은 행 번호라도 옛 기록 */
+          if (names.length && names.indexOf(nk(x.name)) === -1) return;
+          if (note !== undefined) x.note = note;
+          if (newName !== undefined && newName !== null) x.name = newName;
+          if (category !== undefined) x.category = category;
+        });
+      });
+      try { if (typeof ryCatSave === 'function') ryCatSave(); } catch (eC) {}
+      try { RY_SR_FULL = ''; } catch (eF) {}   /* 검색 카드 다시 그리게 */
+    }
+    /* 1225 저장이 안 된 이유가 시트 아래쪽에 가려 안 보이던 것 → 오류 칸으로 스크롤하고 알림도 같이 */
+    function noteErrShow(msg, toastMsg) {
+      var err = document.getElementById('noteErr');
+      if (err) { err.textContent = msg; err.classList.add('on'); try { err.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+      if (toastMsg !== null) { try { showToast(toastMsg === undefined ? msg : toastMsg, 3400); } catch (e2) {} }
+    }
     function openNote(rowNumber, name) {
       /* 1001 행 번호가 밀린 카드에서 눌러도 엉뚱한 상품이 안 열리게: 누른 카드의 이름과 같은 항목을 우선, 없으면 이름으로 찾아 그 행을 쓴다 */
       var nm = String(name || '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim(), item = null;
@@ -8652,6 +8680,7 @@ video {
       NOTE_NAME0 = item.name || ''; NOTE_NAME_SHOWN = NOTE_NAME0.replace(/\s*\n\s*/g, ' ');   /* 1002 이름에 줄바꿈이 있는 상품: 한 줄 칸에 보기 좋게 보여 주고, 이름을 안 고쳤으면 원래 이름 그대로 저장 */
       document.getElementById('noteName').value = NOTE_NAME_SHOWN;
       fillNoteCat(item.category || '기타');
+      NOTE_TEXT0 = item.note || ''; NOTE_CAT0 = item.category || ''; NOTE_OPEN_ROW = rowNumber;   /* 1225 시트를 열었을 때 보인 값(안 바꿨으면 '바뀐 게 없어요' 판단용) */
       var _inCycle = (cachedReviewItems || []).some(function (x) { return x.rowNumber === rowNumber; }) || (cachedOrderItems || []).some(function (x) { return x.rowNumber === rowNumber; });
       document.getElementById('noteDiscBtn').hidden = !_inCycle; document.getElementById('noteDiscHint').hidden = !_inCycle; document.getElementById('noteDpBtn').hidden = !_inCycle;
       noteNewCatShow(false);
@@ -8792,17 +8821,17 @@ video {
       var newName = document.getElementById('noteName').value.trim();
       if (newName === NOTE_NAME_SHOWN.trim()) newName = NOTE_NAME0;   // 이름을 안 건드렸으면 줄바꿈 포함 원래 이름 유지
       var err = document.getElementById('noteErr');
-      if (!newName) { err.textContent = '상품명은 비울 수 없어요.'; err.classList.add('on'); return; }
+      if (!newName) { noteErrShow('상품명은 비울 수 없어요.'); return; }
       /* 1009 창고 위치 (이름으로 저장 · 이름을 바꾸면 위치도 새 이름으로 옮김) */
       var locOld = typeof locOf === 'function' ? locOf(item) : '', locNew = typeof locNorm === 'function' ? locNorm(document.getElementById('noteLoc').value) : locOld;
-      if (locNew === null) { err.textContent = '창고 위치는 A-03-2 처럼 (구역 A~H · 선반 01~99 · 칸 1~9)'; err.classList.add('on'); return; }
+      if (locNew === null) { noteErrShow('창고 위치는 A-03-2 처럼 (구역 A~H · 선반 01~99 · 칸 1~9)'); return; }
       var locList = newName !== item.name && (locOld || locNew) ? [{ name: item.name, row: NOTE_ROW, loc: '' }, { name: newName, row: NOTE_ROW, loc: locNew }] : locNew !== locOld ? [{ name: item.name, row: NOTE_ROW, loc: locNew }] : [];
       /* 1103 1박스 입수 · 제조사·유통경로는 원래 저장 함수로 따로 (바뀐 것만) */
       var boxNew = document.getElementById('noteBox').value.trim();
-      if (boxNew !== NOTE_BOX0 && boxNew !== '' && !boxNew.replace(/[^0-9]/g, '')) { err.textContent = '1박스 입수는 숫자로 적어 주세요 (예: 10 또는 10개입)'; err.classList.add('on'); return; }
+      if (boxNew !== NOTE_BOX0 && boxNew !== '' && !boxNew.replace(/[^0-9]/g, '')) { noteErrShow('1박스 입수는 숫자로 적어 주세요 (예: 10 또는 10개입)'); return; }
       if (boxNew !== NOTE_BOX0) saveBoxRef(NOTE_ROW, { value: boxNew });
       var bcNew = ryBcList(document.getElementById('noteBc').value.replace(/[^0-9A-Za-z|;,\s-]/g, '')).map(function (b) { return b.replace(/\s+/g, ''); }).filter(Boolean).join('|');   /* 1118 바코드 칸 */
-      if (bcNew && !/^[0-9A-Za-z-]{4,20}(\|[0-9A-Za-z-]{4,20})*$/.test(bcNew)) { err.textContent = '바코드는 숫자로 적어 주세요 (여러 개면 | 로 나눠요)'; err.classList.add('on'); return; }
+      if (bcNew && !/^[0-9A-Za-z-]{4,20}(\|[0-9A-Za-z-]{4,20})*$/.test(bcNew)) { noteErrShow('바코드는 숫자로 적어 주세요 (여러 개면 | 로 나눠요)'); return; }
       if (bcNew !== NOTE_BC0) ryBcSave(NOTE_ROW, item.name, bcNew);
       if (mrCanSee()) { var mk = document.getElementById('noteMaker').value.trim().slice(0, 40), rt = document.getElementById('noteRoute').value.trim().slice(0, 300), m0 = NOTE_MR0 || { maker: '', route: '' };
         if (mk !== m0.maker || rt !== m0.route) mrSave(NOTE_ROW, { maker: { value: mk }, route: { value: rt } }); }
@@ -8812,9 +8841,14 @@ video {
       if (newCat === NOTE_NEWCAT) newCat = NOTE_CAT_PREV;
       newCat = catJoin(newCat, document.getElementById('noteSub').value);   // 0930 '대분류 › 하위'
       var before = item.note || '', beforeName = item.name, beforeCat = item.category || '', row = NOTE_ROW;
+      /* 1225 findItemByRow 가 먼저 집는 객체가 '지난 입고 기록(isLog)'일 수 있어(같은 행 번호) 되돌릴 값이 비지 않게,
+         시트에 쓰기 전 기준값은 시트를 열었을 때 보인 값(NOTE_TEXT0·NOTE_NAME0·NOTE_CAT0)을 쓴다 */
+      var _opened = NOTE_OPEN_ROW === row;
+      if (_opened) { before = String(NOTE_TEXT0 || '').trim(); beforeName = NOTE_NAME0 || beforeName; beforeCat = NOTE_CAT0; }
+      /* 1225 '바뀐 게 없어요' 는 시트를 열었을 때 보인 값과 견준다 (사본끼리 값이 어긋나 있어도 헛돌지 않게) */
       if (text === before && newName === beforeName && newCat === beforeCat) { btn.disabled = false; btn.textContent = '저장하기'; closeNote(); if (locList.length) { locSave(locList); showToast(locNew ? '창고 위치를 ' + locNew + ' 로 저장했어요' : '창고 위치를 지웠어요'); } else if (bcNew === NOTE_BC0 && boxNew === NOTE_BOX0) showToast('바뀐 게 없어요'); return; }
       if (locList.length) locSave(locList);
-      item.note = text; item.name = newName; item.category = newCat;   // 화면에 먼저 반영
+      ryNoteSyncAll(row, [beforeName, newName], text, newName, newCat);   // 화면에 먼저 반영 (검색 카드 · 입고내역 · RY_CAT 전부)
       ryPendAdd(row, beforeName, { name: newName, note: text, cat: newCat });
       try { lmBusy[row] = 1; } catch (e) {}   // 1003 내 저장이 끝나기 전엔 월 한도 자동 꼬리표가 따로 덮어쓰지 않게
       /* 1003 사용자: 저장이 느림 → 서버 답을 기다리지 않고 바로 닫는다. 실패하면 되돌리고 입력한 내용 그대로 다시 열어준다 */
@@ -8823,19 +8857,25 @@ video {
       showToast(beforeName !== newName ? ('이름을 ' + newName + ' 으로 바꿨어요') : (newCat !== beforeCat && text === before) ? ('카테고리를 ' + newCat + ' (으)로 바꿨어요') : (text ? '특이사항을 저장했어요' : '특이사항을 비웠어요'));
       function undo(msg) {
         ryPendDrop(row);
-        item.note = before; item.name = beforeName; item.category = beforeCat;
-        var shN = String(msg || '').match(/\(시트: (.+)\)$/); if (shN) { item.name = beforeName = shN[1]; try { loadAllData(true, true, true); } catch (eL) {} msg = '앱에 보이던 이름이 시트와 달라서(' + shN[1] + ') 맞췄어요 · 한 번 더 저장해 주세요'; }   /* 1117 MJ 겔포스 — 이름을 연달아 바꾸다 한 번이 서버에서 거절되면 화면 이름이 시트와 어긋나 다음 저장이 계속 막혔음 → 시트 이름으로 맞추고 다시 받기 */
+        var shN = String(msg || '').match(/\(시트: (.+)\)$/); if (shN) { try { loadAllData(true, true, true); } catch (eL) {} msg = '앱에 보이던 이름이 시트와 달라서(' + shN[1] + ') 맞췄어요 · 한 번 더 저장해 주세요'; }   /* 1117 MJ 겔포스 — 이름을 연달아 바꾸다 한 번이 서버에서 거절되면 화면 이름이 시트와 어긋나 다음 저장이 계속 막혔음 → 시트 이름으로 맞추고 다시 받기 */
+        try { ryNoteSyncAll(row, [beforeName, newName], before, shN ? shN[1] : beforeName, beforeCat); } catch (eS) {}   /* 1225 되돌릴 때도 모든 사본을 같이 */
+        if (shN) beforeName = shN[1];
         renderAllViews();
         showToast('저장 안 됐어요 · ' + msg);
         try {
           openNote(row, beforeName);
           document.getElementById('noteName').value = newName === NOTE_NAME0 ? NOTE_NAME_SHOWN : newName;
           document.getElementById('noteText').value = text;
-          err.textContent = msg; err.classList.add('on');
+          noteErrShow(msg, null);   /* 1225 오류 칸으로 스크롤 (알림은 위 showToast 가 이미 띄움) */
         } catch (e) {}
       }
       google.script.run
-        .withSuccessHandler(function (res) { try { delete lmBusy[row]; } catch (e) {} if (!res || res.success === false) undo((res && res.message) ? res.message : '저장 실패'); else renderAllViews(); })
+        .withSuccessHandler(function (res) {
+          try { delete lmBusy[row]; } catch (e) {}
+          if (!res || res.success === false) { undo((res && res.message) ? res.message : '저장 실패'); return; }
+          if (res.name && res.name !== newName) { try { ryNoteSyncAll(row, [newName, beforeName], text, res.name, newCat); } catch (eN) {} }
+          renderAllViews();
+        })
         .withFailureHandler(function () { try { delete lmBusy[row]; } catch (e) {} undo('잠시 뒤 다시 시도해주세요.'); })
         .updateProduct(row, beforeName, newName, text, currentSelectedMember || '', newCat);
     }
@@ -12384,16 +12424,60 @@ video {
       keys.forEach(function (row) {
         var p = o[row]; if (!p || Date.now() - p.t > 180000) { delete o[row]; ch = true; return; }
         var hit = false;
-        ['reviewItems', 'orderItems', 'inboundItems', 'stockCheckItems'].forEach(function (k) {   // 입고 기록(history)은 지난 로그라 덮지 않음
-          (res[k] || []).forEach(function (it) {
-            if (String(it.rowNumber) !== String(row) || (it.name !== p.old && it.name !== p.name)) return;
-            hit = true;
-            if (String(it.note || '').indexOf(p.note) === 0 && it.name === p.name && (it.category || '') === (p.cat || '')) { delete o[row]; ch = true; return; }   // 시트에 반영됨 (뒤에 자동 꼬리표가 붙어도 반영으로 봄)
-            it.note = p.note; it.name = p.name; it.category = p.cat;
-          });
+        var one = function (it) {
+          if (!it || String(it.rowNumber) !== String(row) || (it.name !== p.old && it.name !== p.name)) return;
+          hit = true;
+          if (String(it.note || '').indexOf(p.note) === 0 && it.name === p.name && (it.category || '') === (p.cat || '')) { delete o[row]; ch = true; return; }   // 시트에 반영됨 (뒤에 자동 꼬리표가 붙어도 반영으로 봄)
+          it.note = p.note; it.name = p.name; it.category = p.cat;
+        };
+        ['reviewItems', 'orderItems', 'inboundItems', 'stockCheckItems'].forEach(function (k) {   // 지난 입고 기록(isLog)은 덮지 않음
+          (res[k] || []).forEach(one);
         });
+        /* 1225 입고완료 상품 줄(isLog 아님)은 지금 상태라 같이 — 저장 직후 새로고침에 옛 특이사항이 되돌아오던 것 */
+        (res.historyItems || []).forEach(function (it) { if (it && !it.isLog) one(it); });
+        if (hit) {   /* 1225 검색 결과와 폰 상품 목록(RY_CAT)에도 같은 값을 같이 (새로고침 직후 검색 카드가 옛 값으로 보이던 것) */
+          [(typeof lastSearchResults !== 'undefined' ? lastSearchResults : null), (typeof RY_CAT !== 'undefined' && RY_CAT ? RY_CAT.items : null)].forEach(function (arr) {
+            (arr || []).forEach(function (it) { if (it && String(it.rowNumber) === String(row) && (it.name === p.old || it.name === p.name)) { it.note = p.note; it.name = p.name; it.category = p.cat; } });
+          });
+          try { if (typeof ryCatSave === 'function') ryCatSave(); } catch (eC) {}
+          try { RY_SR_FULL = ''; } catch (eF) {}
+        } else {
+          /* 1225 보강: 미주문(IDLE)처럼 대시보드 목록에 없는 상품은 여기서 확인할 수 없어도 검색 결과·폰 목록 사본은 저장 중 값을 유지
+             (서버 목록에 반영됐는지는 ryPendApplyCat 이 폰 목록을 새로 받을 때 확인해 지운다) */
+          var patchedSr = false;
+          [(typeof lastSearchResults !== 'undefined' ? lastSearchResults : null), (typeof RY_CAT !== 'undefined' && RY_CAT ? RY_CAT.items : null)].forEach(function (arr) {
+            (arr || []).forEach(function (it) { if (it && String(it.rowNumber) === String(row) && (it.name === p.old || it.name === p.name)) { it.note = p.note; it.name = p.name; it.category = p.cat; patchedSr = true; } });
+          });
+          if (patchedSr) { try { if (typeof ryCatSave === 'function') ryCatSave(); } catch (eC2) {} try { RY_SR_FULL = ''; } catch (eF2) {} }
+        }
       });
       if (ch) ryPendSet(o);
+    }
+    /* 1225 보강: 폰 상품 목록(RY_CAT)을 서버에서 새로 받을 때 — 저장 중 표시(ryPend)가 있는 상품은 새 목록에도 그 값을 덮어 보여주고,
+       서버 목록에 이미 그 값이 있으면 표시를 지운다 (대시보드 목록에 안 나오는 미주문 상품까지) */
+    function ryPendApplyCat() {
+      if (!RY_CAT || !RY_CAT.items) return;
+      var o = ryPendGet(), keys = Object.keys(o); if (!keys.length) return;
+      var ch = false, changed = false;
+      keys.forEach(function (row) {
+        var p = o[row]; if (!p) return;
+        if (Date.now() - p.t > 180000) { delete o[row]; ch = true; return; }
+        var found = false, reflected = false;
+        RY_CAT.items.forEach(function (it) {
+          if (!it || String(it.rowNumber) !== String(row) || (it.name !== p.old && it.name !== p.name)) return;
+          found = true;
+          if (String(it.note || '').indexOf(p.note) === 0 && it.name === p.name && (it.category || '') === (p.cat || '')) { reflected = true; return; }
+          it.note = p.note; it.name = p.name; it.category = p.cat; changed = true;
+        });
+        if (found && reflected) { delete o[row]; ch = true; }
+      });
+      if (ch) ryPendSet(o);
+      if (changed) {
+        [(typeof lastSearchResults !== 'undefined' ? lastSearchResults : null)].forEach(function (arr) {
+          (arr || []).forEach(function (it) { var p = it && o[it.rowNumber]; if (!p) return; if (it.name === p.old || it.name === p.name) { it.note = p.note; it.name = p.name; it.category = p.cat; } });
+        });
+        try { RY_SR_FULL = ''; } catch (eF) {}
+      }
     }
     var _lastResJson = '';
     function applyDashboardData(res) {
@@ -18185,6 +18269,7 @@ video {
           _catLoading = false;
           if (!r || !r.ok || !Array.isArray(r.items)) return;
           RY_CAT = { v: String(r.v), t: Date.now(), items: r.items };
+          try { ryPendApplyCat(); } catch (ePc) {}   /* 1225 저장 중 표시(ryPend)가 있는 상품은 새 목록에도 그 값으로 (미주문 상품) */
           ryCatSave();
           try { setTimeout(dfQuickT, 0); } catch (eDf) {}   /* 1223 #23 상품 목록이 오면 주문예측 건수 */
           try { if (typeof dshSoft === 'function') dshSoft(); } catch (eDs) {}   /* 1029 열린 대시보드에 사진·분류 */
@@ -28530,6 +28615,13 @@ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not
 }
 @media (max-width:357px){
   html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not(#v11a5):not(#v11a6):not(#v11a7):not(#v11a8):not(#v11a9):not(#v11a10):not(#v11a11):not(#v11a12):not(#v11a13):not(#v11a14):not(#v11a15):not(#v11a16):not(#v11a17):not(#v11a18):not(#v11a19):not(#v11a20) body:not(#v11b1):not(#v11b2):not(#v11b3):not(#v11b4):not(#v11b5):not(#v11b6):not(#v11b7):not(#v11b8):not(#v11b9):not(#v11b10):not(#v11b11):not(#v11b12):not(#v11b13):not(#v11b14):not(#v11b15):not(#v11b16):not(#v11b17):not(#v11b18):not(#v11b19):not(#v11b20).ry-compact .ry25-toolrow .ry-tools>button>#npqBadge[data-alert="1"]{top:2px!important;right:2px!important;min-width:12px!important;height:12px!important;padding:0 1px!important;font-size:8.5px!important;border-width:1.5px!important}
+}
+</style>
+<style id="ry-note-sheet-pc">
+/* 1225 특이사항(상품 수정) 시트 — PC 에서만: ① 칩이 가로 스크롤바로 잘리던 것 → 줄바꿈 ② 시트를 내려도 '상품 수정 · 닫기' 줄이 위에 남게(고정) */
+@media(min-width:768px){
+  html body:not(#_):not(#_) #noteSheet .ava-chips{flex-wrap:wrap;overflow-x:visible;padding-bottom:0}
+  html body:not(#_):not(#_) #noteSheet .ava-head{position:sticky;top:-18px;z-index:3;background:#fff;padding:18px 0 8px;margin:-18px 0 4px;border-radius:18px 18px 0 0}
 }
 </style>
 <script id="ry-27-v13-1225-js">
