@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my6wnz89">
+  <meta name="ry-build" content="my719xgw">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -373,7 +373,7 @@
 </script>
   <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><!-- 1228 #53 갤럭시(안드로이드 크롬)만: 키보드가 열리면 화면 크기는 그대로·보이는 창만 줄어(resizes-visual 기본) 검색 후 내릴 때 상단 메뉴·고정 검색창·박스가 한 덩어리로 같이 밀림 → 키보드만큼 화면 자체를 줄임. 아이폰 사파리는 이 값을 무시(변화 없음) -->
 
   <title>발주 성수레디영약국</title>
   <meta name="theme-color" content="#004494">
@@ -8333,7 +8333,8 @@ video {
         + (j.recent ? '<span class="df-b rc" title="최근 3일 안에 입고 — 입고 수량은 예상 재고에 이미 들어가 있어요">최근 3일 입고</span>' : '')
         + (j.stage ? '<span class="df-b fl">이미 주문 중 · ' + STG[j.stage] + (j.stage !== 'review' ? ' · 입고 예정 ' + escapeHtml(String(it.targetQty || '?')) + (it.unit || '개') : '') + '</span>' : '')
         + (j.sepWhy ? '<span class="df-b sp">' + escapeHtml(j.sepWhy) + '</span>' : '');
-      var sugTxt = j.sug.n + j.sug.u + (j.sug.u === '박스' ? ' (' + j.sug.pcs + '개)' : '');
+      var sugTxt = j.sug.n + j.sug.u + (j.sug.u === '박스' ? ' (' + j.sug.pcs + '개)' : ''), sugBx = ryQtySplit(j.sug.n, j.sug.u, it.boxUnit);   /* 1228 #51 완제품 · 낱개 */
+      if (sugBx) sugTxt += ' · ' + sugBx;
       var act = j.stage || (j.sepWhy && !/^부외품/.test(j.sepWhy)) ? '' : '<div class="df-act"><label class="df-q">참고 <input type="number" id="df-qty-' + row + '" value="' + j.sug.n + '" min="1" max="99999" inputmode="numeric"> ' + j.sug.u + '</label><button type="button" class="df-req" onclick="dfRequest(' + row + ', this)">주문 요청</button></div>';
       return '<article class="df-card' + (j.neg ? ' is-neg' : '') + '" data-row="' + row + '">'
         + '<div class="df-top">' + img + '<div class="df-h"><b class="df-n">' + escapeHtml(nm) + '</b>' + ryPdBtn(it)
@@ -8345,6 +8346,7 @@ video {
         + '<div><dt>15일 판매</dt><dd>' + (j.s15 == null ? '<small class="na">미집계</small>' : dfNum(j.s15)) + '</dd></div>'
         + '<div class="sh"><dt>부족</dt><dd>' + dfNum(j.short) + '</dd></div>'
         + '</dl>'
+        + (ryS15Split(j.s15, it.boxUnit) ? '<p class="df-bx">15일 판매 ' + dfNum(j.s15) + '개 = <b class="ry-bxs">' + ryS15Split(j.s15, it.boxUnit) + '</b></p>' : '')   /* 1228 #51 칸 안에선 두 줄로 꺾여서 표 아래 한 줄로 */
         + '<p class="df-sug">권장 발주 <b>' + sugTxt + '</b> <small>참고값 · 확정 아님 · 15일치 기준 (재고부족 자동 요청도 같은 기준·수량)</small></p>'
         + (j.st && j.st.how ? '<details class="df-how"><summary>예상 재고 계산 근거</summary><p>' + escapeHtml(j.st.how) + (j.st.sure ? '' : ' · 주문 수량 기준이라 그 전 재고를 몰라 적게 나올 수 있어요') + '</p></details>' : '')
         + act + '</article>';
@@ -13092,7 +13094,7 @@ video {
     function pvZoomAt(z, cx, cy) { var ov = document.getElementById('imgPreviewOverlay'); if (!ov) return; var im = ov.querySelector('img'); z = Math.max(1, Math.min(6, z)); var r = im.getBoundingClientRect(), c0x = r.left + r.width / 2 - PV.x, c0y = r.top + r.height / 2 - PV.y; PV.x = cx - c0x - (cx - c0x - PV.x) * z / PV.z; PV.y = cy - c0y - (cy - c0y - PV.y) * z / PV.z; PV.z = z; pvApply(); }
     function pvZoomReset() { PV.z = 1; PV.x = 0; PV.y = 0; pvApply(); }
     /* 1021 MJ: 사진 크게 보기에서만 두 손가락 확대 허용 (앱 화면은 평소처럼 확대 막음) */
-    function pvZoom(on) { var m = document.querySelector('meta[name="viewport"]'); if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0, ' + (on ? 'maximum-scale=5.0, user-scalable=yes' : 'maximum-scale=1.0, user-scalable=no')); }
+    function pvZoom(on) { /* 1228 #53 interactive-widget 유지 (빼면 사진 닫은 뒤 갤럭시 키보드 밀림 다시 생김) */ var m = document.querySelector('meta[name="viewport"]'); if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0, interactive-widget=resizes-content, ' + (on ? 'maximum-scale=5.0, user-scalable=yes' : 'maximum-scale=1.0, user-scalable=no')); }
     function pvBig(url) { return /lh3\.googleusercontent\.com\/d\//.test(url) ? url.split('=')[0] + '=s1600' : url; }
     function pvStep(d) { if (PV.list.length < 2) return; PV.i = (PV.i + d + PV.list.length) % PV.list.length; pvShow(); }
     function pvShow() { pvZoomReset(); var ov = document.getElementById('imgPreviewOverlay'), n = PV.list.length, c = document.getElementById('imgPrevC'); if (n > 1) ov.querySelector('img').src = pvBig(PV.list[PV.i]); document.getElementById('imgPrevP').hidden = document.getElementById('imgPrevN').hidden = c.hidden = n < 2; c.textContent = (PV.i + 1) + ' / ' + n; }
@@ -14203,7 +14205,7 @@ video {
                   class="px-2 py-1 text-xs font-black rounded-lg border shadow-sm transition ${currentUnit === '박스' ? 'bg-indigo-600 text-white' : 'bg-blue-50 text-blue-700 border-blue-300'}">
             ${currentUnit}
           </button>
-        </div>${type === 'review' ? ryRvPreHtml(item) : ''}
+        </div>${type === 'review' || type === 'order' ? ryQtySplitHtml(item, '') : ''}${type === 'review' ? ryRvPreHtml(item) : ''}
       `;
 
       let actionButtons = '';
@@ -14331,7 +14333,7 @@ video {
                        onblur="saveModifiedQtyAndUnit(${item.rowNumber}, this)" class="ry6-qinput">
                 <button type="button" id="m-unit-btn-${item.rowNumber}" onclick="toggleMobileUnit(${item.rowNumber})"
                         class="ry6-unit ${currentUnit === '박스' ? 'bg-indigo-600 text-white' : 'bg-blue-50 text-blue-700 border-blue-300'}">${currentUnit}</button>
-              </div>
+              </div>${type === 'review' || type === 'order' ? ryQtySplitHtml(item, 'm-') : ''}
             </div>
             <div class="ry6-tools">${ryPdBtn(item)}${ry6EditBtn(item)}</div>
           </div>
@@ -14519,10 +14521,42 @@ video {
     }
 
     /* 1009 MJ: PC에서 15일 판매가 눈에 안 띔 → 큰 숫자 알약 + 단계 색 (0 회색 · 1~9 진한 글자 · 10~29 파랑 · 30↑ 파란 바탕 흰 글자) */
+    /* ═══ 1228 #51 원재 '낱개 · 박스 바코드 둘 다 있는 상품은 15일 판매에 (12개입 4개 단품 0개) · 발주 확인엔 완제품 몇 개 낱개 몇 개'
+       표시 전용 보조 라벨 — 시트 저장값 · 예상 재고 · 발주 계산 · 정렬은 그대로 (15일 판매 · 주문 수량은 지금처럼 '개' 기준 숫자).
+       1box(입수) 칸이 비었거나 1 이하 · 소수면 라벨 없음 · 0 · 음수 · 숫자 아님도 라벨 없음. 시험 = tools/box-unit-display.js (아래 BOXPC 블록을 그대로 꺼내 돌림) */
+    /* BOXPC-BEGIN */
+    function ryPackOf(bu) { var m = String(bu == null ? '' : bu).replace(/,/g, '').match(/\d+(?:\.\d+)?/), t = m ? m[0] : ''; if (t === '') return 0;   /* 첫 숫자만 ('10개입x2' 를 102로 읽지 않게) */ var n = Number(t); return isFinite(n) && n > 1 && Math.floor(n) === n ? n : 0; }
+    /** 총 낱개 total · 1box bu → { p: 입수, b: 박스(완제품) 수 = floor(total / p), r: 남는 낱개 = total % p, t } 또는 null */
+    function ryBoxSplit(total, bu) {
+      var p = ryPackOf(bu), x = String(total == null ? '' : total).replace(/,/g, '').trim();
+      if (!p || !/^-?\d+(\.\d+)?$/.test(x)) return null;
+      var t = Number(x); if (!isFinite(t) || t <= 0) return null;
+      var b = Math.floor(t / p + 1e-9), r = Math.round((t - b * p) * 10) / 10; if (r < 0) r = 0;
+      return { p: p, b: b, r: r, t: t };
+    }
+    /** 15일 판매 라벨: '12개입 4개 · 단품 0개' (0도 그대로 씀) */
+    function ryS15Split(total, bu) { var s = ryBoxSplit(total, bu); return s ? s.p + '개입 ' + s.b + '개 · 단품 ' + s.r + '개' : ''; }
+    /** 발주 확인 라벨: 주문 수량 qty (unit '박스'면 × 입수) → '완제품 X개(N개입) · 낱개 Y개' */
+    function ryQtySplit(qty, unit, bu) {
+      var p = ryPackOf(bu), x = String(qty == null ? '' : qty).replace(/,/g, '').trim(); if (!p || !/^\d+(\.\d+)?$/.test(x)) return '';
+      var q = Number(x), s = ryBoxSplit(unit === '박스' ? q * p : q, bu); return s ? '완제품 ' + s.b + '개(' + s.p + '개입) · 낱개 ' + s.r + '개' : '';
+    }
+    /* BOXPC-END */
+    function ryS15SplitHtml(total, bu) { var t = ryS15Split(total, bu); return '<small class="ry-bxs" data-bu="' + escapeHtml(String(bu == null ? '' : bu)) + '"' + (t ? '' : ' hidden') + ' title="1box ' + ryPackOf(bu) + '개 기준으로 나눠 본 것 (표시만 · 저장 숫자는 그대로)">' + (t ? '(' + t + ')' : '') + '</small>'; }
+    function ryQtySplitHtml(item, pre) { var t = ryQtySplit(String(item.targetQty == null ? '' : item.targetQty).replace(/[^0-9.]/g, ''), item.unit || '개', item.boxUnit); return ryPackOf(item.boxUnit) ? '<small class="ry-bxq" id="' + pre + 'bxq-' + item.rowNumber + '" data-bu="' + escapeHtml(String(item.boxUnit)) + '"' + (t ? '' : ' hidden') + '>' + escapeHtml(t) + '</small>' : ''; }
+    /* 주문 수량 · 단위를 바꾸는 동안 라벨만 바로 다시 씀 (저장은 기존 saveModifiedQtyAndUnit 그대로) */
+    function ryBxqSync(pre, row) {
+      var el = document.getElementById(pre + 'bxq-' + row); if (!el) return;
+      var inp = document.getElementById(pre + 'qty-' + row), ub = document.getElementById(pre + 'unit-btn-' + row);
+      var t = ryQtySplit(inp ? inp.value : '', ub ? String(ub.textContent || '').trim() : '개', el.getAttribute('data-bu'));
+      if (el.textContent !== t) el.textContent = t; el.hidden = !t;
+    }
+    document.addEventListener('input', function (e) { var m = e.target && e.target.id && /^(m-)?qty-(\d+)$/.exec(e.target.id); if (m) ryBxqSync(m[1] || '', m[2]); }, true);
+    document.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[id^="unit-btn-"],[id^="m-unit-btn-"]') : null; if (!b) return; var m = /^(m-)?unit-btn-(\d+)$/.exec(b.id); if (m) setTimeout(function () { ryBxqSync(m[1] || '', m[2]); }, 0); }, true);
     function s15Num(v) { var t = String(v == null ? '' : v).replace(/[^0-9.]/g, ''); return t === '' ? null : Number(t); }
     function s15Txt(v) { var n = s15Num(v); return n == null ? '-' : String(n); }
     function s15Tier(v) { var n = s15Num(v); return 's15-' + (n == null ? 'na' : n >= 1000 ? 't6' : n >= 500 ? 't5' : n >= 100 ? 't4' : n >= 30 ? 't3' : n >= 10 ? 't2' : n >= 1 ? 't1' : 'z'); }   // 1022 MJ '100·500·1000개 단위로 색이 달랐으면'
-    function s15TierSync(inp) { var p = inp.closest('.s15p, .ry-stat.s15'); if (p) p.className = p.className.replace(/\bs15-(na|z|t\d)\b/, s15Tier(inp.value)); }
+    function s15TierSync(inp) { var p = inp.closest('.s15p, .ry-stat.s15'); if (p) p.className = p.className.replace(/\bs15-(na|z|t\d)\b/, s15Tier(inp.value)); var bx = p && p.querySelector('.ry-bxs'); if (bx) { var t = ryS15Split(inp.value, bx.getAttribute('data-bu')); bx.textContent = t ? '(' + t + ')' : ''; bx.hidden = !t; } }   /* 1228 #51 박스/낱개 라벨도 같이 */
     // 주문 검토: 15일 판매 숫자 편집 (PC: sales15-행, 폰: m-sales15-행). 칸을 벗어나면 저장
     var S30 = false;   /* 1027 MJ '15일 판매를 누르면 30일 판매량, 다시 누르면 15일' — 한 번 누르면 모든 카드가 같이 바뀜 · 새로고침하면 15일 */
     /* ═══ 1106 MJ '갑자기 많이 나가는 상품을 빨리 알아서 주문해 두게' + '상품 옆에 급상승 표시' + '예상 재고가 너무 빨리 소진되면 자동으로 주문 검토로'
@@ -14696,7 +14730,8 @@ video {
       if (S30) val = '<b class="whitespace-nowrap">' + (r ? r.v : '…') + '</b>';
       else val = type === 'review' ? sales15InputHtml(item, mob) : '<b class="whitespace-nowrap">' + escapeHtml(s15Txt(item.sales15)) + '</b>';
       var cls = (S30 ? s15Tier(r ? r.v / 2 : null) + ' s30' : s15Tier(item.sales15)), tt = ' title="최근 ' + d + '일 판매량"';   // 1104 MJ '30일 판매 색이 다 똑같아 — 판매량 따라 차등': 30일 값 ÷ 2 로 15일과 같은 단계 색 (같은 속도면 같은 색)
-      return mob ? '<span class="ry-stat s15 ' + cls + '"' + tt + '>' + lab + ' ' + val + '<span class="ry-u">개</span>' + few + '</span>' : '<span class="s15p ' + cls + '"' + tt + '>' + val + few + lab + '</span>';
+      var bxs = !S30 && ryPackOf(item.boxUnit) ? ryS15SplitHtml(item.sales15, item.boxUnit) : '';   /* 1228 #51 (12개입 4개 · 단품 0개) — 15일 보기일 때만 */
+      return mob ? '<span class="ry-stat s15 ' + cls + '"' + tt + '>' + lab + ' ' + val + '<span class="ry-u">개</span>' + few + bxs + '</span>' : '<span class="s15p ' + cls + '"' + tt + '>' + val + few + lab + bxs + '</span>';
     }
     function sales15InputHtml(item, isMobile) {
       const v = String(item.sales15 == null ? '' : item.sales15).replace(/[^0-9.\-]/g, '');
@@ -19158,7 +19193,7 @@ video {
             <div class="ry25-pc-name">${escapeHtml(item.name)} ${endedBadge(item)}</div>
             <div class="ry25-pc-row" onclick="event.stopPropagation()">
               ${ry25StatusBadge(item)}
-              ${!item._mo && /^\d+(\.\d+)?$/.test(String(item.sales15 == null ? '' : item.sales15).trim()) ? `<button type="button" class="ry25-b s15b s15e ${s15Tier(item.sales15)}" title="최근 15일 판매 수량 · 눌러서 고치기" onclick="event.stopPropagation(); ryS15Edit(${item.rowNumber})">15일 판매 <b>${escapeHtml(String(item.sales15).trim())}</b>개</button>` : ''}
+              ${!item._mo && /^\d+(\.\d+)?$/.test(String(item.sales15 == null ? '' : item.sales15).trim()) ? `<button type="button" class="ry25-b s15b s15e ${s15Tier(item.sales15)}" title="최근 15일 판매 수량 · 눌러서 고치기" onclick="event.stopPropagation(); ryS15Edit(${item.rowNumber})">15일 판매 <b>${escapeHtml(String(item.sales15).trim())}</b>개${ryS15Split(item.sales15, item.boxUnit) ? ' <small class="ry-bxs">(' + ryS15Split(item.sales15, item.boxUnit) + ')</small>' : ''}</button>` : ''}
               ${boxChipHtml(item)}
               ${catChip(item)}
               ${ryFlowDates(item)}
@@ -20049,7 +20084,7 @@ video {
       return '<div class="ry25-rf ' + group + '" data-rf-row="' + row + '">'
         + '<div class="ry25-rf-img">' + img + '</div>'
         + '<div class="ry25-rf-m"><b class="ry25-rf-n">' + escapeHtml(it.name) + '</b>'
-        + '<span class="ry25-rf-meta">' + meta.map(escapeHtml).join(' · ') + ' <span class="s15b ' + s15Tier(s15) + '" title="최근 15일 판매 수량">15일 판매 <b>' + (s15 == null ? '-' : s15) + '</b></span></span>'
+        + '<span class="ry25-rf-meta">' + meta.map(escapeHtml).join(' · ') + ' <span class="s15b ' + s15Tier(s15) + '" title="최근 15일 판매 수량">15일 판매 <b>' + (s15 == null ? '-' : s15) + '</b>' + (ryS15Split(s15, it.boxUnit) ? ' <small class="ry-bxs">(' + ryS15Split(s15, it.boxUnit) + ')</small>' : '') + '</span></span>'
         + (chip ? '<span class="ry25-rf-chip ' + group + '">' + escapeHtml(chip) + '</span>' : '') + hint
         + '</div>' + act + '</div>';
     }
@@ -22642,7 +22677,7 @@ video {
       else if (cur.estStock != null) { estHtml = stkN(cur.estStock) + '<small>개</small>'; estHow = cur.estHow || ''; }
       else estHtml = '<span class="v na">기록 없음</span>';
       var s15 = String(cur.sales15 == null ? '' : cur.sales15).trim();
-      var s15Html = /^\d+(\.\d+)?$/.test(s15) ? (escapeHtml(s15) + '<small>개</small>') : '<span class="v na">미집계</span>';
+      var s15Html = /^\d+(\.\d+)?$/.test(s15) ? (escapeHtml(s15) + '<small>개</small>' + (ryS15Split(s15, cur.boxUnit) ? '<small class="ry-bxs">(' + ryS15Split(s15, cur.boxUnit) + ')</small>' : '')) : '<span class="v na">미집계</span>';   /* 1228 #51 */
       var cat = String(cur.category || '').trim();
       html += '<div class="pd-hero">'
         + '<div class="pd-hero-top">'
@@ -27042,6 +27077,12 @@ html.ry-blue:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5) body:not(#d6):not(#d7)
 html:not(.ry-blue) .df-empty,html:not(.ry-blue) .df-foot{color:#475467}
 .ry-df-q i:not(:empty){font-style:normal;font-weight:800;color:#B42318}
 @media(max-width:420px){.df-m dd{font-size:16px}.df-m{gap:4px}}
+/* 1228 #51 박스/낱개 병기 (표시만) — 한 덩어리로 줄바꿈, 좁으면 아래 줄로 */
+.ry-bxs,.ry-bxq{display:inline-block;margin-left:4px;font-size:11px;line-height:1.3;font-weight:700;color:#0054B7;letter-spacing:-.02em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;vertical-align:middle;max-width:100%}
+.ry-bxs[hidden],.ry-bxq[hidden]{display:none!important}
+.ry-bxq{display:block;margin:4px 0 0;text-align:center}
+.df-bx{margin:6px 0 0;font-size:12px;color:#344054}.df-bx .ry-bxs{margin-left:2px;font-size:12px}
+.s15p .ry-bxs,.pd-hero .ry-bxs{display:block;margin:2px 0 0;font-size:10.5px}
 </style>
 <style id="ry-ux-1223">/* ═══ 1223 #22 원재 긴급 — 장식 제거 뒤 업무 강조 · 모바일 정리 ═══
    ① 빨강은 '주문 필요 · 부족 · 긴급(지연) · 승인 대기 · 부족 건수' 에만: 흰 바탕 + #C81E1E 글자/2px 선 (흰 바탕 대비 5.74:1, AA 통과)
