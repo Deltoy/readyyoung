@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my2s6ivo">
+  <meta name="ry-build" content="my6msaco">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -29034,7 +29034,8 @@ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not
     doc.body.classList.toggle('ry11-hg-open', compact && hgOpen);
     var tv = byId('ry11CompactToggle');
     if (tv) {
-      tv.textContent = compact ? '펼치기 ▾' : '접기 ▴';
+      var tvT = compact ? '펼치기 ▾' : '접기 ▴';   /* 1228 #43 P0: 같은 글자면 안 씀 — 이 버튼은 감시 구역(#ry8Sec3) 안이라 매번 쓰면 감시가 다시 불려 무한 반복 */
+      if (tv.textContent !== tvT) tv.textContent = tvT;
       tv.setAttribute('aria-expanded', compact ? 'false' : 'true');
       tv.title = compact ? '홈 화면 펼치기 — 판매 목표·빠른 실행 5버튼을 모두 보여요' : '홈 화면 접기 — 컴팩트 보기';
     }
@@ -29156,14 +29157,16 @@ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not
     if (!ok) { if (view) clearOff(view); if (fe) fe.hidden = true; return; }
     var units = unitsOf(view);
     units.forEach(function (u) { u.classList.remove('ry11-off'); });
+    /* 1228 #43 P0: 보이는지는 여기서 한 번에 읽어 둠 — 아래에서 클래스 쓰기와 번갈아 읽으면 카드마다 화면 전체 레이아웃을 다시 계산해 한 번에 6초 멈춤 */
+    var vis = units.map(visibleNow);
     var cnt = { all: 0, soldout: 0, urgent: 0 };
-    units.forEach(function (u) {
-      if (!visibleNow(u)) return;
+    units.forEach(function (u, i) {
+      if (!vis[i]) return;
       var c = classify(u, view);
       cnt.all++; if (c.sold) cnt.soldout++; else if (c.urg) cnt.urgent++;   /* 품절 우선 상호배타 */
     });
     ['all', 'soldout', 'urgent'].forEach(function (k) {
-      var b = fb.querySelector('[data-n="' + k + '"]'); if (b) b.textContent = String(cnt[k]);
+      var b = fb.querySelector('[data-n="' + k + '"]'); if (b && b.textContent !== String(cnt[k])) b.textContent = String(cnt[k]);   /* 1228 #43 P0: 바뀔 때만 (감시 무한 반복 방지) */
     });
     var chips = fb.querySelectorAll('.ry11-fchip');
     for (var i = 0; i < chips.length; i++) {
@@ -29171,8 +29174,8 @@ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not
       chips[i].classList.toggle('on', on); chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     var shown = 0;
-    units.forEach(function (u) {
-      if (!visibleNow(u)) { u.classList.add('ry11-off'); return; }
+    units.forEach(function (u, i) {
+      if (!vis[i]) { u.classList.add('ry11-off'); return; }
       var c = classify(u, view);
       var match = filter === 'all' || (filter === 'soldout' && c.sold) || (filter === 'urgent' && c.urg);
       u.classList.toggle('ry11-off', !match);
@@ -29183,9 +29186,10 @@ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not
     if (fe) {
       if (filter !== 'all' && shown === 0) {
         fe.hidden = false;
-        fe.innerHTML = '<b>' + (filter === 'soldout' ? '품절인 상품이 없어요' : '긴급 상품이 없어요') + '</b>' +
+        var feH = '<b>' + (filter === 'soldout' ? '품절인 상품이 없어요' : '긴급 상품이 없어요') + '</b>' +
           '<span>' + (filter === 'soldout' ? '이 목록에는 품절 표시가 된 상품이 없어요.' : '이 목록에는 예상 재고가 마이너스이거나 0인 상품이 없어요.') + '</span>' +
           '<button type="button">전체 보기</button>';
+        if (fe.getAttribute('data-ryh') !== feH) { fe.setAttribute('data-ryh', feH); fe.innerHTML = feH; }   /* 1228 #43 P0: 같은 안내면 다시 안 그림 (감시 무한 반복 방지) */
       } else fe.hidden = true;
     }
   }
