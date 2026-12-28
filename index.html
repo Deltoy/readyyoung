@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my6msaco">
+  <meta name="ry-build" content="my6wnz89">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -381,8 +381,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="성수레디영약국">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-
-
 
 
   <meta name="robots" content="noindex, nofollow">
@@ -5260,7 +5258,6 @@ html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8
 <style>/* 1203 MJ '물류 파이프라인을 빼자' — 제목 줄(● 물류 파이프라인 ———) 숨김, 3칸 탭 버튼은 그대로 */
 html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #tabMenuBar>.ry25-seclabel{display:none!important}
 </style>
-
 <style id="ry-original-refine">/* ═══ 1221 레디영 UI/UX 개선 덮개 (원로드 시안) ═══
    - 기존 화면 구조 · 함수 · 버튼 순서는 그대로. CSS 만 덮어요.
    - <html class="ry-skin"> 에 class="ry-skin" 이 있을 때만 켜져요 → 빼면 즉시 원래 모습.
@@ -20654,7 +20651,8 @@ video {
       var PKS = s15Packs();   /* 1217 앱 설정(도구 › 설정)에서 더하고 고친 환산까지 */
       PKS.forEach(function (pk) {
         var q = 0, hit = false; out.forEach(function (x) { pk.from.forEach(function (f) { if (s15Key(x.n) === s15Key(f[0])) { q += x.q * f[1]; hit = true; } }); });
-        if (!hit) return; out = out.filter(function (x) { return s15Key(x.n) !== s15Key(pk.to); }); var p = s15Prep(pk.to); p.n = pk.to; p.q = Math.round(q * 100) / 100; p.pack = true;   /* 1027 하루치엔 낱병 2병 = 0.07팩이 0으로 반올림돼 예상 재고에서 빠지던 것 → 소수 둘째 자리까지 (15일 판매 칸에 쓸 땐 아래에서 반올림) */ var fu = pk.from.filter(function (f) { return f[1] === 1; })[0], fx = fu && out.filter(function (y) { return s15Key(y.n) === s15Key(fu[0]); })[0]; if (fx && fx.price != null) { p.price = fx.price; p.cost = fx.cost; }   /* 1019 MJ: 사입가·판매가는 한 팩(28포·28병) 줄 기준 — 예전엔 비어서 1포 값이 남아 있었음 */
+        if (!hit) return; var fu = pk.from.filter(function (f) { return f[1] === 1; })[0], fx = fu && out.filter(function (y) { return s15Key(y.n) === s15Key(fu[0]); })[0];   /* 1228 #45 단가 줄은 아래 필터 전에 잡음 — 1개 줄 이름이 to 와 같으면(비타500 1병 · 알디콤PLUS 1포) 필터에 먼저 지워져 사입가·판매가가 비던 것 */
+        out = out.filter(function (x) { return s15Key(x.n) !== s15Key(pk.to); }); var p = s15Prep(pk.to); p.n = pk.to; p.q = Math.round(q * 100) / 100; p.pack = true;   /* 1027 하루치엔 낱병 2병 = 0.07팩이 0으로 반올림돼 예상 재고에서 빠지던 것 → 소수 둘째 자리까지 (15일 판매 칸에 쓸 땐 아래에서 반올림) */ if (fx && fx.price != null) { p.price = fx.price; p.cost = fx.cost; }   /* 1019 MJ: 사입가·판매가는 한 팩(28포·28병) 줄 기준 — 예전엔 비어서 1포 값이 남아 있었음 */
         p.packTxt = pk.from.map(function (f) { var x = out.filter(function (y) { return s15Key(y.n) === s15Key(f[0]); })[0]; return x ? f[0].replace(/^.*?(\d+\s*(?:포|병|ea)).*$/i, '$1') + ' ' + x.q + '개' : ''; }).filter(Boolean).join(' + ') + ' = ' + (Math.round(q * 10) / 10) + '패키지'; out.push(p);
       });
       var pf = {}; PKS.forEach(function (pk) { pk.from.forEach(function (f) { if (s15Key(f[0]) !== s15Key(pk.to)) pf[s15Key(f[0])] = 1; }); }); out = out.filter(function (x) { return !pf[s15Key(x.n)]; });   /* 1019 합친 낱개 줄은 뺌 — 예전 연결(젤리 → '1포' 줄)이 합친 숫자를 덮어쓰던 것 */
@@ -20728,6 +20726,9 @@ video {
     }
     var S15_ALIAS = {};   /* POS 판매 상품명 → 앱 주문 상품명 (새로 생기면 여기에 한 줄) */
     [['닥터 리쥬올 더 PDRN 시그니처 SET', '닥터리쥬올 더 PDRN 시그니처 세트'], ['리쥬올 3-step 어드밴스드 스킨케어 시스템 세트', '닥터 리쥬올 3-step 어드밴스드 스킨케어 시스템'], ['12ml리쥬비에스', '리쥬비에스 12ml']].forEach(function (x) { S15_ALIAS[s15Key(x[0])] = x[1]; });
+    /* 1228 #45 (#42 · #44) 코드 기본 연결: 앱 상품 → POS 이름. 시트 연결(_15일판매_연결)이 있으면 그게 먼저 (시트를 안 건드리고 고정). 벨더웰 낱병 POS 줄을 @12병@ 이 갖게 → 7병 상품은 같은 줄을 앞부분 일치로 못 가져감 */
+    var S15_LINK_DEF = {};
+    [['벨더웰 이뮨 멀티비타 듀오 @12병@', '벨더웰 이뮨 멀티비타 듀오']].forEach(function (x) { S15_LINK_DEF[s15Key(x[0])] = x[1]; });
     /* 1217 MJ '앱 안에서 수동으로' — 낱개→묶음 환산 = 코드 기본(S15_PACKS) + 앱 설정('_15일판매_연결' 의 'p:POS키' = {"n":POS 이름,"q":N개=1묶음(0=끔),"to":앱 상품}) */
     function s15PackOv() { var L = (S15.info && S15.info.links) || {}, out = []; Object.keys(L).forEach(function (k) { if (k.indexOf('p:') !== 0) return; try { var o = JSON.parse(L[k]); if (o && o.n && o.to) out.push(o); } catch (e) {} }); return out; }
     function s15Packs() {
@@ -20766,7 +20767,12 @@ video {
       { to: '헤파토스시럽 3개입', from: [['헤파토스시럽 20ml x 3앰플', 1], ['헤파토스앰플', 1 / 3]] },
       { to: '릴리이브 스칼프턴 시카 피디알엔 딥클린 샴푸', from: [['릴리이브 스칼프턴턴시카 PDRN딥크린샴푸', 1], ['릴리이브 스칼프턴 시카 PDRN 딥클린 샴푸', 1]] },
       { to: '라라올라액 20ml x 30바이알', from: [['라라올라액(L-아스파르트산-L-아르기닌', 1 / 30]] },
-      { to: '한강멸균거즈(小) 5장 3호 (5cm*5cm*8겹)', from: [['한강멸균거즈 5x5 ３호 1매', 1 / 5]] },
+      { to: '한강멸균거즈(小) 5장 3호 (5cm*5cm*8겹)', from: [['한강멸균거즈 5x5 ３호 1매', 1 / 5], ['한강멸균거즈３호 5x5 20매', 4]] },   /* 1228 #45 20매 = 5장 4묶음 (POS 「…20매」 10,000원 = 1매 500원 × 20) — 어느 상품에도 안 들어가 덜 세던 줄 */
+      /* 1228 #45 (#44 누락) 이름에 묶음 수가 적혀 있고 단가로도 맞는 것만 — 낱개 단위 상품이면 묶음 줄 = N개, 묶음 단위 상품이면 낱개 줄 = 1/N. 크기 모르는 가네톡 · 르네핏 · 리버큐 박스 · 라라올라 묶음은 docs/pos-barcode-todo.md 로 */
+      { to: '비타500 ACE(비타민C 500mg) 1병', from: [['비타500 ACE(비타민C 500mg) 1병', 1], ['비타500 ACE(비타민C 500mg) 1팩 10개입', 10]] },   // 1팩 6,000원 = 1병 600원 × 10
+      { to: '슬리핑보틀10개입', from: [['슬리핑보틀10개입', 1], ['슬리핑보틀100ml', 1 / 10]] },   // 10개입 60,000원 · 100ml 1병 6,500원
+      { to: '알디콤PLUS 1포', from: [['알디콤PLUS 1포', 1], ['알디콤PLUS 12포', 12]] },   // 12포 44,400원 = 1포 3,700원 × 12
+      { to: '파마티크 알엑스 홍삼스틱 프리미엄 50포', from: [['파마티크 알엑스 홍삼스틱 프리미엄 50포', 1], ['파마티크 알엑스 홍삼스틱 프리미엄 10포', 1 / 5]] },   // 앱 「…10g x 10포 5개」 가 이 POS 이름에 연결 · 10포 = 50포의 1/5
       /* 1022 MJ '한 박스 = 3g 2포짜리 10팩(10봉지)' · '2p*10pack 이 1개(한 박스) 팔린 것' — 앱 1개 = 박스 · 2개입(1봉지) = 1/10 · 3g 1개입(1포) = 1/20 · 옛 이름 2줄(60g 2포 10팩 / 30g 3g x 10p)은 하나로 합침 */
       { to: '큐원 상쾌환 숙취해소 3g x 2포 x 10팩', from: [['큐원 상쾌환 숙취해소 2p*10pack', 1], ['상쾌환숙취해소 2개입', 1 / 10], ['큐원 상쾌환 숙취해소 3g 1개입', 1 / 20]] },
       /* 1022 MJ '1팩 10포인데 1포씩도 팔아서 판매량이 애매해' — 상쾌환 스틱 맛별: 1포 = 1/10팩 + 10개입 */
@@ -20808,13 +20814,14 @@ video {
       });
       var stemOwners = {}; Object.keys(groups).forEach(function (k) { var sk = s15Stem(groups[k].name).k; stemOwners[sk] = (stemOwners[sk] || 0) + 1; });   /* 앱 쪽에도 같은 꼬리 뗀 이름이 하나뿐일 때만 */
       var oldN = {}; Object.keys(groups).forEach(function (k) { oldN[groups[k].old] = (oldN[groups[k].old] || 0) + 1; });
-      var lnK = {}; Object.keys(groups).forEach(function (k) {
+      var lnK = {}, tkBy = {}; Object.keys(groups).forEach(function (k) {   /* 1228 #45 tkBy = 그 POS 줄의 주인 앱 상품 이름 (중복 확인 문구용) */
         var g = groups[k], ln = links[k];
         if (ln == null && g.old !== k && oldN[g.old] === 1) ln = links[g.old];   /* 1017 줄바꿈 고치기 전 연결(첫 줄 이름)도 — 다른 상품과 겹치지 않을 때만 */
-        lnK[k] = ln; if (ln && ln.indexOf('||') > 0) { ln.split('||').forEach(function (n) { if (byName[n]) byName[n].tk = 1; }); return; }   /* 1117 POS 이름 여러 개 합산 연결 */
-        var own = ln === '-' ? null : (ln && byName[ln]) || (byKey[k] !== 'dup' && byKey[k]); if (own) own.tk = 1;   /* 1113 같은 이름·연결로 주인이 있는 POS 줄 = tk → 다른 앱 상품에겐 확인 추천·AI 후보로 안 줌 — 당케어프로가 '생유산균 락토핏 당케어' 줄을, 캐니스킨이 카네스텐 줄을 추천받아 매일 확인에 뜨던 것 */
+        if (ln == null && typeof S15_LINK_DEF !== 'undefined') ln = S15_LINK_DEF[k];   /* 1228 #45 시트 연결이 없을 때만 코드 기본 연결 */
+        lnK[k] = ln; if (ln && ln.indexOf('||') > 0) { ln.split('||').forEach(function (n) { if (byName[n]) { byName[n].tk = 1; tkBy[n] = g.name; } }); return; }   /* 1117 POS 이름 여러 개 합산 연결 */
+        var own = ln === '-' ? null : (ln && byName[ln]) || (byKey[k] !== 'dup' && byKey[k]); if (own) { own.tk = 1; tkBy[own.n] = g.name; }   /* 1113 같은 이름·연결로 주인이 있는 POS 줄 = tk → 다른 앱 상품에겐 확인 추천·AI 후보로 안 줌 — 당케어프로가 '생유산균 락토핏 당케어' 줄을, 캐니스킨이 카네스텐 줄을 추천받아 매일 확인에 뜨던 것 */
       });
-      return Object.keys(groups).map(function (k) {
+      var res = Object.keys(groups).map(function (k) {
         var g = groups[k], ln = lnK[k];
         if (ln === '-') { g.st = 'skip'; return g; }
         if (ln && ln.indexOf('||') > 0) {   /* 1117 MJ '닥터리쥬올 토너 판매량이 POS와 안 맞아' — POS에 같은 상품이 이름 둘로 찍힘(닥터리쥬올 311 베리어 토너 + 리쥬올 어드밴스드 311 베리어 토너) → 연결 값 'A||B' = 두 줄 합 */
@@ -20829,13 +20836,25 @@ video {
         if (byKey[k] && byKey[k] !== 'dup') { g.x = byKey[k]; g.st = 'auto'; return g; }
         if (ln && ln !== '-') { g.x = { n: ln, q: 0, zero: true }; g.st = 'auto'; g.linked = true; return g; }   // 1027 연결된 상품이 이 엑셀(그날)에 없음 = 0개 — 비슷한 다른 줄(모발아 레드↔블랙)을 대신 잡던 것
         var gs = s15Stem(g.name), cand = gs.k.length >= 3 ? byStem[gs.k] : null;   /* 용량 꼬리만 다르고 엑셀에 그 이름이 하나뿐 → 자동. 둘 다 용량이 있는데 다르면(100정 ≠ 600정) 확인으로 */
-        if (cand && cand.length === 1 && stemOwners[gs.k] === 1) { var cx = cand[0], same = s15SameSize(gs.sz, cx.stem.sz); if (same || !cx.tk) { g.x = cx; g.score = same ? 1 : .8; g.st = same ? 'auto' : 'check'; return g; } }
+        if (cand && cand.length === 1 && stemOwners[gs.k] === 1) { var cx = cand[0], same = s15SameSize(gs.sz, cx.stem.sz);
+          if (!cx.tk) { g.x = cx; g.score = same ? 1 : .8; g.st = same ? 'auto' : 'check'; g.fz = 1; return g; }
+          if (same) { g.x = cx; g.score = 1; g.st = 'check'; g.dup = tkBy[cx.n] || '다른 상품'; return g; }   /* 1228 #45 주인 있는 줄은 자동으로 안 줌 → 확인 (전엔 꼬리만 같으면 자동 = 두 상품이 같은 줄을 셈) */
+        }
         var a = s15Prep(g.name), best = null, bs = 0, sec = 0, top = function (free) { best = null; bs = sec = 0; xs.forEach(function (x) { if (free && x.tk) return; var s = s15Score(a, x); if (s > bs) { sec = bs; bs = s; best = x; } else if (s > sec) sec = s; }); };
-        top(); if (best && best.tk && !(bs >= .9 && bs - sec >= .05)) top(true);   /* 1113 주인 있는 줄은 확실할 때(같은 상품 다른 이름·앞부분 같음 = 자동)만 같이 씀 — 애매한 확인 추천으로는 안 줌 */
+        var sure = function () { return best && bs >= .9 && bs - sec >= .05; };
+        /* 1228 #45 (#44 확정 중복 4종) 앞부분 일치(0.9)로 이미 주인 있는 줄을 자동으로 같이 쓰던 것(1113) → 같은 POS 수량이 두 상품에 들어가 두 번 셈 (벨더웰 @12병@ · 7병 둘 다 25)
+           → 주인 없는 줄에서 다시 찾아 확실하면 그걸로, 아니면 주인 있는 줄은 「확인」으로만 (맞아요를 눌러야 연결 · 안 누르면 0) */
+        top(); var own = best && best.tk && sure() ? best : null;
+        if (best && best.tk) top(true);
+        if (own && !sure()) { g.x = own; g.score = .9; g.st = 'check'; g.dup = tkBy[own.n] || '다른 상품'; return g; }
         g.x = best; g.score = bs;
-        g.st = bs >= .9 && bs - sec >= .05 ? 'auto' : bs >= .6 ? 'check' : 'none';
+        g.st = sure() ? 'auto' : bs >= .6 ? 'check' : 'none'; if (g.st === 'auto') g.fz = 1;
         return g;
-      }).filter(function (g) { return g.active || g.st === 'auto' || (g.st === 'check' && g.x && g.x.q >= 3); });   /* 1001 주문 흐름 밖 상품도 엑셀에서 3개 이상 팔린 후보면 확인 목록에 (안 그러면 0으로 지워짐) */
+      });
+      /* 1228 #45 주인 없는 POS 줄 하나를 앞부분 일치 · 꼬리 일치(fz)로 상품 둘 이상이 자동으로 가져가면 → 모두 「확인」 (누가 주인인지 사람이 고름 · 안 고르면 0) */
+      var claim = {}; res.forEach(function (g) { if (g.st === 'auto' && g.fz && g.x) (claim[g.x.n] = claim[g.x.n] || []).push(g); });
+      Object.keys(claim).forEach(function (n) { var cs = claim[n]; if (cs.length < 2) return; cs.forEach(function (g) { g.st = 'check'; g.dup = cs.filter(function (o) { return o !== g; }).map(function (o) { return o.name; }).join(' · '); }); });
+      return res.filter(function (g) { return g.active || g.st === 'auto' || (g.st === 'check' && g.x && g.x.q >= 3); });   /* 1001 주문 흐름 밖 상품도 엑셀에서 3개 이상 팔린 후보면 확인 목록에 (안 그러면 0으로 지워짐) */
     }
     function s15LoadLib(cb) {
       if (window.XLSX) return cb();
@@ -20934,7 +20953,7 @@ video {
       var btn = function (st, t, cls) { return '<button type="button" class="' + (cls || 's15-b') + '" data-k="' + k + '" onclick="s15Set(this.dataset.k,\'' + st + '\')">' + t + '</button>'; };
       var h = '<li class="s15-it ' + g.st + '"><div class="s15-nm"><b>' + escapeHtml(g.name) + '</b>';
       if (g.st === 'auto') h += '<span class="s15-x">' + (g.ai ? '🤖 ' : '') + escapeHtml(g.x.n) + '</span></div><div class="s15-v"><s>' + cur + '</s>' + RYI.arrowright + '<b>' + g.x.q + '</b></div>' + btn('wrong', '틀려요', 's15-l');
-      else if (g.st === 'check') h += '<span class="s15-x">' + (g.aiSug ? '🤖 AI 추천 · ' : '') + '엑셀: ' + escapeHtml(g.x.n) + ' · <b>' + g.x.q + '개</b></span></div><div class="s15-acts">' + btn('ok', '맞아요', 's15-b pri') + btn('find', '다른 상품') + btn('skip', '건너뛰기') + '</div>';
+      else if (g.st === 'check') h += '<span class="s15-x">' + (g.aiSug ? '🤖 AI 추천 · ' : '') + '엑셀: ' + escapeHtml(g.x.n) + ' · <b>' + g.x.q + '개</b>' + (g.dup ? ' · ⚠️ 「' + escapeHtml(g.dup) + '」도 같은 줄 — 맞아요를 안 누르면 0' : '') + '</span></div><div class="s15-acts">' + btn('ok', '맞아요', 's15-b pri') + btn('find', '다른 상품') + btn('skip', '건너뛰기') + '</div>';
       else if (g.st === 'none') h += '<span class="s15-x">엑셀에서 못 찾았어요 · 지금 ' + cur + '</span></div><div class="s15-acts">' + btn('find', '찾아서 연결', 's15-b pri') + btn('skip', '매주 건너뛰기') + '</div>';
       else h += '<span class="s15-x">매주 건너뛰어요</span></div>' + btn('wrong', '다시 맞추기', 's15-l');
       if (g.find && g.st !== 'auto' && g.st !== 'skip') h += '<div class="s15-find"><input type="search" placeholder="엑셀 상품명 검색" aria-label="엑셀 상품명 검색" data-k="' + k + '" oninput="s15Find(this.dataset.k, this.value)"><div id="s15f-' + id + '" class="s15-opts"></div></div>';
@@ -20993,7 +21012,7 @@ video {
       var gs = S15.groups || [], chk = gs.filter(function (g) {
         if (g.st !== 'check' && g.st !== 'none') return false;
         var m = String(mem['a:' + g.key] || '');
-        if (/^x\|/.test(m)) { var mx = S15.xs.filter(function (y) { return y.n === m.slice(2); })[0]; if (mx && !mx.tk) { g.x = mx; g.st = 'check'; g.aiSug = true; return false; } }
+        if (/^x\|/.test(m)) { var mx = S15.xs.filter(function (y) { return y.n === m.slice(2); })[0]; if (mx && !mx.tk) { if (g.x !== mx) delete g.dup; g.x = mx; g.st = 'check'; g.aiSug = true; return false; } }
         if (/^0\|/.test(m) && (Date.parse(td) - Date.parse(m.slice(2))) / 864e5 <= 7) { if (g.st === 'check') { g.st = 'none'; g.ai = true; } return false; }
         return true;
       });
@@ -21024,14 +21043,14 @@ video {
             if (t.kind === 'app') {
               var x = p.pick > 0 ? t.cands[p.pick - 1] : null;
               if (x && p.sure && !takenX[x.n] && s15SafeAi(t.g.name, x)) { t.g.x = x; t.g.st = 'auto'; t.g.pick = true; t.g.ai = true; takenX[x.n] = 1; takenG[t.g.key] = 1; applied++; }
-              else if (x) { t.g.x = x; t.g.st = 'check'; t.g.aiSug = true; S15.unsure.push(t.g.name); S15.aiMem['a:' + t.g.key] = 'x|' + x.n; }   // 애매 → AI 추천만 걸어 두고 사람이 '맞아요'
+              else if (x) { if (t.g.x !== x) delete t.g.dup; t.g.x = x; t.g.st = 'check'; t.g.aiSug = true; S15.unsure.push(t.g.name); S15.aiMem['a:' + t.g.key] = 'x|' + x.n; }   // 애매 → AI 추천만 걸어 두고 사람이 '맞아요'
               else { if (t.g.st === 'check') { t.g.st = 'none'; t.g.ai = true; wrong++; } S15.aiMem['a:' + t.g.key] = '0|' + td; }
             } else if (p.skip) S15.aiMem['x:' + s15Key(t.x.n)] = '-';
             else {
               var g = p.pick > 0 ? t.cands[p.pick - 1] : null, xk = 'x:' + s15Key(t.x.n);
               if (g && (g.st === 'auto' || takenG[g.key])) { vari++; S15.aiMem[xk] = '-'; }   // 이미 이어진 앱 상품의 다른 줄 (낱개·묶음·색상) → 새로 등록하지 않음
               else if (g && p.sure && !takenX[t.x.n] && s15SafeAi(g.name, t.x)) { g.x = t.x; g.st = 'auto'; g.pick = true; g.ai = true; takenG[g.key] = 1; takenX[t.x.n] = 1; applied++; }
-              else if (g) { if (g.st === 'none' || g.st === 'check') { g.x = t.x; g.st = 'check'; g.aiSug = true; S15.aiMem['a:' + g.key] = 'x|' + t.x.n; } S15.unsure.push(g.name); }
+              else if (g) { if (g.st === 'none' || g.st === 'check') { if (g.x !== t.x) delete g.dup; g.x = t.x; g.st = 'check'; g.aiSug = true; S15.aiMem['a:' + g.key] = 'x|' + t.x.n; } S15.unsure.push(g.name); }
               else if (s15Unit(t.x.n) || takenX[t.x.n]) { vari++; S15.aiMem[xk] = '-'; }   // 낱개 줄인데 짝이 없으면 묶음 상품 확인이 필요 → 등록 안 함
               else { var cn = typeof invCatOf === 'function' ? invCatOf({ name: t.x.n, spec: '' }) : ''; if (cn || cn === null) { vari++; if (cn) S15.aiMem[xk] = '-'; (S15.similar = S15.similar || []).push(t.x.n + ' ≈ ' + (cn || '(상품 목록을 못 불러와 확인 못 함)')); } else S15.newList.push(t.x); }   // 1022 목록을 못 불러왔으면(null) 자동 등록하지 않음   // 앱에 비슷한 이름이 있으면 새로 등록하지 않고 확인 목록으로 (중복 등록 막기)
             }
@@ -21068,7 +21087,7 @@ video {
       var list = [], links = {}, cnt = 0, keep0 = [];
       S15.groups.forEach(function (g) {
         if (g.st === 'auto') { cnt++; g.rows.forEach(function (r) { list.push({ row: r, value: g.x.q, n: (g.rn || {})[r] }); }); if (g.pick) links[g.key] = g.x.n; }
-        else if (g.st === 'check' && String(g.cur == null ? '' : g.cur).trim() !== '' && isFinite(+g.cur)) g.rows.forEach(function (r) { keep0.push({ row: r, value: +g.cur, n: (g.rn || {})[r] }); });   // 1026 MJ '판단 어려워 · 제외하고 진행' → 확인 안 한 건 지금 숫자 그대로 (0으로 안 지움)
+        else if (g.st === 'check' && !g.dup && String(g.cur == null ? '' : g.cur).trim() !== '' && isFinite(+g.cur)) g.rows.forEach(function (r) { keep0.push({ row: r, value: +g.cur, n: (g.rn || {})[r] }); });   // 1026 MJ '판단 어려워 · 제외하고 진행' → 확인 안 한 건 지금 숫자 그대로 (0으로 안 지움)
         else if (g.st === 'skip' && g.pick) links[g.key] = '-';
         else if (g.unlink) links[g.key] = null;
       });
