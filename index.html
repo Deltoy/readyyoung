@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my719xgw">
+  <meta name="ry-build" content="my727o40">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -8270,7 +8270,7 @@ video {
        기존 재주문 예측(입고 주기) · 재고부족 자동 요청(7일치) · 급상승 · 마이너스 · 월 한도 · 홍삼팩 · 아크릴박스 자동은 그대로 */
     /* 1223 #23 원재 승인 — 하한 '15일 판매 ≥ 5' (29건 기준): 1~4개 소량 판매 상품은 기본 자동 주문 검토에서 제외하고 #26 재발주 보류 후보로 분리. dfJudge 한 곳에서 주문예측 목록·자동 승격에 같이 적용 · 자동 low 규칙의 LOW.min 도 이 값 */
     var DF_MIN15 = 5;   /* 1223 #23 하한 (원재 'scm으로써 정석에 가까운 방법으로 가자' → 15일 판매 5개 이상) */
-    var DF = { sec: { flow: false, sep: false, na: false } };
+    var DF = { sec: { flow: false, sep: false, na: false }, mode: (function () { try { return localStorage.getItem('ry_df_mode') === 'rop' ? 'rop' : '15'; } catch (e) { return '15'; } })() };   /* 1228 #46 mode = 15일 기준 | ABC·ROP (이 폰에만 기억) */
     /** 15일 판매 칸 값 → 숫자 · 빈칸 · '-' · 숫자 아님은 null (0으로 단정하지 않음 = 미집계) */
     function dfS15(v) { var t = String(v == null ? '' : v).replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; }
     /** 순수 판단 (시험용으로 따로): it = 상품 목록 한 줄, st = stkOf(it) 결과(null 이면 예상 재고 모름), env = { inFlow, recentIn } */
@@ -8353,11 +8353,14 @@ video {
     }
     function dfRender(L) {
       var body = document.getElementById('dfBody'), cntEl = document.getElementById('demandCount'); if (!body) return;
+      if (L && document.activeElement && body.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;   /* 1228 #46 15초 자동 갱신이 입력 중인 칸(ROP 설정 · 참고 수량)을 지우지 않게 — 직접 바꾼 때(L 없이 부름)는 바로 그림 */
       L = L || dfList();
       if (!L.ready) { body.innerHTML = '<p class="df-empty">상품 목록 · 재고 자료를 받는 중이에요…</p>'; if (cntEl) cntEl.textContent = '…'; return; }
       if (cntEl) cntEl.textContent = L.main.length + '건';
+      var ropH = ''; try { ropH = ropHead(L); } catch (eR) { ropH = ''; }   /* 1228 #46 비교 · 전환 · 설정 (실패해도 기존 15일 목록은 그대로) */
+      if (DF.mode === 'rop' && ropH) { body.innerHTML = ropH + ropBody(); if (cntEl) cntEl.textContent = ROP.last.main.length + '건'; return; }
       var sec = function (k, title, arr, desc) { return arr.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b><small>' + desc + '</small></summary>' + arr.slice(0, 200).map(dfCard).join('') + '</details>' : ''; };
-      body.innerHTML = (L.main.length ? L.main.slice(0, 300).map(dfCard).join('') : '<p class="df-empty">지금 15일 판매량보다 예상 재고가 적은 상품이 없어요</p>')
+      body.innerHTML = ropH + (L.main.length ? L.main.slice(0, 300).map(dfCard).join('') : '<p class="df-empty">지금 15일 판매량보다 예상 재고가 적은 상품이 없어요</p>')
         + sec('flow', '이미 주문 중', L.flow, '주문 검토 · 발주 확정 · 입고 대기 — 입고 예정 수량은 아직 예상 재고에 안 들어가요')
         + sec('sep', '다른 자동 주문이 맡는 상품', L.sep, '부외품 · 아크릴박스 · 월 한도 · 증정 자동주문 — 기존 규칙 그대로')
         + (L.noest.length ? '<details class="df-sec"' + (DF.sec.na ? ' open' : '') + ' ontoggle="DF.sec.na=this.open"><summary>예상 재고를 못 구한 상품 <b>' + L.noest.length + '</b><small>15일 판매는 있는데 입고 · 센 기록이 없어 판단하지 않았어요</small></summary><ul class="df-na">' + L.noest.slice(0, 200).map(function (it) { return '<li>' + escapeHtml(String(it.name).split('\n')[0]) + ' <small>15일 ' + escapeHtml(String(it.sales15)) + '</small></li>'; }).join('') + '</ul></details>' : '')
@@ -8381,6 +8384,151 @@ video {
         .withSuccessHandler(function (res) { inFlight.delete(key); if (res && res.success === false) { undo(); if (res.already) { showToast(res.message, 4500); loadAllData(true, true, true); } else alert('주문 요청이 저장되지 않았어요: ' + (res.message || '')); return; } loadAllData(true, true, true); })
         .withFailureHandler(function (err) { if (ryNetRetry(err, tries++, send)) return; inFlight.delete(key); undo(); alert('주문 요청이 저장되지 않았어요. 다시 눌러 주세요.\n(' + (err && err.message ? err.message : err) + ')'); })
         .requestOrderFromDashboard(row, n, unit, currentSelectedMember, nm0); })();
+    }
+
+    /* ═══ 1228 #46 원재 '15일 판매량 이하 = 발주를 어떻게 해야 재고가 안 떨어지고 많이 갖고 있지도 않을까' → ABC 등급별 안전재고 · 발주점(ROP)
+       화면에서 계산 · 비교만 해요 (자동 요청 · 시트 쓰기 없음). 기존 15일 기준(dfJudge) · 재고부족 자동 요청 · 주문예측 건수 배지는 그대로.
+       공식 = docs/rop-safety-stock.md · 시험 = tools/rop-unit.js (아래 ROP-ENGINE 블록을 그대로 꺼내 돌려요 — 블록 안은 화면 · 시트에 손대지 않는 순수 계산만) */
+    /* ROP-ENGINE-BEGIN */
+    var ROP_DEF = { lt: 2, ss: { A: 6, B: 3, C: 1 }, tgt: { A: 14, B: 10, C: 7 }, cutA: 80, cutB: 95, box: true, cMinBox: false };
+    function ropNum(v, lo, hi, d) { if (v === '' || v == null) return d; var n = Number(v); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
+    /** 설정 정리 — 빈칸 · 숫자 아님은 기본값, 범위 밖은 끝값. B 기준은 A 기준보다 커야 해요 */
+    function ropCfg(o) {
+      o = o || {}; var D = ROP_DEF, s = o.ss || {}, t = o.tgt || {};
+      var c = { lt: ropNum(o.lt, 0, 30, D.lt), ss: {}, tgt: {}, cutA: ropNum(o.cutA, 50, 95, D.cutA), box: o.box == null ? D.box : !!o.box, cMinBox: !!o.cMinBox };
+      c.cutB = ropNum(o.cutB, c.cutA + 1, 99.9, Math.max(D.cutB, c.cutA + 1));
+      ['A', 'B', 'C'].forEach(function (g) { c.ss[g] = ropNum(s[g], 0, 60, D.ss[g]); c.tgt[g] = ropNum(t[g], 1, 120, D.tgt[g]); });
+      return c;
+    }
+    /** ABC 등급 — 15일 판매(개)가 많은 순으로 쌓아, 앞 상품까지의 누적 비율이 A 기준(80%) 전이면 A · B 기준(95%) 전이면 B · 나머지 C. 판매 0 · 미집계는 C */
+    function ropGrade(rows, cfg) {
+      var pos = rows.filter(function (r) { return r.s15 > 0; }).sort(function (a, b) { return b.s15 - a.s15 || (String(a.k) < String(b.k) ? -1 : String(a.k) > String(b.k) ? 1 : 0); });
+      var tot = pos.reduce(function (a, r) { return a + r.s15; }, 0), cum = 0, out = {};
+      pos.forEach(function (r) { var before = cum / tot * 100; out[r.k] = before < cfg.cutA ? 'A' : before < cfg.cutB ? 'B' : 'C'; cum += r.s15; });
+      rows.forEach(function (r) { if (!out[r.k]) out[r.k] = 'C'; });
+      return out;
+    }
+    /** 한 상품 — x = { s15: 15일 판매(개, 환산 끝난 값), est: 예상 재고(개), pend: 입고 대기 · 주문 중(개), bu: 1box 입수, unit: '개'|'박스' }
+        일평균 d = s15/15 · 안전재고 = 등급 일수 × d · ROP = 리드타임 × d + 안전재고 · 재고 위치 = 예상 재고 + 입고 대기
+        재고 위치 ≤ ROP 이면 발주 · 권장 = max(0, 목표 일수 × d − 예상 재고 − 입고 대기) → 1box 배수 올림 */
+    function ropCalc(x, g, cfg) {
+      var s15 = x.s15, est = x.est, pend = Math.max(0, Number(x.pend) || 0), bu = Number(x.bu) > 1 ? Math.round(Number(x.bu)) : 1;
+      if (s15 == null || typeof s15 !== 'number' || !isFinite(s15) || s15 < 0) return { ok: false, why: 'nos15', g: g };
+      if (typeof est !== 'number' || !isFinite(est)) return { ok: false, why: 'noest', g: g };
+      var d = s15 / 15, ss = cfg.ss[g] * d;
+      if (g === 'C' && cfg.cMinBox && d > 0 && bu > 1) ss = Math.max(ss, bu);   // C급 '최소 1박스' (설정에서 켤 때만)
+      var rop = cfg.lt * d + ss, ip = est + pend, tgt = Math.max(cfg.tgt[g] * d, rop);
+      var need = d > 0 && ip <= rop + 1e-9, raw = Math.max(0, tgt - ip), pcs = 0;
+      if (need) { pcs = cfg.box && bu > 1 ? Math.ceil(raw / bu - 1e-9) * bu : Math.ceil(raw - 1e-9); if (pcs <= 0) pcs = cfg.box && bu > 1 ? bu : 1; }
+      var boxU = x.unit === '박스' && bu > 1, n = boxU ? Math.ceil(pcs / bu - 1e-9) : pcs; if (boxU) pcs = n * bu;   // 박스 단위 상품은 통째 박스로
+      return { ok: true, g: g, d: d, ss: ss, rop: rop, est: est, pend: pend, ip: ip, tgt: tgt, need: need, raw: raw, pcs: pcs, n: n, u: boxU ? '박스' : '개', bu: bu,
+        boxes: bu > 1 ? pcs / bu : null, cover: d > 0 ? ip / d : null, coverAfter: d > 0 ? (ip + pcs) / d : null, zero: d === 0, neg: est < 0 };
+    }
+    /* ROP-ENGINE-END */
+    var ROP = { cfg: null, last: null, KEY: 'ry_rop_cfg_v1' };
+    function ropCfgGet() { if (!ROP.cfg) { var o = null; try { o = JSON.parse(localStorage.getItem(ROP.KEY) || 'null'); } catch (e) {} ROP.cfg = ropCfg(o); } return ROP.cfg; }
+    function ropCfgSet(o) { ROP.cfg = ropCfg(o); try { if (o) localStorage.setItem(ROP.KEY, JSON.stringify(ROP.cfg)); else localStorage.removeItem(ROP.KEY); } catch (e) {} dfRender(); }
+    function ropCfgForm(f) {   // 설정 칸 → 숫자 (이 폰에만 저장 · 시트 안 씀)
+      var v = function (n) { var e = f.querySelector('[name="' + n + '"]'); return e ? (e.type === 'checkbox' ? e.checked : e.value) : null; };
+      ropCfgSet({ lt: v('lt'), ss: { A: v('ssA'), B: v('ssB'), C: v('ssC') }, tgt: { A: v('tgA'), B: v('tgB'), C: v('tgC') }, cutA: v('cutA'), cutB: v('cutB'), box: v('box'), cMinBox: v('cMinBox') });
+    }
+    function ropMode(m) { DF.mode = m === 'rop' ? 'rop' : '15'; try { localStorage.setItem('ry_df_mode', DF.mode); } catch (e) {} dfRender(); }
+    /** 입고 대기 · 주문 중 수량(개) — 주문 검토 · 발주 확정 · 입고 대기 목록의 '수량' 칸. 박스면 × 1box */
+    function ropPend(x, stage) { if (!x || !stage || stage === 'soldout') return 0; var q = parseFloat(String(x.targetQty == null ? '' : x.targetQty).replace(/[^0-9.]/g, '')) || 0, bu = parseFloat(x.boxUnit) || 0; return x.unit === '박스' && bu > 1 ? q * bu : q; }
+    function ropCost(it) { var p = RY_PR && RY_PR[ryPrKey(it.name)]; return p && Number(p[0]) > 0 ? Number(p[0]) : 0; }   // 사입가 — 관리자만 받음
+    function ropList() {
+      var items = (RY_CAT && RY_CAT.items) || [], out = { main: [], flow: [], sep: [], check: [], zero: 0, nos15: 0, noest: 0, gN: { A: 0, B: 0, C: 0 }, ready: !!(RY_CAT && RY_CAT.items && RY_SC) };
+      if (!out.ready) return out;
+      var cfg = ropCfgGet(), flow = {}, fIt = {};
+      [['review', cachedReviewItems], ['order', cachedOrderItems], ['inbound', cachedInboundItems]].forEach(function (p) { (p[1] || []).forEach(function (x) { var k = 'n:' + ryPrKey(x.name); flow[k] = p[0]; flow[x.rowNumber] = flow[x.rowNumber] || p[0]; fIt[k] = fIt[k] || x; fIt[x.rowNumber] = fIt[x.rowNumber] || x; }); });
+      var SL = { REVIEW: 'review', ORDER: 'order', INBOUND: 'inbound', SOLDOUT: 'soldout' }, rows = [];
+      items.forEach(function (it0) {
+        var it = stkCatItem(it0) || it0, nmNote = String(it.name || '') + ' ' + String(it.note || '');
+        if (/\(합침\)|판매종료|취급안함|품절/.test(nmNote)) return;   // dfJudge 와 같은 제외
+        var st = null; try { st = stkOf(it); } catch (e) {}
+        var kN = 'n:' + ryPrKey(it.name), stage = flow[kN] || flow[it.rowNumber] || SL[it.status] || '';
+        rows.push({ k: String(it.rowNumber), s15: dfS15(it.sales15), it: it, st: st, stage: stage, sep: dfSepOf(it), pend: ropPend(fIt[kN] || fIt[it.rowNumber] || it, stage) });
+      });
+      var G = ropGrade(rows, cfg);
+      rows.forEach(function (r) {
+        r.g = G[r.k]; if (r.s15 > 0) out.gN[r.g]++;
+        r.c = ropCalc({ s15: r.s15, est: r.st && r.st.est, pend: r.pend, bu: r.it.boxUnit, unit: r.it.unit }, r.g, cfg);
+        if (!r.c.ok) { out[r.c.why]++; return; }
+        if (r.c.zero) { out.zero++; if (r.c.neg && !r.stage && !r.sep) out.check.push(r); return; }   // 판매 0 → 발주 추천 안 함 (예상 재고 마이너스만 재고 확인)
+        if (!r.c.need) return;
+        (r.stage ? out.flow : r.sep ? out.sep : out.main).push(r);
+      });
+      var by = function (a, b) { return a.c.cover - b.c.cover || (a.g < b.g ? -1 : a.g > b.g ? 1 : 0); };
+      out.main.sort(by); out.flow.sort(by); out.sep.sort(by);
+      ROP.last = out; return out;
+    }
+    function ropMed(a) { a = a.filter(function (v) { return v != null && isFinite(v); }).sort(function (x, y) { return x - y; }); if (!a.length) return null; var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+    function ropWon(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
+    /** 주문예측 맨 위 — 15일 기준 ↔ ABC·ROP 전환 · 비교 · 설정 */
+    function ropHead(L) {
+      var R = ropList(); if (!R.ready || !L || !L.ready) return '';
+      var cfg = ropCfgGet(), boss = !!RY_PR, m15 = L.main, mR = R.main;
+      var sum = function (arr, f) { return arr.reduce(function (a, x) { return a + (f(x) || 0); }, 0); };
+      var amt = function (arr, it, n) { if (!boss) return null; var miss = 0, v = sum(arr, function (x) { var c = ropCost(it(x)); if (!c) { miss++; return 0; } return c * n(x); }); return { v: v, miss: miss }; };
+      var a15 = amt(m15, function (j) { return j.it; }, function (j) { return j.sug.n; }), aR = amt(mR, function (r) { return r.it; }, function (r) { return r.c.n; });
+      var cov15 = ropMed(m15.map(function (j) { return j.s15 > 0 ? (j.est + j.sug.pcs) / (j.s15 / 15) : null; })), covR = ropMed(mR.map(function (r) { return r.c.coverAfter; }));
+      var k15 = {}; m15.forEach(function (j) { k15[j.it.rowNumber] = 1; }); var both = mR.filter(function (r) { return k15[r.it.rowNumber]; }).length;
+      var dn = function (v, u) { return v == null ? '—' : (Math.round(v * 10) / 10) + (u || ''); }, df = function (a, b, u) { if (a == null || b == null) return '—'; var d = Math.round((b - a) * 10) / 10; return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toLocaleString('ko-KR') + (u || ''); };
+      var amtTd = function (x) { return x == null ? '<small>관리자만</small>' : ropWon(x.v) + (x.miss ? '<small>사입가 없음 ' + x.miss + '종 빼고</small>' : ''); };
+      var q15 = sum(m15, function (j) { return j.sug.pcs; }), qR = sum(mR, function (r) { return r.c.pcs; });
+      var inp = function (n, v, lo, hi, st) { return '<input type="number" name="' + n + '" value="' + v + '" min="' + lo + '" max="' + hi + '" step="' + (st || 1) + '" inputmode="decimal">'; };
+      return '<section class="rop-head" aria-label="발주 기준 비교">'
+        + '<div class="rop-mode" role="group" aria-label="발주 기준"><button type="button" class="' + (DF.mode !== 'rop' ? 'on' : '') + '" aria-pressed="' + (DF.mode !== 'rop') + '" onclick="ropMode(\'15\')">15일 기준 <b>' + m15.length + '</b></button>'
+        + '<button type="button" class="' + (DF.mode === 'rop' ? 'on' : '') + '" aria-pressed="' + (DF.mode === 'rop') + '" onclick="ropMode(\'rop\')">ABC · 발주점(ROP) <b>' + mR.length + '</b></button></div>'
+        + '<table class="rop-cmp"><thead><tr><th></th><th>15일 기준</th><th>ABC·ROP</th><th>변화</th></tr></thead><tbody>'
+        + '<tr><th>발주 추천</th><td>' + m15.length + '종</td><td>' + mR.length + '종</td><td>' + df(m15.length, mR.length, '종') + '</td></tr>'
+        + '<tr><th>권장 수량 합</th><td>' + q15.toLocaleString('ko-KR') + '개</td><td>' + qR.toLocaleString('ko-KR') + '개</td><td>' + df(q15, qR, '개') + '</td></tr>'
+        + '<tr><th>예상 발주액</th><td>' + amtTd(a15) + '</td><td>' + amtTd(aR) + '</td><td>' + (a15 && aR ? df(a15.v, aR.v, '원') : '—') + '</td></tr>'
+        + '<tr><th>주문 뒤 재고일수<small>중앙값</small></th><td>' + dn(cov15, '일') + '</td><td>' + dn(covR, '일') + '</td><td>' + df(cov15, covR, '일') + '</td></tr>'
+        + '</tbody></table>'
+        + '<p class="rop-note">둘 다 ' + both + '종 · 15일 기준에만 ' + (m15.length - both) + '종 · ROP에만 ' + (mR.length - both) + '종 · 등급 A ' + R.gN.A + ' · B ' + R.gN.B + ' · C ' + R.gN.C + '종 (15일 판매 있는 상품) · ROP는 입고 대기 · 주문 중 수량을 빼고 계산해요</p>'
+        + '<details class="rop-set"' + (DF.sec.set ? ' open' : '') + ' ontoggle="DF.sec.set=this.open"><summary>ROP 설정 <small>리드타임 ' + cfg.lt + '일 · 안전재고 A ' + cfg.ss.A + ' / B ' + cfg.ss.B + ' / C ' + cfg.ss.C + '일 · 목표 A ' + cfg.tgt.A + ' / B ' + cfg.tgt.B + ' / C ' + cfg.tgt.C + '일</small></summary>'
+        + '<form onsubmit="event.preventDefault();ropCfgForm(this)" onchange="ropCfgForm(this)">'
+        + '<label>리드타임(일) ' + inp('lt', cfg.lt, 0, 30, 0.5) + '</label>'
+        + '<fieldset><legend>안전재고(일)</legend><label>A ' + inp('ssA', cfg.ss.A, 0, 60, 0.5) + '</label><label>B ' + inp('ssB', cfg.ss.B, 0, 60, 0.5) + '</label><label>C ' + inp('ssC', cfg.ss.C, 0, 60, 0.5) + '</label></fieldset>'
+        + '<fieldset><legend>목표 재고일수(일)</legend><label>A ' + inp('tgA', cfg.tgt.A, 1, 120) + '</label><label>B ' + inp('tgB', cfg.tgt.B, 1, 120) + '</label><label>C ' + inp('tgC', cfg.tgt.C, 1, 120) + '</label></fieldset>'
+        + '<fieldset><legend>등급 기준(15일 판매 누적 %)</legend><label>A까지 ' + inp('cutA', cfg.cutA, 50, 95) + '</label><label>B까지 ' + inp('cutB', cfg.cutB, 51, 99.9, 0.1) + '</label></fieldset>'
+        + '<label class="ck"><input type="checkbox" name="box"' + (cfg.box ? ' checked' : '') + '> 1box 배수로 올림</label>'
+        + '<label class="ck"><input type="checkbox" name="cMinBox"' + (cfg.cMinBox ? ' checked' : '') + '> C급 안전재고 최소 1박스</label>'
+        + '<p class="rop-note">이 폰에만 저장돼요 (시트 · 다른 폰에는 안 바뀜). <button type="button" onclick="ropCfgSet(null)">기본값으로</button></p></form></details>'
+        + '</section>';
+    }
+    function ropCard(r) {
+      var it = r.it, c = r.c, nm = String(it.name).split('\n')[0], row = it.rowNumber;
+      var img = it.imgUrl ? '<img src="' + escapeHtml(it.imgUrl) + '" referrerpolicy="no-referrer" data-row="' + row + '" class="df-img" loading="lazy" onerror="imgFallback(this)">' : (typeof photoPlaceholderHtml === 'function' ? photoPlaceholderHtml(row, 'df-img') : '<div class="df-img"></div>');
+      var STG = { review: '주문 검토 중', order: '발주 확정 대기', inbound: '입고 대기' };
+      var tags = '<span class="rop-g g' + c.g + '" title="ABC 등급 — 15일 판매 누적 비율">' + c.g + '급</span>'
+        + (c.neg ? '<span class="df-b neg">예상재고 마이너스 · 실제 재고 확인 필요</span>' : '')
+        + (r.stage ? '<span class="df-b fl">' + STG[r.stage] + ' ' + dfNum(c.pend) + '개 차감 · 더 필요</span>' : '')
+        + (r.sep ? '<span class="df-b sp">' + escapeHtml(r.sep) + '</span>' : '');
+      var sugTxt = c.n + c.u + (c.u === '박스' ? ' (' + c.pcs + '개)' : c.bu > 1 ? ' · ' + dfNum(c.boxes) + '박스' : '');
+      var act = r.stage || (r.sep && !/^부외품/.test(r.sep)) ? '' : '<div class="df-act"><label class="df-q">참고 <input type="number" id="df-qty-' + row + '" value="' + c.n + '" min="1" max="99999" inputmode="numeric"> ' + c.u + '</label><button type="button" class="df-req" onclick="dfRequest(' + row + ', this)">주문 요청</button></div>';
+      return '<article class="df-card rop-card' + (c.neg ? ' is-neg' : '') + '" data-row="' + row + '">'
+        + '<div class="df-top">' + img + '<div class="df-h"><b class="df-n">' + escapeHtml(nm) + '</b>' + ryPdBtn(it)
+        + '<div class="df-tags"><span class="df-b need">발주점 도달</span>' + tags + '</div></div></div>'
+        + '<dl class="df-m">'
+        + '<div><dt>일평균</dt><dd>' + dfNum(c.d) + '</dd></div>'
+        + '<div class="hl"><dt>예상 재고</dt><dd>' + dfNum(c.est) + '</dd></div>'
+        + '<div><dt>입고 대기</dt><dd>' + dfNum(c.pend) + '</dd></div>'
+        + '<div class="sh"><dt>발주점</dt><dd>' + dfNum(c.rop) + '</dd></div>'
+        + '</dl>'
+        + '<p class="df-sug">권장 발주 <b>' + sugTxt + '</b> <small>목표 ' + dfNum(c.tgt) + '개(' + ropCfgGet().tgt[c.g] + '일치) − 예상 재고 ' + dfNum(c.est) + ' − 입고 대기 ' + dfNum(c.pend) + (c.bu > 1 && ropCfgGet().box ? ' → 1box ' + c.bu + '개 배수 올림' : '') + ' · 주문 뒤 약 ' + dfNum(c.coverAfter) + '일치 · 참고값</small></p>'
+        + '<details class="df-how"><summary>발주점 계산 근거</summary><p>일평균 ' + dfNum(c.d) + ' = 15일 판매 ' + dfNum(r.s15) + ' ÷ 15 · 발주점 ' + dfNum(c.rop) + ' = 리드타임 ' + ropCfgGet().lt + '일 × ' + dfNum(c.d) + ' + 안전재고 ' + dfNum(c.ss) + ' (' + c.g + '급 ' + ropCfgGet().ss[c.g] + '일) · 재고 위치 ' + dfNum(c.ip) + ' (예상 재고 + 입고 대기) ≤ 발주점 → 발주' + (r.st && r.st.how ? ' · 예상 재고: ' + escapeHtml(r.st.how) : '') + '</p></details>'
+        + act + '</article>';
+    }
+    function ropBody() {
+      var R = ROP.last; if (!R) return '';
+      var sec = function (k, title, arr, desc) { return arr.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b><small>' + desc + '</small></summary>' + arr.slice(0, 200).map(ropCard).join('') + '</details>' : ''; };
+      return (R.main.length ? R.main.slice(0, 300).map(ropCard).join('') : '<p class="df-empty">지금 재고 위치(예상 재고 + 입고 대기)가 발주점 이하인 상품이 없어요</p>')
+        + sec('rflow', '이미 주문 중인데 더 필요', R.flow, '입고 대기 · 주문 중 수량을 빼도 발주점 이하 — 중복 주문 막기(#28)에 걸릴 수 있어요')
+        + sec('rsep', '다른 자동 주문이 맡는 상품', R.sep, '부외품 · 아크릴박스 · 월 한도 · 증정 자동주문 — 기존 규칙 그대로')
+        + sec('rchk', '판매 0인데 예상 재고 마이너스', R.check, '발주 추천은 안 해요 — 실제 재고를 세어 주세요')
+        + '<p class="df-foot">15일 판매 0인 상품 ' + R.zero + '개는 발주 추천에서 빠져요 · 미집계 ' + R.nos15 + '개 · 예상 재고를 못 구한 상품 ' + R.noest + '개는 판단하지 않아요. ROP는 화면 참고값이라 자동 요청 · 주문예측 건수 배지는 지금처럼 15일 기준이에요.</p>';
     }
     function slowOpen() {
       var sh = document.getElementById('slowSheet');
@@ -14525,7 +14673,7 @@ video {
        표시 전용 보조 라벨 — 시트 저장값 · 예상 재고 · 발주 계산 · 정렬은 그대로 (15일 판매 · 주문 수량은 지금처럼 '개' 기준 숫자).
        1box(입수) 칸이 비었거나 1 이하 · 소수면 라벨 없음 · 0 · 음수 · 숫자 아님도 라벨 없음. 시험 = tools/box-unit-display.js (아래 BOXPC 블록을 그대로 꺼내 돌림) */
     /* BOXPC-BEGIN */
-    function ryPackOf(bu) { var m = String(bu == null ? '' : bu).replace(/,/g, '').match(/\d+(?:\.\d+)?/), t = m ? m[0] : ''; if (t === '') return 0;   /* 첫 숫자만 ('10개입x2' 를 102로 읽지 않게) */ var n = Number(t); return isFinite(n) && n > 1 && Math.floor(n) === n ? n : 0; }
+    function ryPackOf(bu) { var m = String(bu == null ? '' : bu).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/), t = m ? m[0] : ''; if (t === '' || t.charAt(0) === '-') return 0;   /* 첫 숫자만 ('10개입x2' 를 102로 읽지 않게) · 1228 #57 입수 '-12' 같은 음수는 12로 읽지 않고 0 (병기 안 함) */ var n = Number(t); return isFinite(n) && n > 1 && Math.floor(n) === n ? n : 0; }
     /** 총 낱개 total · 1box bu → { p: 입수, b: 박스(완제품) 수 = floor(total / p), r: 남는 낱개 = total % p, t } 또는 null */
     function ryBoxSplit(total, bu) {
       var p = ryPackOf(bu), x = String(total == null ? '' : total).replace(/,/g, '').trim();
@@ -27077,6 +27225,31 @@ html.ry-blue:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5) body:not(#d6):not(#d7)
 html:not(.ry-blue) .df-empty,html:not(.ry-blue) .df-foot{color:#475467}
 .ry-df-q i:not(:empty){font-style:normal;font-weight:800;color:#B42318}
 @media(max-width:420px){.df-m dd{font-size:16px}.df-m{gap:4px}}
+/* 1228 #46 주문예측 — 15일 기준 ↔ ABC·ROP 비교 · 등급 배지 · 설정 */
+.rop-head{background:#fff;color:#0F2A4F;border:1px solid #D5E1F2;border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.rop-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#EEF4FC;border-radius:12px;padding:4px}
+.rop-mode button{min-height:44px;border:0;border-radius:9px;background:transparent;color:#344054;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.rop-mode button.on{background:#0054B7;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.rop-mode b{font-variant-numeric:tabular-nums;margin-left:2px}
+.rop-cmp{width:100%;border-collapse:collapse;margin:10px 0 0;font-size:13px;font-variant-numeric:tabular-nums}
+.rop-cmp th,.rop-cmp td{padding:6px 4px;border-bottom:1px solid #E4EBF5;text-align:right;vertical-align:top}
+.rop-cmp thead th{font-size:12px;color:#475467;font-weight:700}
+.rop-cmp tbody th{text-align:left;font-weight:700;color:#0F2A4F}
+.rop-cmp small{display:block;font-size:11px;color:#667085;font-weight:600}
+.rop-note{margin:8px 0 0;font-size:12px;color:#475467;line-height:1.5}
+.rop-note button{font:inherit;font-weight:700;color:#0054B7;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 2px}
+.rop-set{margin:8px 0 0;font-size:13px}.rop-set summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.rop-set summary small{font-weight:600;color:#667085;font-size:11.5px}
+.rop-set form{display:grid;gap:8px;margin:8px 0 0}
+.rop-set fieldset{border:1px solid #E4EBF5;border-radius:10px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px 12px;margin:0}
+.rop-set legend{font-size:12px;font-weight:700;color:#475467;padding:0 4px}
+.rop-set label{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.rop-set input[type=number]{width:64px;min-height:36px;border:1px solid #B9C8DC;border-radius:8px;padding:0 6px;font:inherit;font-size:16px;text-align:right}
+.rop-set .ck input{width:20px;height:20px}
+.rop-g{display:inline-flex;align-items:center;font-size:11.5px;font-weight:900;line-height:1.3;border-radius:6px;padding:2px 7px;border:1.5px solid}
+.rop-g.gA{color:#fff;background:#0054B7;border-color:#0054B7}.rop-g.gB{color:#0054B7;background:#EEF4FC;border-color:#0054B7}.rop-g.gC{color:#475467;background:#fff;border-color:#98A2B3}
+@media(max-width:420px){.rop-cmp{font-size:12px}.rop-cmp th,.rop-cmp td{padding:5px 2px}.rop-mode button{font-size:13px}}
+
 /* 1228 #51 박스/낱개 병기 (표시만) — 한 덩어리로 줄바꿈, 좁으면 아래 줄로 */
 .ry-bxs,.ry-bxq{display:inline-block;margin-left:4px;font-size:11px;line-height:1.3;font-weight:700;color:#0054B7;letter-spacing:-.02em;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;vertical-align:middle;max-width:100%}
 .ry-bxs[hidden],.ry-bxq[hidden]{display:none!important}
