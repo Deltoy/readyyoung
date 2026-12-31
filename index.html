@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="myb4im1k">
+  <meta name="ry-build" content="mybbjvdz">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -21200,7 +21200,28 @@ video {
       return { k: b, sz: sz };
     }
     function s15SameSize(a, b) { return ['n', 'v'].every(function (c) { return !a[c].length || !b[c].length || a[c].some(function (v) { return b[c].indexOf(v) !== -1; }); }); }
+    /* 1231 #69 POS 바코드 목록(_POS바코드_ [바코드, POS 이름]) → {바코드: [POS 이름…]} · 15일 판매 창을 열 때 한 번 받음 (없으면 바코드 다리 없이 예전처럼) */
+    function s15PbcLoad(cb) {
+      if (S15.pbc || typeof google === 'undefined' || !google.script || !google.script.run || typeof google.script.run.getPosBarcodes !== 'function') { if (cb) cb(); return; }
+      if (S15.pbcWait) { if (cb) S15.pbcWait.push(cb); return; }
+      S15.pbcWait = cb ? [cb] : [];
+      var fin = function (list) { var m = {}; (list || []).forEach(function (r) { var b = ryGtin(r && r[0]), n = String(r && r[1] || '').trim(); if (b && n) (m[b] = m[b] || []).push(n); }); S15.pbc = m; var w = S15.pbcWait || []; S15.pbcWait = null; w.forEach(function (f) { try { f(); } catch (e) {} }); };
+      google.script.run.withSuccessHandler(function (r) { fin(r && r.list); }).withFailureHandler(function () { fin([]); }).getPosBarcodes();
+    }
+    function s15BcHits(bcs, byName, byKey) {   // 앱 상품 바코드 → 이번 엑셀에 있는 주인 없는 POS 줄
+      var m = S15.pbc, out = []; if (!m || !bcs || !bcs.length) return out;
+      bcs.forEach(function (b) { (m[b] || []).forEach(function (n) { var x = byName[n] || (byKey[s15Key(n)] !== 'dup' && byKey[s15Key(n)]); if (x && !x.tk && !x.pack && out.indexOf(x) === -1) out.push(x); }); });
+      return out;
+    }
     function s15Match(xs, links) {
+      var sumX = function (hs, n) {   /* 1117 POS 줄 여러 개 합 (연결 'A||B' · 1231 바코드 여러 줄) */
+        var sx = { n: n, q: 0, multi: true };
+        hs.forEach(function (h) { Object.keys(h).forEach(function (f) { if (typeof h[f] === 'number' && f !== 'tk') sx[f] = (sx[f] || 0) + h[f]; }); });
+        sx.q = hs.reduce(function (a, h) { return a + (+h.q || 0); }, 0); if (!hs.length) sx.zero = true;
+        var pw = hs.filter(function (h) { return h.price != null && h.q > 0; }), pwq = pw.reduce(function (a, h) { return a + h.q; }, 0); delete sx.price; delete sx.cost;   /* 1119 사입가·판매가는 1개 값이라 더하면 2배(토너 29,000·56,000) → 수량 가중 평균 */
+        if (pwq > 0) { sx.price = Math.round(pw.reduce(function (a, h) { return a + h.price * h.q; }, 0) / pwq); sx.cost = Math.round(pw.reduce(function (a, h) { return a + (h.cost || 0) * h.q; }, 0) / pwq); }
+        return sx;
+      };
       var byName = {}, byKey = {}, groups = {}, byStem = {};
       xs.forEach(function (x) { x.tk = 0; byName[x.n] = x; var k = s15Key(x.n); byKey[k] = byKey[k] ? 'dup' : x; var st = s15Stem(x.n); if (st.k.length >= 3) { x.stem = st; (byStem[st.k] = byStem[st.k] || []).push(x); } });   /* 괄호(맛·성분)까지 똑같은 이름은 바로 */
       [[cachedReviewItems, 1], [cachedOrderItems, 1], [cachedInboundItems, 1], [cachedStockCheckItems, 1], [cachedHistoryItems, 0], [(typeof RY_CAT !== 'undefined' && RY_CAT && RY_CAT.items) || [], 0]].forEach(function (p) {   /* 1001 폰 상품 목록(RY_CAT)도 넣어 주문 흐름에 없는 상품까지 맞춘다 — 전엔 안 맞춰진 상품에 옛 숫자가 남았음 */
@@ -21211,6 +21232,7 @@ video {
           if (g.rows.indexOf(it.rowNumber) === -1) g.rows.push(it.rowNumber);
           (g.rn = g.rn || {})[it.rowNumber] = it.name;   /* 1102 줄마다 그 줄 상품 이름 → 서버가 시트와 다르면 건너뜀 (옛 스냅샷 줄 번호가 섞여 아래 상품에 들어가던 것) */
           if (p[1]) g.active = true;
+          if (it.bc) String(it.bc).split('|').forEach(function (b) { b = ryGtin(b); if (b && (g.bcs = g.bcs || []).indexOf(b) === -1) g.bcs.push(b); });   /* 1231 #69 바코드 다리용 */
         });
       });
       var stemOwners = {}; Object.keys(groups).forEach(function (k) { var sk = s15Stem(groups[k].name).k; stemOwners[sk] = (stemOwners[sk] || 0) + 1; });   /* 앱 쪽에도 같은 꼬리 뗀 이름이 하나뿐일 때만 */
@@ -21226,12 +21248,7 @@ video {
         var g = groups[k], ln = lnK[k];
         if (ln === '-') { g.st = 'skip'; return g; }
         if (ln && ln.indexOf('||') > 0) {   /* 1117 MJ '닥터리쥬올 토너 판매량이 POS와 안 맞아' — POS에 같은 상품이 이름 둘로 찍힘(닥터리쥬올 311 베리어 토너 + 리쥬올 어드밴스드 311 베리어 토너) → 연결 값 'A||B' = 두 줄 합 */
-          var hs = ln.split('||').map(function (n) { return byName[n]; }).filter(Boolean), sx = { n: ln, q: 0, multi: true };
-          hs.forEach(function (h) { Object.keys(h).forEach(function (f) { if (typeof h[f] === 'number' && f !== 'tk') sx[f] = (sx[f] || 0) + h[f]; }); });
-          sx.q = hs.reduce(function (a, h) { return a + (+h.q || 0); }, 0); if (!hs.length) sx.zero = true;
-          var pw = hs.filter(function (h) { return h.price != null && h.q > 0; }), pwq = pw.reduce(function (a, h) { return a + h.q; }, 0); delete sx.price; delete sx.cost;   /* 1119 사입가·판매가는 1개 값이라 더하면 2배(토너 29,000·56,000) → 수량 가중 평균 */
-          if (pwq > 0) { sx.price = Math.round(pw.reduce(function (a, h) { return a + h.price * h.q; }, 0) / pwq); sx.cost = Math.round(pw.reduce(function (a, h) { return a + (h.cost || 0) * h.q; }, 0) / pwq); }
-          g.x = sx; g.st = 'auto'; g.linked = true; return g;
+          g.x = sumX(ln.split('||').map(function (n) { return byName[n]; }).filter(Boolean), ln); g.st = 'auto'; g.linked = true; return g;
         }
         if (ln && byName[ln]) { g.x = byName[ln]; g.st = 'auto'; g.linked = true; return g; }
         if (byKey[k] && byKey[k] !== 'dup') { g.x = byKey[k]; g.st = 'auto'; return g; }
@@ -21252,6 +21269,17 @@ video {
         g.st = sure() ? 'auto' : bs >= .6 ? 'check' : 'none'; if (g.st === 'auto') g.fz = 1;
         return g;
       });
+      /* 1231 #69 바코드 다리 (마지막 보완) — '아이오쿨 리뉴 PDRN POS엔 팔렸는데 15일 판매 0': 앱 이름(PDRN)과 POS 이름(피디알엔점안액…)이 달라 점수 0.48 → 못 찾음 → 주문 흐름 밖이라 목록에서 빠져 저장 때 0. 바코드는 같았음.
+         → 이름으로 못 맞춘 상품(못 찾음 · 확인 · 연결된 이름이 이번엔 없음)만, 앱 바코드 = _POS바코드_ 바코드인 POS 줄을 씀 (여럿이면 합).
+         손 연결('-' · 이름) · 이름으로 이미 자동 맞춘 POS 줄은 안 건드림 (라티브 1병 줄 · 락토핏 50포처럼 이름으로 맞던 숫자는 그대로). 같은 바코드 앱 줄이 둘이면 아래 claim 검사로 둘 다 「확인」 */
+      if (S15.pbc) {
+        var autoOwn = {}; res.forEach(function (g) { if (g.st === 'auto' && g.x && !g.x.zero) String(g.x.n).split('||').forEach(function (n) { autoOwn[n] = 1; }); });
+        res.forEach(function (g) {
+          if (g.st === 'skip' || (g.st === 'auto' && !(g.x && g.x.zero))) return;
+          var bh = s15BcHits(g.bcs, byName, byKey).filter(function (h) { return !autoOwn[h.n]; }); if (!bh.length) return;
+          g.x = bh.length === 1 ? bh[0] : sumX(bh, bh.map(function (h) { return h.n; }).join('||')); g.st = 'auto'; g.bc = 1; g.fz = 1; g.score = 1; delete g.dup; delete g.linked;
+        });
+      }
       /* 1228 #45 주인 없는 POS 줄 하나를 앞부분 일치 · 꼬리 일치(fz)로 상품 둘 이상이 자동으로 가져가면 → 모두 「확인」 (누가 주인인지 사람이 고름 · 안 고르면 0) */
       var claim = {}; res.forEach(function (g) { if (g.st === 'auto' && g.fz && g.x) (claim[g.x.n] = claim[g.x.n] || []).push(g); });
       Object.keys(claim).forEach(function (n) { var cs = claim[n]; if (cs.length < 2) return; cs.forEach(function (g) { g.st = 'check'; g.dup = cs.filter(function (o) { return o !== g; }).map(function (o) { return o.name; }).join(' · '); }); });
@@ -21270,7 +21298,7 @@ video {
       document.getElementById('s15Sheet').classList.add('on');
       s15Render();
       s15LoadLib(function () {});
-      s15InfoLoad(true);
+      s15InfoLoad(true); s15PbcLoad();   /* 1231 #69 */
     }
     function s15Close() {
       document.getElementById('s15Dim').classList.remove('on');
@@ -21312,7 +21340,7 @@ video {
       if (!f) return;
       S15.file = f.name; S15.busy = 'read'; s15Render();
       try { if (!RY_CAT || !RY_CAT.items) ryCatLoad(true); } catch (eC) {}   // 1022 새 상품 등록 전 비슷한 상품 찾기용 전체 목록
-      s15LoadLib(function (err) {
+      s15PbcLoad(function () { s15LoadLib(function (err) {   /* 1231 #69 바코드 목록 먼저 (맞추기에 씀) */
         if (err) { S15.busy = false; s15Render('엑셀 읽기 도구를 못 불러왔어요. 인터넷 연결을 확인해 주세요.'); return; }
         var rd = new FileReader();
         rd.onload = function () {
@@ -21331,7 +21359,7 @@ video {
           } catch (e) { S15.busy = false; s15Render('엑셀을 읽지 못했어요 (' + (e && e.message || e) + ')'); }
         };
         rd.readAsArrayBuffer(f);
-      });
+      }); });
     }
     function s15G(k) { return S15.groups.filter(function (g) { return g.key === k; })[0]; }
     function s15Set(k, st, xn) {
