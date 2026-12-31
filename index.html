@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="my81kwwy">
+  <meta name="ry-build" content="myb4im1k">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -8021,7 +8021,7 @@ video {
     }
     function ryWasSo(s) { s = String(s || ''); if (!/품절/.test(ryNoRc(s))) return s; var d = new Date(), c = ryNoRc(s).replace(/품절\s*\([^)]*\)/g, '').replace(/품절/g, '').replace(/\s{2,}/g, ' ').trim(), tag = '〔품절이었음 ' + (d.getMonth() + 1) + '/' + d.getDate() + '〕'; return c ? tag + ' ' + c : tag; }   // 1103 서버 soToWas_ 와 같은 규칙
     function ryNoRc(s) { return String(s == null ? '' : s).replace(/〔품절 재확인[^〕]*〕|〔품절이었음[^〕]*〕/g, ' ').replace(/\s{2,}/g, ' ').trim(); }   // 0929 품절 재확인 안내 토막은 품절 판정에서 뺀다
-    function endedBadge(item, noTools) { var _ry6b = (item && item.bwPick ? '<span class="ry-bwpk">🧺 사장님 챙김</span>' : '') + (typeof rySurgeBadge === 'function' ? rySurgeBadge(item) : '') + (typeof evBadge === 'function' ? evBadge(item) : '') + (typeof locBadge === 'function' ? locBadge(item) : '') + (isHiddenItem(item) ? '<span class="ry-end ry-hid">' + RYI.octx + '취급안함</span>' : '') + (isSojin(item) ? sojinBadge(item) : isEnded(item) ? '<span class="ry-end">' + RYI.octx + '판매종료</span>' : '') + (String(item && item.note || '').indexOf('반품 예정') !== -1 ? '<span class="ry-ret" title="반품 박스에 모아 주세요 · 주문하지 마세요">↩ 반품 예정</span>' : '') + (String(item && item.note || '').indexOf('교환 예정') !== -1 ? '<span class="ry-ret ry-xchg" title="다른 SKU로 교환 예정 · 따로 모아 주세요 · 주문하지 마세요">🔄 교환 예정</span>' : '') + (String(item && item.note || '').indexOf('〔품절 재확인') !== -1 ? '<span class="ry-rc" title="품절이 풀렸는지 확인 후 주문해 주세요"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>품절 30일 · 다시 확인해 주세요</span>' : ''); if (noTools) return _ry6b; return _ry6b + infoBtn(item) + priceBtn(item) + invDocBtn(item) + stockBadge(item) + lastInBadge(item) + svBadge(item); }
+    function endedBadge(item, noTools, inlStock) {   /* 1231 #75 inlStock = PC 표 주문 검토·발주 확정: 예상 재고 배지를 고칠 수 있는 것(✏️) 하나만 */ var _ry6b = (item && item.bwPick ? '<span class="ry-bwpk">🧺 사장님 챙김</span>' : '') + (typeof rySurgeBadge === 'function' ? rySurgeBadge(item) : '') + (typeof evBadge === 'function' ? evBadge(item) : '') + (typeof locBadge === 'function' ? locBadge(item) : '') + (isHiddenItem(item) ? '<span class="ry-end ry-hid">' + RYI.octx + '취급안함</span>' : '') + (isSojin(item) ? sojinBadge(item) : isEnded(item) ? '<span class="ry-end">' + RYI.octx + '판매종료</span>' : '') + (String(item && item.note || '').indexOf('반품 예정') !== -1 ? '<span class="ry-ret" title="반품 박스에 모아 주세요 · 주문하지 마세요">↩ 반품 예정</span>' : '') + (String(item && item.note || '').indexOf('교환 예정') !== -1 ? '<span class="ry-ret ry-xchg" title="다른 SKU로 교환 예정 · 따로 모아 주세요 · 주문하지 마세요">🔄 교환 예정</span>' : '') + (String(item && item.note || '').indexOf('〔품절 재확인') !== -1 ? '<span class="ry-rc" title="품절이 풀렸는지 확인 후 주문해 주세요"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>품절 30일 · 다시 확인해 주세요</span>' : ''); if (noTools) return _ry6b; return _ry6b + infoBtn(item) + priceBtn(item) + invDocBtn(item) + stockBadge(item, !!inlStock) + lastInBadge(item) + svBadge(item); }
 
     /* 1020 MJ '모든 상품에 사입가와 판매가 · 나만 · 이름 옆 달러 표시를 누르면': 문준일 때만 서버에서 받아 메모리에만 (폰에 저장 안 함) */
     var RY_PR = null, _prLoading = false;
@@ -14504,7 +14504,7 @@ video {
       tr.innerHTML = `
         <td class="p-2.5 text-center">${imgHtml}</td>
         <td class="p-3 max-w-[260px]">
-          <div class="font-bold text-slate-900 text-sm leading-relaxed break-keep">${escapeHtml(item.name)} ${endedBadge(item)}${ryPdBtn(item)}${type === 'review' || type === 'order' ? stockBadge(item, true) : ''}</div>
+          <div class="font-bold text-slate-900 text-sm leading-relaxed break-keep">${escapeHtml(item.name)} ${endedBadge(item, false, type === 'review' || type === 'order')}${ryPdBtn(item)}</div>
           ${mrSlot(item, type)}
           ${reqBadge}${ryFlowDates(item, type)}
         </td>
