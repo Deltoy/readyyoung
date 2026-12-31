@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="mybbjvdz">
+  <meta name="ry-build" content="mybg95a3">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -381,6 +381,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="성수레디영약국">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+
 
 
   <meta name="robots" content="noindex, nofollow">
@@ -3050,7 +3052,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-sel
 html:not(#q):not(#w):not(#e) body:not(#r) .s15-pick:not(.sub),html:not(#q):not(#w):not(#e) body:not(#r) .s15-pick:not(.sub) span{color:#fff!important} /* 1115 대비: 버튼 글씨는 버튼 색 그대로(파란 버튼 위 회색 1.1:1 고침) */
 
 /* 1115 주간 리포트 화면 */
-.ry-gift{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:#475467}   /* 1119 증정 한 줄 */
+.ry-gift{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:#475467}
+.ry-bepum{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 10px;border-radius:999px;background:#FFF4E5;color:#B54708;font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}   /* 1231 #96 비품(증정용) 최근 입고 칩 */   /* 1119 증정 한 줄 */
 #wkSheet{position:fixed;inset:0;z-index:9000;background:#f5f6f8;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #wkSheet[hidden]{display:none}
 #wkSheet .wk-in{max-width:640px;margin:0 auto;padding:16px 16px 48px}
@@ -3302,6 +3305,9 @@ html:not(#q):not(#w):not(#e) body:not(#r) .ry-oc-qty .ry-rv-pre button>span{padd
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-pre button:hover>span{border-color:var(--z-ink)}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-pc-act{display:flex;align-items:center;gap:10px;grid-column:3;grid-row:1 / span 2}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry-stk.ry-stk{border:0!important;border-radius:999px!important;min-height:0!important;height:26px!important;padding:0 10px!important;background:#E6F7F5!important;color:#0E7A6E!important;font-size:12px!important;font-weight:600!important;gap:3px;line-height:1;box-shadow:none!important}html:not(#q):not(#w):not(#e) body:not(#r) .ry-stk b{font-size:15px;font-weight:800}html:not(#q):not(#w):not(#e) body:not(#r) .ry-stk.red{background:#FEF3F2!important;color:#B42318!important}html:not(#q):not(#w):not(#e) body:not(#r) .ry-stk.none{background:#F2F4F7!important;color:#98A2B3!important}   /* 1022 MJ: 예상 재고도 15일 판매처럼 알약 */
+html:not(#q):not(#w):not(#e) body:not(#r) .ry-stk.ry-stk.conf{background:#EAF2FF!important;color:#0054B7!important;box-shadow:inset 0 0 0 1.5px #0054B7!important}html:not(#q):not(#w):not(#e) body:not(#r) .ry-stk.ry-stk.conf.red{background:#FEF3F2!important;color:#B42318!important;box-shadow:inset 0 0 0 1.5px #B42318!important}.ry-stk.conf small{font-size:11px;font-weight:600;opacity:.85}   /* 1231 #70 실재고(확정) = 브랜드 파랑 테두리 알약 · 예상 재고(추정) = 기존 초록 알약 */
+#prPop .stk-conf{align-items:center;margin-top:8px;padding:8px 10px;border-radius:12px;background:#EAF2FF;line-height:1.45}#prPop .stk-conf span{color:#0054B7;font-weight:700;font-size:13px;min-width:0;overflow-wrap:anywhere}#prPop .stk-conf small{margin-top:2px;color:#475467;font-weight:500}#prPop .stk-rel{flex:none;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid #B2CCFF;background:#fff;color:#0054B7;font-size:12.5px;font-weight:700;white-space:nowrap}
+#prPop .stk-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:3px;border-radius:12px;background:#F2F4F7;line-height:1.2}#prPop .stk-mode button{min-height:36px;min-width:0;border:0;border-radius:9px;background:transparent;color:#475467;font-size:13px;font-weight:700;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#prPop .stk-mode button[aria-checked="true"]{background:#fff;color:#101828;box-shadow:0 1px 3px rgba(16,24,40,.12)}#prPop .stk-mode button[data-m="실재고"][aria-checked="true"]{color:#0054B7}#prPop .stk-cnt.conf{background:#0054B7}#prPop .stk-mhint{margin-top:6px}   /* 1231 #70 재고 수정 창: 예상재고 수정 | 실재고로 확정 */
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-stepcol{display:inline-flex;flex-direction:column;align-items:center;gap:2px}html:not(#q):not(#w):not(#e) body:not(#r) .ry25-stepcol .ry25-pre{margin:0;justify-content:center}html:not(#q):not(#w):not(#e) body:not(#r) .ry25-stepcol .ry25-pre button{min-height:36px}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-step{display:inline-flex;align-items:center;background:#f6f7f9;border:1px solid var(--z-line2);border-radius:14px;padding:2px;height:50px;box-sizing:border-box}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-step>button{width:44px!important;height:44px!important;min-height:44px!important;border-radius:11px!important;border:0!important;background:#fff!important;color:var(--z-ink)!important;display:grid!important;place-items:center;padding:0!important;box-shadow:0 1px 2px rgba(17,24,39,.08)!important;cursor:pointer}
@@ -3730,7 +3736,7 @@ html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf:last-child{border-bottom:0}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-img{width:64px;height:64px}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-img img,html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-img>div{width:64px!important;height:64px!important;border-radius:12px!important;border:1px solid #EDEEF0!important;object-fit:contain;background:#fafbfc!important;padding:4px;box-sizing:border-box;display:grid;place-items:center;color:#707784}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-m{min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-n{font-size:15px;font-weight:700!important;color:#111827;line-height:1.35;word-break:keep-all}
+html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-n{font-size:15px;font-weight:700!important;color:#111827;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}/* 1231 #87 띄어쓰기 없는 긴 상품명이 안 끊겨 폰 화면 폭이 419px 로 밀림 → 끝에서 끊김 */
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-meta{font-size:12.5px;color:#5f6672;line-height:1.45}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;background:#F3F4F6;color:#4b5563}
 html:not(#q):not(#w):not(#e) body:not(#r) .ry25-rf-chip.now{background:#FEF2F2;color:#b91c1c}
@@ -5267,6 +5273,7 @@ html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8
 <style>/* 1203 MJ '물류 파이프라인을 빼자' — 제목 줄(● 물류 파이프라인 ———) 숨김, 3칸 탭 버튼은 그대로 */
 html:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5) body:not(#p6):not(#p7):not(#p8) #tabMenuBar>.ry25-seclabel{display:none!important}
 </style>
+
 <style id="ry-original-refine">/* ═══ 1221 레디영 UI/UX 개선 덮개 (원로드 시안) ═══
    - 기존 화면 구조 · 함수 · 버튼 순서는 그대로. CSS 만 덮어요.
    - <html class="ry-skin"> 에 class="ry-skin" 이 있을 때만 켜져요 → 빼면 즉시 원래 모습.
@@ -8119,12 +8126,32 @@ video {
       return L.sort(function (a, b) { return stkDay(b.d) - stkDay(a.d); }).slice(0, 8);
     }
     /* 1208 MJ '새로고침하면 예상 재고가 너무 늦게 떠' — 지난번 재고 자료(getStockCounts, 약 5초)를 기기에 두고 첫 화면에 바로 씀 → 새 자료는 뒤에서 받아 다시 그림 */
-    function scSet(r) { RY_SC = (r && r.map) || {}; try { RY_DS = stkDsPrep(r && r.ds); } catch (eDs) { RY_DS = null; } RY_GIFT = {}; RY_GIFT_T = {}; Object.keys((r && r.gift) || {}).forEach(function (d) { var x = stkDay(d), v = r.gift[d], t = v && typeof v === 'object' ? { b30: +v.b30 || 0, b20: +v.b20 || 0 } : { b30: +v || 0, b20: 0 }; if (x != null) { RY_GIFT_T[x] = t; RY_GIFT[x] = t.b30 + GIFT_B20 * t.b20; } }); try { ryEstPendApply(); } catch (eP) {} }   /* 1228 #59 저장 확인 전 덮어쓰기 막음 */
+    var RY_SC_CONF = false;   /* 1231 #70b 서버가 실재고 확정을 아는지 (getStockCounts.cap.conf) */
+    function scSet(r) { RY_SC_CONF = !!(r && r.cap && r.cap.conf); RY_SC = (r && r.map) || {}; try { RY_DS = stkDsPrep(r && r.ds); } catch (eDs) { RY_DS = null; } RY_GIFT = {}; RY_GIFT_T = {}; Object.keys((r && r.gift) || {}).forEach(function (d) { var x = stkDay(d), v = r.gift[d], t = v && typeof v === 'object' ? { b30: +v.b30 || 0, b20: +v.b20 || 0 } : { b30: +v || 0, b20: 0 }; if (x != null) { RY_GIFT_T[x] = t; RY_GIFT[x] = t.b30 + GIFT_B20 * t.b20; } }); try { ryEstPendApply(); } catch (eP) {} }   /* 1228 #59 저장 확인 전 덮어쓰기 막음 */
+    /* 1231 #96 원재·약사님 협의 — 증정용은 이름 앞에 (비품). 입고는 직원이 잡지만 출고는 바코드를 안 찍어서 재고·판매 계산이 틀림
+       → 이름이 (비품)·[비품] 으로 시작하면: 입고 날짜·수량 기록은 그대로 · 15일 판매 매칭 · 예상/실재고 · 부족·마이너스 경고 · 자동 요청 · 주문예측 · ROP · 예상 발주액 에서 뺌 */
+    var RY_BEPUM_RX = /^\s*[\(\[（【]\s*비품\s*[\)\]）】]/;
+    function ryBepum(x) { var n = x && typeof x === 'object' ? x.name : x; return RY_BEPUM_RX.test(String(n == null ? '' : n).split('\n')[0]); }
+    /** 비품 최근 입고 { d: 날 번호, md: 'M/d', q: 개수 } — 줄의 지금 입고 + 입고내역 · 명세서 연결(stkIns) 중 가장 최근 (없으면 null) */
+    function bepumLastIn(it) {
+      if (!it || !it.name) return null;
+      var inbD = stkDay(it.inboundDate), L = [], best = null, bu = parseFloat(it.boxUnit) || 0, oq = parseFloat(String(it.targetQty == null ? '' : it.targetQty).replace(/[^0-9.]/g, '')) || 0;
+      try { L = stkIns(ryPrKey(it.name), it, inbD) || []; } catch (e) { L = []; }
+      if (inbD != null && oq > 0) L = L.concat([{ d: it.inboundDate, q: it.unit === '박스' && bu > 1 ? oq * bu : oq }]);
+      L.forEach(function (x) { var d = stkDay(x && x.d); if (d == null || !(x.q > 0)) return; if (!best || d > best.d) best = { d: d, q: x.q }; });
+      if (!best) return null;
+      var dt = new Date(best.d * 864e5); return { d: best.d, md: (dt.getUTCMonth() + 1) + '/' + dt.getUTCDate(), q: Math.round(best.q * 10) / 10 };
+    }
+    function bepumBadge(item) {   /* 1231 #96 재고 숫자 대신 '최근 입고 M/d · N개' (혼동 방지) */
+      var li = null; try { li = bepumLastIn(stkCatItem(item) || item); } catch (e) {}
+      return ' <span class="ry-bepum" title="증정용 비품 — 출고 바코드를 안 찍어서 재고·매출은 안 잡고, 입고 날짜·수량만 남겨요">🎁 비품 · ' + (li ? '최근 입고 <b>' + li.md + '</b> · ' + li.q + '개' : '입고 이력만') + '</span>';
+    }
     var _scCacheTried = false;
     function stkOf(it) {
       if (!it || !it.name) return null;
       if (!RY_SC && !_scCacheTried) { _scCacheTried = true; try { var c0 = localStorage.getItem('ry_sc_v1'); if (c0) { scSet(JSON.parse(c0)); _scAt = 0; } } catch (eC0) { RY_SC = null; } }
-      if (!RY_SC || Date.now() - _scAt > 3600e3) { if (!_scLoading && typeof google !== 'undefined' && google.script) { _scLoading = true; _scAt = Date.now(); google.script.run.withSuccessHandler(function (r) { _scLoading = false; scSet(r); try { localStorage.setItem('ry_sc_v1', JSON.stringify(r)); } catch (eLs) {} try { renderAllViews(); } catch (e) {} stkSrRefresh(); try { giftAutoCheck(); } catch (eG) {} }).withFailureHandler(function () { _scLoading = false; RY_SC = RY_SC || {}; }).getStockCounts(); } if (!RY_SC) return null; }   // 1029 켜 둔 PC도 1시간마다 뒤에서 다시 (아침 8:10 하루 판매 반영)
+      if (!RY_SC || Date.now() - _scAt > 3600e3) { if (!_scLoading && typeof google !== 'undefined' && google.script) { _scLoading = true; _scAt = Date.now(); google.script.run.withSuccessHandler(function (r) { _scLoading = false; scSet(r); try { localStorage.setItem('ry_sc_v1', JSON.stringify(r)); } catch (eLs) {} try { renderAllViews(); } catch (e) {} stkSrRefresh(); try { giftAutoCheck(); } catch (eG) {} }).withFailureHandler(function () { _scLoading = false; RY_SC = RY_SC || {}; }).getStockCounts(); } if (!RY_SC) return null; }
+      if ((typeof ryBepum === 'function' && ryBepum(it))) return null;   /* 1231 #96 비품 = 예상 재고 없음 (불러오기는 위에서 그대로 시작) */   // 1029 켜 둔 PC도 1시간마다 뒤에서 다시 (아침 8:10 하루 판매 반영)
       var k = ryPrKey(it.name), s15 = parseFloat(String(it.sales15 == null ? '' : it.sales15).replace(/[^0-9.]/g, '')) || 0, daily = s15 / 15;
       /* 1119 증정: 홍삼팩은 그날 30만↑ 영수증 수만큼 더 빠짐(sold) · 0 밑으로 깎인 증정 몫(clip)은 골드팩에서 (over [날, 개수]) */
       var gk = k === GIFT_K.hong, over = [], sold = function (a, b) { return stkSold(k, daily, a, b, use) + (gk ? giftIn(a, b) : 0); };
@@ -8154,7 +8181,8 @@ video {
         if (h && h.gift) { h.gift.over.forEach(function (o) { if (o[0] >= baseD) ov += o[1]; }); est -= ov; gift = { y: h.est <= 0 ? RY_GIFT_T[now - 1] || { b30: 0, b20: 0 } : { b30: 0, b20: 0 }, gold: h.est <= 0, over: [] }; if (ov) how += ' − 홍삼팩 다 써서 대신 준 증정 ' + Math.round(ov * 10) / 10 + '개'; } }   // ponytail: 홍삼이 지금 0일 때만 골드 줄에 '어제 N개' (날별 정확한 나눔은 over 로 재고에만)
       if (gk && RY_GIFT) { var gAll = giftIn(baseD, now + 1); if (gAll) how += ' − 영수증 증정 ' + Math.round(gAll * 10) / 10 + '개(30만↑ 1박스 · 20만대 낱장 3장)'; }
       est = Math.round(est);   // 1102 MJ '재고보다 더 팔렸으면 마이너스로도 (얼마나 더 나갔는지)' — 끝 값만 0 아래로 (입고 사이 계산은 그대로 0에서 다시)
-      return { est: est, left: daily > 0 ? Math.floor(Math.max(0, est) / daily) : null, daily: daily, how: how, k: k, act: use.n, gift: gift, sure: !!(cnt && (inbD == null || cntD >= inbD)) || !!iv };   // sure = 센 개수·명세서 수량 기준 (주문 수량만이면 그 전에 남아 있던 재고를 몰라 적게 나올 수 있음)
+      return { est: est, left: daily > 0 ? Math.floor(Math.max(0, est) / daily) : null, daily: daily, how: how, k: k, act: use.n, gift: gift, sure: !!(cnt && (inbD == null || cntD >= inbD)) || !!iv,
+        conf: cnt && cnt.c ? { d: cnt.d, at: cnt.at || '', by: cnt.cb || cnt.by || '', n: cnt.n, moved: !(baseD === cntD && est === cnt.n) } : null };   /* 1231 #70 마지막 기록이 실재고 확정이면 (확정한 날이 기준점 · moved = 그 뒤 입고·판매로 숫자가 바뀜) */   // sure = 센 개수·명세서 수량 기준 (주문 수량만이면 그 전에 남아 있던 재고를 몰라 적게 나올 수 있음)
     }
     /* 1023 MJ '84개 입고됐다는데 예상 재고가 왜 달라' — 입고내역 줄(그날 입고만 보고 계산)과 상품 목록(전체 기록)이 다른 숫자를 냈음 → 어디서든 같은 상품 = 같은 숫자 (상품 목록 기준) */
     var _stkCM = null, _stkCMs = null;
@@ -8228,7 +8256,7 @@ video {
     function holCalc() {
       var out = [], days = Math.max(1, Math.min(60, +HOL.days || 1));
       ((RY_CAT && RY_CAT.items) || []).forEach(function (it) {
-        if (HOL.map[it.rowNumber] !== HOL.mk) return;
+        if (HOL.map[it.rowNumber] !== HOL.mk || (typeof ryBepum === 'function' && ryBepum(it))) return;   /* 1231 #96 비품 제외 */
         if (/\(합침\)|판매종료|취급안함/.test(String(it.name || '') + String(it.note || ''))) return;
         var s = null; try { s = stkOf(it); } catch (e) {}
         var daily = s && s.daily != null ? s.daily : (parseFloat(String(it.sales15 || '').replace(/[^0-9.]/g, '')) || 0) / 15, est = s ? Math.max(0, s.est || 0) : 0;
@@ -8285,8 +8313,9 @@ video {
     /** 순수 판단 (시험용으로 따로): it = 상품 목록 한 줄, st = stkOf(it) 결과(null 이면 예상 재고 모름), env = { inFlow, recentIn } */
     function dfJudge(it, st, env) {
       env = env || {};
-      var nmNote = String(it && it.name || '') + ' ' + String(it && it.note || '');
+      var nmNote = String(it && it.name || '') + ' ' + ryNoRc(it && it.note);   /* 1231 #95 G-1 〔품절이었음 M/d〕·〔품절 재확인〕 토막은 빼고 판정 (품절에서 재주문한 상품이 영구 제외되던 것) */
       if (/\(합침\)|판매종료|취급안함|품절/.test(nmNote)) return { show: false, why: 'ended' };   // 판매중지 · 단종 · 품절 → 제외
+      if ((typeof ryBepum === 'function' && ryBepum(it))) return { show: false, why: 'bepum' };   /* 1231 #96 비품 → 주문예측 · 자동 승격 제외 */   // 판매중지 · 단종 · 품절 → 제외
       var s15 = dfS15(it && it.sales15);
       if (!st || typeof st.est !== 'number' || !isFinite(st.est)) return { show: false, why: 'noest', s15: s15 };   // 입고 기록이 없어 예상 재고를 못 구함 → 추정 안 함
       var est = st.est;
@@ -8307,7 +8336,7 @@ video {
       return '';
     }
     function dfList() {
-      var items = (RY_CAT && RY_CAT.items) || [], out = { main: [], flow: [], sep: [], noest: [], min15: 0, nos15: 0, ready: !!(RY_CAT && RY_CAT.items && RY_SC) };
+      var items = (RY_CAT && RY_CAT.items) || [], out = { main: [], flow: [], sep: [], noest: [], min15: 0, nos15: 0, hold: [], ready: !!(RY_CAT && RY_CAT.items && RY_SC) };   /* 1231 #94 hold = 방금 고쳐서 빠진 상품 (화면 제자리 표시만 · 건수 아님) */
       if (!out.ready) { try { stkOf(items[0]); } catch (e) {} return out; }
       var flow = {}; [['review', cachedReviewItems], ['order', cachedOrderItems], ['inbound', cachedInboundItems]].forEach(function (p) { (p[1] || []).forEach(function (x) { flow['n:' + ryPrKey(x.name)] = p[0]; flow[x.rowNumber] = flow[x.rowNumber] || p[0]; }); });
       var SL = { REVIEW: 'review', ORDER: 'order', INBOUND: 'inbound', SOLDOUT: 'soldout' }, now = Date.now();
@@ -8320,7 +8349,7 @@ video {
         if (j.why === 'noest' && dfS15(it.sales15) > 0) out.noest.push(it);
         if (j.why === 'nos15') out.nos15++;
         if (j.why === 'min15' && !stage && !sep0) out.min15++;   /* 1223 #23 하한으로 빠진 1~4개 상품 수 (안내용) */
-        if (!j.show) return;
+        if (!j.show) { if (st && typeof st.est === 'number' && isFinite(st.est) && ryEstHeld(it.name)) out.hold.push({ it: it, st: st, est: st.est, s15: j.s15, why: j.why, grp: stage ? 'flow' : sep0 ? 'sep' : 'main' }); return; }   /* 1231 #94 */
         j.it = it; j.st = st; j.stage = stage; out[j.grp].push(j);
       });
       var by = function (a, b) { return (a.s15 ? a.est / a.s15 : -1) - (b.s15 ? b.est / b.s15 : -1) || b.short - a.short; };
@@ -8368,8 +8397,12 @@ video {
       if (cntEl) cntEl.textContent = L.main.length + '건';
       var ropH = ''; try { ropH = ropHead(L); } catch (eR) { ropH = ''; }   /* 1228 #46 비교 · 전환 · 설정 (실패해도 기존 15일 목록은 그대로) */
       if (DF.mode === 'rop' && ropH) { body.innerHTML = ropH + ropBody(); if (cntEl) cntEl.textContent = ROP.last.main.length + '건'; return; }
-      var sec = function (k, title, arr, desc) { return arr.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b><small>' + desc + '</small></summary>' + arr.slice(0, 200).map(dfCard).join('') + '</details>' : ''; };
-      body.innerHTML = ropH + (L.main.length ? L.main.slice(0, 300).map(dfCard).join('') : '<p class="df-empty">지금 15일 판매량보다 예상 재고가 적은 상품이 없어요</p>')
+      /* 1231 #94 방금 고친 상품은 제자리 (ryHoldMerge) · 빠진 상품은 ✅ 카드로 */
+      var hOf = function (g) { return L.hold.filter(function (h) { return h.grp === g; }); }, hCard = function (h) { return ryHeldCard(h.it, h.est, h.why === 'enough' && h.s15 != null ? '예상 재고 ' + dfNum(h.est) + '개 ≥ 15일 판매 ' + dfNum(h.s15) + '개' : '예상 재고 ' + dfNum(h.est) + '개 · 주문 필요 기준을 넘었어요'); };
+      var mg = function (g, arr, n) { return ryHoldMerge('15:' + g, arr.slice(0, n), hOf(g), dfCard, hCard); };
+      var sec = function (k, title, arr, desc) { var hs = mg(k, arr, 200); return hs.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b><small>' + desc + '</small></summary>' + hs.join('') + '</details>' : ''; };
+      var mainH = mg('main', L.main, 300);
+      body.innerHTML = ropH + (mainH.length ? mainH.join('') : '<p class="df-empty">지금 15일 판매량보다 예상 재고가 적은 상품이 없어요</p>')
         + sec('flow', '이미 주문 중', L.flow, '주문 검토 · 발주 확정 · 입고 대기 — 입고 예정 수량은 아직 예상 재고에 안 들어가요')
         + sec('sep', '다른 자동 주문이 맡는 상품', L.sep, '부외품 · 아크릴박스 · 월 한도 · 증정 자동주문 — 기존 규칙 그대로')
         + (L.noest.length ? '<details class="df-sec"' + (DF.sec.na ? ' open' : '') + ' ontoggle="DF.sec.na=this.open"><summary>예상 재고를 못 구한 상품 <b>' + L.noest.length + '</b><small>15일 판매는 있는데 입고 · 센 기록이 없어 판단하지 않았어요</small></summary><ul class="df-na">' + L.noest.slice(0, 200).map(function (it) { return '<li>' + escapeHtml(String(it.name).split('\n')[0]) + ' <small>15일 ' + escapeHtml(String(it.sales15)) + '</small></li>'; }).join('') + '</ul></details>' : '')
@@ -8399,6 +8432,16 @@ video {
        화면에서 계산 · 비교만 해요 (자동 요청 · 시트 쓰기 없음). 기존 15일 기준(dfJudge) · 재고부족 자동 요청 · 주문예측 건수 배지는 그대로.
        공식 = docs/rop-safety-stock.md · 시험 = tools/rop-unit.js (아래 ROP-ENGINE 블록을 그대로 꺼내 돌려요 — 블록 안은 화면 · 시트에 손대지 않는 순수 계산만) */
     /* ROP-ENGINE-BEGIN */
+    /* 1231 #95 G-2 1box 배수 올림 상한 — 올린 수량이 15일 판매 × RY_BOX_CAP_X 를 넘으면(예 15일 13개 · 1box 288 → 288 = 22배) 올리지 않고 필요 수량 그대로 + cap 표시.
+       15일 판매 미집계(null)는 예전처럼 올림. 서버 autoBoxQty_ (Code.gs requestOrderFromDashboard 자동 요청) 와 같은 규칙 */
+    var RY_BOX_CAP_X = 2;
+    function ryBoxUp(need, bu, s15) {
+      need = Math.max(0, Number(need) || 0); bu = Number(bu) > 1 ? Math.round(Number(bu)) : 1;
+      var pcs = Math.max(1, Math.ceil(need - 1e-9)); if (bu <= 1) return { pcs: pcs, up: pcs, cap: false, lim: null };
+      var up = Math.max(1, Math.ceil(need / bu - 1e-9)) * bu, lim = typeof s15 === 'number' && isFinite(s15) && s15 >= 0 ? s15 * RY_BOX_CAP_X : null;
+      if (lim != null && up > pcs && up > lim) return { pcs: pcs, up: up, cap: true, lim: lim };
+      return { pcs: up, up: up, cap: false, lim: lim };
+    }
     var ROP_DEF = { lt: 2, ss: { A: 6, B: 3, C: 1 }, tgt: { A: 14, B: 10, C: 7 }, cutA: 80, cutB: 95, box: true, cMinBox: false };
     function ropNum(v, lo, hi, d) { if (v === '' || v == null) return d; var n = Number(v); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
     /** 설정 정리 — 빈칸 · 숫자 아님은 기본값, 범위 밖은 끝값. B 기준은 A 기준보다 커야 해요 */
@@ -8425,13 +8468,13 @@ video {
       if (s15 == null || typeof s15 !== 'number' || !isFinite(s15) || s15 < 0) return { ok: false, why: 'nos15', g: g };
       if (typeof est !== 'number' || !isFinite(est)) return { ok: false, why: 'noest', g: g };
       var d = s15 / 15, ss = cfg.ss[g] * d;
-      if (g === 'C' && cfg.cMinBox && d > 0 && bu > 1) ss = Math.max(ss, bu);   // C급 '최소 1박스' (설정에서 켤 때만)
+      var minBox = g === 'C' && cfg.cMinBox && d > 0 && bu > 1; if (minBox) ss = Math.max(ss, bu);   // C급 '최소 1박스' (설정에서 켤 때만)
       var rop = cfg.lt * d + ss, ip = est + pend, tgt = Math.max(cfg.tgt[g] * d, rop);
-      var need = d > 0 && ip <= rop + 1e-9, raw = Math.max(0, tgt - ip), pcs = 0;
-      if (need) { pcs = cfg.box && bu > 1 ? Math.ceil(raw / bu - 1e-9) * bu : Math.ceil(raw - 1e-9); if (pcs <= 0) pcs = cfg.box && bu > 1 ? bu : 1; }
-      var boxU = x.unit === '박스' && bu > 1, n = boxU ? Math.ceil(pcs / bu - 1e-9) : pcs; if (boxU) pcs = n * bu;   // 박스 단위 상품은 통째 박스로
+      var need = d > 0 && ip <= rop + 1e-9, raw = Math.max(0, tgt - ip), pcs = 0, boxCap = null;
+      if (need) { if (cfg.box && bu > 1) { var bx = ryBoxUp(raw, bu, minBox ? null : s15); pcs = bx.pcs; if (bx.cap) boxCap = { up: bx.up, lim: bx.lim }; } else pcs = Math.max(1, Math.ceil(raw - 1e-9)); }   /* 1231 #95 G-2 올림이 15일×2 넘으면 필요 수량 그대로 (C급 최소 1박스를 켠 경우는 예외 — 일부러 1박스) */
+      var boxU = x.unit === '박스' && bu > 1, n = boxU ? Math.ceil(pcs / bu - 1e-9) : pcs; if (boxU) { pcs = n * bu; boxCap = null; }   // 박스 단위 상품은 통째 박스로
       return { ok: true, g: g, d: d, ss: ss, rop: rop, est: est, pend: pend, ip: ip, tgt: tgt, need: need, raw: raw, pcs: pcs, n: n, u: boxU ? '박스' : '개', bu: bu,
-        boxes: bu > 1 ? pcs / bu : null, cover: d > 0 ? ip / d : null, coverAfter: d > 0 ? (ip + pcs) / d : null, zero: d === 0, neg: est < 0 };
+        boxes: bu > 1 ? pcs / bu : null, boxCap: boxCap, cover: d > 0 ? ip / d : null, coverAfter: d > 0 ? (ip + pcs) / d : null, zero: d === 0, neg: est < 0 };
     }
     /* ROP-ENGINE-END */
     var ROP = { cfg: null, last: null, KEY: 'ry_rop_cfg_v1' };
@@ -8441,19 +8484,19 @@ video {
       var v = function (n) { var e = f.querySelector('[name="' + n + '"]'); return e ? (e.type === 'checkbox' ? e.checked : e.value) : null; };
       ropCfgSet({ lt: v('lt'), ss: { A: v('ssA'), B: v('ssB'), C: v('ssC') }, tgt: { A: v('tgA'), B: v('tgB'), C: v('tgC') }, cutA: v('cutA'), cutB: v('cutB'), box: v('box'), cMinBox: v('cMinBox') });
     }
-    function ropMode(m) { DF.mode = m === 'rop' ? 'rop' : '15'; try { localStorage.setItem('ry_df_mode', DF.mode); } catch (e) {} dfRender(); }
+    function ropMode(m) { if ((m === 'rop' ? 'rop' : '15') !== DF.mode) { try { ryEstHoldClear(); } catch (eH) {} }   /* 1231 #94 기준을 바꾸면 순서가 달라 제자리 표시 정리 */ DF.mode = m === 'rop' ? 'rop' : '15'; try { localStorage.setItem('ry_df_mode', DF.mode); } catch (e) {} dfRender(); }
     /** 입고 대기 · 주문 중 수량(개) — 주문 검토 · 발주 확정 · 입고 대기 목록의 '수량' 칸. 박스면 × 1box */
     function ropPend(x, stage) { if (!x || !stage || stage === 'soldout') return 0; var q = parseFloat(String(x.targetQty == null ? '' : x.targetQty).replace(/[^0-9.]/g, '')) || 0, bu = parseFloat(x.boxUnit) || 0; return x.unit === '박스' && bu > 1 ? q * bu : q; }
     function ropCost(it) { var p = RY_PR && RY_PR[ryPrKey(it.name)]; return p && Number(p[0]) > 0 ? Number(p[0]) : 0; }   // 사입가 — 관리자만 받음
     function ropList() {
-      var items = (RY_CAT && RY_CAT.items) || [], out = { main: [], flow: [], sep: [], check: [], zero: 0, nos15: 0, noest: 0, gN: { A: 0, B: 0, C: 0 }, ready: !!(RY_CAT && RY_CAT.items && RY_SC) };
+      var items = (RY_CAT && RY_CAT.items) || [], out = { main: [], flow: [], sep: [], check: [], zero: 0, nos15: 0, noest: 0, gN: { A: 0, B: 0, C: 0 }, hold: [], ready: !!(RY_CAT && RY_CAT.items && RY_SC) };   /* 1231 #94 hold = 방금 고쳐서 빠진 상품 (화면만) */
       if (!out.ready) return out;
       var cfg = ropCfgGet(), flow = {}, fIt = {};
       [['review', cachedReviewItems], ['order', cachedOrderItems], ['inbound', cachedInboundItems]].forEach(function (p) { (p[1] || []).forEach(function (x) { var k = 'n:' + ryPrKey(x.name); flow[k] = p[0]; flow[x.rowNumber] = flow[x.rowNumber] || p[0]; fIt[k] = fIt[k] || x; fIt[x.rowNumber] = fIt[x.rowNumber] || x; }); });
       var SL = { REVIEW: 'review', ORDER: 'order', INBOUND: 'inbound', SOLDOUT: 'soldout' }, rows = [];
       items.forEach(function (it0) {
-        var it = stkCatItem(it0) || it0, nmNote = String(it.name || '') + ' ' + String(it.note || '');
-        if (/\(합침\)|판매종료|취급안함|품절/.test(nmNote)) return;   // dfJudge 와 같은 제외
+        var it = stkCatItem(it0) || it0, nmNote = String(it.name || '') + ' ' + ryNoRc(it.note);   /* 1231 #95 G-1 */
+        if (/\(합침\)|판매종료|취급안함|품절/.test(nmNote) || (typeof ryBepum === 'function' && ryBepum(it))) return;   // dfJudge 와 같은 제외 · 1231 #96 비품 (ABC 등급 · ROP · 예상 발주액에서도)
         var st = null; try { st = stkOf(it); } catch (e) {}
         var kN = 'n:' + ryPrKey(it.name), stage = flow[kN] || flow[it.rowNumber] || SL[it.status] || '';
         rows.push({ k: String(it.rowNumber), s15: dfS15(it.sales15), it: it, st: st, stage: stage, sep: dfSepOf(it), pend: ropPend(fIt[kN] || fIt[it.rowNumber] || it, stage) });
@@ -8462,9 +8505,10 @@ video {
       rows.forEach(function (r) {
         r.g = G[r.k]; if (r.s15 > 0) out.gN[r.g]++;
         r.c = ropCalc({ s15: r.s15, est: r.st && r.st.est, pend: r.pend, bu: r.it.boxUnit, unit: r.it.unit }, r.g, cfg);
+        var hold = function (g) { if (r.st && typeof r.st.est === 'number' && isFinite(r.st.est) && ryEstHeld(r.it.name)) { r.hg = g; out.hold.push(r); } };   /* 1231 #94 */
         if (!r.c.ok) { out[r.c.why]++; return; }
-        if (r.c.zero) { out.zero++; if (r.c.neg && !r.stage && !r.sep) out.check.push(r); return; }   // 판매 0 → 발주 추천 안 함 (예상 재고 마이너스만 재고 확인)
-        if (!r.c.need) return;
+        if (r.c.zero) { out.zero++; if (r.c.neg && !r.stage && !r.sep) out.check.push(r); else hold(r.stage || r.sep ? '' : 'rchk'); return; }   // 판매 0 → 발주 추천 안 함 (예상 재고 마이너스만 재고 확인)
+        if (!r.c.need) { hold(r.stage ? 'rflow' : r.sep ? 'rsep' : 'main'); return; }
         (r.stage ? out.flow : r.sep ? out.sep : out.main).push(r);
       });
       var by = function (a, b) { return a.c.cover - b.c.cover || (a.g < b.g ? -1 : a.g > b.g ? 1 : 0); };
@@ -8514,7 +8558,8 @@ video {
       var tags = '<span class="rop-g g' + c.g + '" title="ABC 등급 — 15일 판매 누적 비율">' + c.g + '급</span>'
         + (c.neg ? '<span class="df-b neg">예상재고 마이너스 · 실제 재고 확인 필요</span>' : '')
         + (r.stage ? '<span class="df-b fl">' + STG[r.stage] + ' ' + dfNum(c.pend) + '개 차감 · 더 필요</span>' : '')
-        + (r.sep ? '<span class="df-b sp">' + escapeHtml(r.sep) + '</span>' : '');
+        + (r.sep ? '<span class="df-b sp">' + escapeHtml(r.sep) + '</span>' : '')
+        + (c.boxCap ? '<span class="df-b neg ry-bxcap" title="1box 배수로 올리면 ' + c.boxCap.up + '개 — 15일 판매의 ' + RY_BOX_CAP_X + '배(' + dfNum(c.boxCap.lim) + '개)를 넘어 필요 수량만 적었어요">⚠ 1box ' + c.bu + '개 · 올림 안 함</span>' : '');   /* 1231 #95 G-2 */
       var sugTxt = c.n + c.u + (c.u === '박스' ? ' (' + c.pcs + '개)' : c.bu > 1 ? ' · ' + dfNum(c.boxes) + '박스' : '');
       var act = r.stage || (r.sep && !/^부외품/.test(r.sep)) ? '' : '<div class="df-act"><label class="df-q">참고 <input type="number" id="df-qty-' + row + '" value="' + c.n + '" min="1" max="99999" inputmode="numeric"> ' + c.u + '</label><button type="button" class="df-req" onclick="dfRequest(' + row + ', this)">주문 요청</button></div>';
       return '<article class="df-card rop-card' + (c.neg ? ' is-neg' : '') + '" data-row="' + row + '">'
@@ -8526,14 +8571,18 @@ video {
         + '<div><dt>입고 대기</dt><dd>' + dfNum(c.pend) + '</dd></div>'
         + '<div class="sh"><dt>발주점</dt><dd>' + dfNum(c.rop) + '</dd></div>'
         + '</dl>'
-        + '<p class="df-sug">권장 발주 <b>' + sugTxt + '</b> <small>목표 ' + dfNum(c.tgt) + '개(' + ropCfgGet().tgt[c.g] + '일치) − 예상 재고 ' + dfNum(c.est) + ' − 입고 대기 ' + dfNum(c.pend) + (c.bu > 1 && ropCfgGet().box ? ' → 1box ' + c.bu + '개 배수 올림' : '') + ' · 주문 뒤 약 ' + dfNum(c.coverAfter) + '일치 · 참고값</small></p>'
+        + '<p class="df-sug">권장 발주 <b>' + sugTxt + '</b> <small>목표 ' + dfNum(c.tgt) + '개(' + ropCfgGet().tgt[c.g] + '일치) − 예상 재고 ' + dfNum(c.est) + ' − 입고 대기 ' + dfNum(c.pend) + (c.bu > 1 && ropCfgGet().box ? (c.boxCap ? ' → 1box ' + c.bu + '개로 올리면 ' + c.boxCap.up + '개(15일 판매 ' + RY_BOX_CAP_X + '배 초과)라 올림 안 함' : ' → 1box ' + c.bu + '개 배수 올림') : '') + ' · 주문 뒤 약 ' + dfNum(c.coverAfter) + '일치 · 참고값</small></p>'
         + '<details class="df-how"><summary>발주점 계산 근거</summary><p>일평균 ' + dfNum(c.d) + ' = 15일 판매 ' + dfNum(r.s15) + ' ÷ 15 · 발주점 ' + dfNum(c.rop) + ' = 리드타임 ' + ropCfgGet().lt + '일 × ' + dfNum(c.d) + ' + 안전재고 ' + dfNum(c.ss) + ' (' + c.g + '급 ' + ropCfgGet().ss[c.g] + '일) · 재고 위치 ' + dfNum(c.ip) + ' (예상 재고 + 입고 대기) ≤ 발주점 → 발주' + (r.st && r.st.how ? ' · 예상 재고: ' + escapeHtml(r.st.how) : '') + '</p></details>'
         + act + '</article>';
     }
     function ropBody() {
       var R = ROP.last; if (!R) return '';
-      var sec = function (k, title, arr, desc) { return arr.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b><small>' + desc + '</small></summary>' + arr.slice(0, 200).map(ropCard).join('') + '</details>' : ''; };
-      return (R.main.length ? R.main.slice(0, 300).map(ropCard).join('') : '<p class="df-empty">지금 재고 위치(예상 재고 + 입고 대기)가 발주점 이하인 상품이 없어요</p>')
+      /* 1231 #94 방금 고친 상품은 제자리 · 발주점 위로 올라가 빠진 상품은 ✅ 카드로 */
+      var hCard = function (r) { return ryHeldCard(r.it, r.st.est, r.c && r.c.ok && !r.c.zero ? '예상 재고 ' + dfNum(r.st.est) + '개' + (r.c.pend ? ' + 입고 대기 ' + dfNum(r.c.pend) + '개' : '') + ' > 발주점 ' + dfNum(r.c.rop) + '개' : '예상 재고 ' + dfNum(r.st.est) + '개 · 발주점 아래가 아니에요', 'rop-card'); };
+      var mg = function (g, arr, n) { return ryHoldMerge('rop:' + g, arr.slice(0, n), (R.hold || []).filter(function (r) { return r.hg === g; }), ropCard, hCard); };
+      var sec = function (k, title, arr, desc) { var hs = mg(k, arr, 200); return hs.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b><small>' + desc + '</small></summary>' + hs.join('') + '</details>' : ''; };
+      var mainH = mg('main', R.main, 300);
+      return (mainH.length ? mainH.join('') : '<p class="df-empty">지금 재고 위치(예상 재고 + 입고 대기)가 발주점 이하인 상품이 없어요</p>')
         + sec('rflow', '이미 주문 중인데 더 필요', R.flow, '입고 대기 · 주문 중 수량을 빼도 발주점 이하 — 중복 주문 막기(#28)에 걸릴 수 있어요')
         + sec('rsep', '다른 자동 주문이 맡는 상품', R.sep, '부외품 · 아크릴박스 · 월 한도 · 증정 자동주문 — 기존 규칙 그대로')
         + sec('rchk', '판매 0인데 예상 재고 마이너스', R.check, '발주 추천은 안 해요 — 실제 재고를 세어 주세요')
@@ -8574,7 +8623,7 @@ video {
       return _liIdx;
     }
     function lastInBadge(item) {
-      if (!item || !item.name || (cachedInboundItems || []).indexOf(item) !== -1 || (cachedHistoryItems || []).indexOf(item) !== -1) return '';   // 입고대기·입고내역은 날짜가 이미 보임
+      if (!item || !item.name || (cachedInboundItems || []).indexOf(item) !== -1 || (cachedHistoryItems || []).indexOf(item) !== -1 || (typeof ryBepum === 'function' && ryBepum(item))) return '';   /* 1231 #96 비품은 stockBadge 칩에 최근 입고가 있음 (두 번 X) */   // 입고대기·입고내역은 날짜가 이미 보임
       var d = lastInOf(item);
       if (d == null) return ' <span class="ry-lin none">📥 입고 기록 없음</span>';
       var dt = new Date(d * 864e5), ago = stkToday() - d;
@@ -8584,13 +8633,15 @@ video {
       if (!item || !item.name) return '';
       if ((cachedInboundItems || []).indexOf(item) !== -1) return '';   // 1020 MJ: 입고대기에선 안 보임 (검색·검토 단계에서 봄)
       var bk = String(item.name).replace(/\s+/g, '').match(/^아크릴박스(\d+)번(?!\d)/);
-      if (bk) return bxChip(bk[1]);   // 1112 MJ '세트상품 아크릴박스 예상 재고가 여기 보이게' — 박스 재고(getBoxStatus left)를 그대로
+      if (bk) return bxChip(bk[1]);
+      if ((typeof ryBepum === 'function' && ryBepum(item))) return bepumBadge(item);   /* 1231 #96 */   // 1112 MJ '세트상품 아크릴박스 예상 재고가 여기 보이게' — 박스 재고(getBoxStatus left)를 그대로
       var s = stkOf(stkCatItem(item));
       if (!s) return RY_SC ? ' <button type="button" class="ry-stk none" data-n="' + escapeHtml(item.name) + '" data-est="" onclick="event.stopPropagation(); ' + (inl ? 'ryEstEdit' : 'stkCount') + '(this)" title="창고 여분을 세어서 넣어요 (매장 진열분은 빼고)">📦 예상 재고 · 입력</button>' : '';   // 1020 MJ: 기록이 없어도 칸은 보이게 — 손으로 넣을 수 있게
       var cls = s.est < 0 || (s.sure && s.est === 0) ? 'red' : '';   // 1020 MJ: 예상 날짜는 빼고 '예상 재고 N개'만, 눈에 띄게
       var txt = !s.sure && s.est === 0 ? '📦 예상 재고 확인 필요' : '📦 예상 재고 <b>' + stkN(s.est) + '</b>개' + (!s.sure && s.est < 0 ? ' · 확인 필요' : '');
+      if (s.conf) { cls = 'conf' + (s.est <= 0 ? ' red' : ''); txt = '✅ 실재고 <b>' + stkN(s.est) + '</b>개<small> · ' + escapeHtml(stkConfDay({ d: s.conf.d })) + '</small>'; }   /* 1231 #70 확정한 상품만 파란 '실재고' + 확정일 (나머지는 그대로 '예상 재고') */
       var sl = ryIsSlow(item);
-      return (sl ? ' <span class="ry-slow" title="15일 판매 ' + sl.q + '개 · 창고에 ' + stkN(sl.est) + '개 — 부진 상품">' + RYI.trendingdown + '부진</span>' : '') + ' <button type="button" class="ry-stk ' + cls + '" data-n="' + escapeHtml(item.name) + '" data-est="' + Math.round(s.est) + '" onclick="event.stopPropagation(); ' + (inl ? 'ryEstEdit' : 'stkShow') + '(this)" title="' + (inl ? '눌러서 예상 재고 고치기' : '예상 재고') + '">' + txt + (inl ? '<span class="ry-estq-i" aria-hidden="true">✎</span>' : '') + '</button>' + giftLine(s, item);
+      return (sl ? ' <span class="ry-slow" title="15일 판매 ' + sl.q + '개 · 창고에 ' + stkN(sl.est) + '개 — 부진 상품">' + RYI.trendingdown + '부진</span>' : '') + ' <button type="button" class="ry-stk ' + cls + '" data-n="' + escapeHtml(item.name) + '" data-est="' + Math.round(s.est) + '" onclick="event.stopPropagation(); ' + (inl ? 'ryEstEdit' : 'stkShow') + '(this)" title="' + (inl ? '눌러서 예상 재고 고치기' : s.conf ? '실재고 (' + escapeHtml(stkConfDay(s.conf)) + ' 확정 · 그 뒤 입고·판매 반영)' : '예상 재고 (추정)') + '">' + txt + (inl ? '<span class="ry-estq-i" aria-hidden="true">✎</span>' : '') + '</button>' + giftLine(s, item);
     }
     function giftLine(s, item) {   /* 1119 증정 상품 카드 한 줄 */
       if (!s.gift || !RY_GIFT) return ''; var rule = giftRule(stkCatItem(item));
@@ -8609,10 +8660,13 @@ video {
       var nm = btn.dataset.n, it = (RY_CAT && RY_CAT.items || []).filter(function (x) { return x.name === nm; })[0] || { name: nm }, s = stkOf(it); if (!s) return;
       var old = document.getElementById('prPop'); if (old) old.remove();
       var d = document.createElement('div'); d.id = 'prPop';
-      d.innerHTML = '<div><span>예상 재고 (창고 여분)</span><b>약 ' + stkN(s.est) + '개' + (s.est < 0 ? ' (재고보다 더 팔림)' : '') + '</b></div><div><span>하루 판매</span><b>' + (Math.round(s.daily * 10) / 10) + '개</b></div>' + ''
+      d.innerHTML = '<div><span>' + (s.conf ? '✅ 실재고 기준 (창고 여분)' : '예상 재고 (창고 여분)') + '</span><b>' + (s.conf && !s.conf.moved ? '' : '약 ') + stkN(s.est) + '개' + (s.est < 0 ? ' (재고보다 더 팔림)' : '') + '</b></div><div><span>하루 판매</span><b>' + (Math.round(s.daily * 10) / 10) + '개</b></div>' + ''
         + (s.sure ? '' : '<span class="stk-warn">실제보다 적게 나올 수 있어요 · 한 번 세어서 넣어 주세요</span>')
         + '<details><summary>계산 방법</summary><small>' + escapeHtml(s.how) + (s.act ? ' − 그 뒤 판매 (하루 판매 엑셀 ' + s.act + '일은 실제 수 · 나머지 날은 15일 판매 ÷ 15)' : ' − 그 뒤 판매 (15일 판매 ÷ 15 × 지난 날)') + ' · 반품·파손은 안 빠져요' + (s.sure ? '' : ' · 입고 전에 남아 있던 재고는 몰라서 적게 나올 수 있어요') + '</small></details>'
-        + '<div class="stk-in"><input type="number" inputmode="numeric" min="0" placeholder="창고 여분 개수" aria-label="창고 여분 개수 (매장 진열분은 빼고)" onkeydown="if (event.key === \'Enter\') this.nextElementSibling.click()"><button type="button" class="stk-cnt" onclick="stkSaveIn(this)" data-n="' + escapeHtml(nm) + '">저장</button></div>';   // 1106 MJ '밑에 바로 수량 넣을 수 있는 칸'
+        + stkConfHtml(s, nm)   /* 1231 #70 실재고(확정) 상태 · 해제 */
+        + (!RY_SC_CONF ? '' : '<div class="stk-mode" role="radiogroup" aria-label="저장 방식"><button type="button" role="radio" aria-checked="true" data-m="" onclick="stkModeSet(this)">예상재고 수정</button><button type="button" role="radio" aria-checked="false" data-m="실재고" onclick="stkModeSet(this)">✅ 실재고로 확정</button></div>')   /* 1231 #70b 서버가 옛 버전이면 고르기 숨김 = 예전 재고 수정 그대로 */
+        + '<div class="stk-in"><input type="number" inputmode="numeric" min="0" placeholder="창고 여분 개수" aria-label="창고 여분 개수 (매장 진열분은 빼고)" onkeydown="if (event.key === \'Enter\') this.nextElementSibling.click()"><button type="button" class="stk-cnt" onclick="stkSaveIn(this)" data-n="' + escapeHtml(nm) + '" data-m="">저장</button></div>'   // 1106 MJ '밑에 바로 수량 넣을 수 있는 칸'
+        + '<small class="stk-mhint">고친 개수로 오늘부터 다시 세요 (추정)</small>';
       document.body.appendChild(d);
       var r = btn.getBoundingClientRect(), w = d.offsetWidth, x = Math.max(16, Math.min(window.innerWidth - w - 16, r.left + r.width / 2 - w / 2)), y = r.bottom + 8;
       if (y + d.offsetHeight > window.innerHeight - 8) y = r.top - d.offsetHeight - 8;
@@ -8624,23 +8678,88 @@ video {
       var nm = btn.dataset.n, v = ryAskV('[' + String(nm).split('\n')[0] + ']\n지금 창고에 남은 여분 개수를 적어 주세요 (매장 진열분은 빼고)', '', function () { stkCount(btn); }, { num: true }); if (v == null) return;   // 1103 앱 확인창
       stkSaveN(nm, v);
     }
-    function stkSaveIn(btn) { if (!checkMemberSelectedOrAlert()) return; var v = btn.previousElementSibling.value; if (String(v).trim() === '') { btn.previousElementSibling.focus(); return; } stkSaveN(btn.dataset.n, v); }
-    function stkSaveN(nm, v) {
+    function stkSaveIn(btn) { if (!checkMemberSelectedOrAlert()) return; var v = btn.previousElementSibling.value; if (String(v).trim() === '') { btn.previousElementSibling.focus(); return; } stkSaveN(btn.dataset.n, v, btn.dataset.m || ''); }
+    function stkSaveN(nm, v, kind) {
+      if (kind === '실재고') { if (ryEstParse(v) == null) { showToast('실재고는 0 이상 정수로 적어 주세요', 2400); return; } }   /* 1231 #70 확정은 숫자 칸 그대로만 (글자 섞이면 막음) */
       var n = parseInt(String(v).replace(/[^0-9]/g, ''), 10); if (!(n >= 0)) { alert('숫자로 적어 주세요'); return; }
       var pop = document.getElementById('prPop'); if (pop) pop.remove();
-      ryEstSave(nm, n);   /* 1228 #59 검색 · 상품 상세 팝업도 같은 저장 경로 (실패하면 되돌림) */
+      ryEstSave(nm, n, null, kind);   /* 1228 #59 검색 · 상품 상세 팝업도 같은 저장 경로 (실패하면 되돌림) */
+    }
+    /* ═══ 1231 #70 원재 '직접 재고를 파악한 상품만 골라서 예상재고 대신 실재고(확정)로' — 재고 수정 창(stkShow)에 [예상재고 수정 | 실재고로 확정] 고르기
+       · 저장 = 같은 saveStockCount (4번째 인자 '실재고' · '해제') → 같은 '_재고실사_' 시트, 끝 열 '구분 · 확정일시 · 처리자'만 추가 · 일괄 전환 없음(한 상품씩)
+       · 계산 = 기존 stkOf 그대로 (확정한 날이 새 기준점 → 그 뒤 입고는 더하고 판매는 뺌) · 해제 = 같은 날·개수로 표시만 예상재고 */
+    function stkModeSet(b) {
+      var pop = b.closest('#prPop'); if (!pop) return; var m = b.dataset.m || '';
+      [].slice.call(pop.querySelectorAll('.stk-mode button')).forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      var sv = pop.querySelector('.stk-in .stk-cnt'); if (sv) { sv.dataset.m = m; sv.textContent = m ? '확정' : '저장'; sv.classList.toggle('conf', !!m); }
+      var h = pop.querySelector('.stk-mhint'); if (h) h.textContent = m ? '직접 센 개수만 확정해 주세요 · 확정일시·확정자가 남아요' : '고친 개수로 오늘부터 다시 세요 (추정)';
+      var inp = pop.querySelector('.stk-in input'); if (inp) { inp.placeholder = m ? '직접 센 실재고 개수' : '창고 여분 개수'; try { inp.focus(); } catch (e) {} }
+    }
+    function stkConfDay(c) { var m = String(c && (c.at || c.d) || '').match(/\d{4}\D(\d{1,2})\D(\d{1,2})(?:\s+(\d{1,2}:\d{2}))?/); return m ? (+m[1]) + '/' + (+m[2]) + (m[3] ? ' ' + m[3] : '') : ''; }
+    function stkConfHtml(s, nm) {
+      if (!s || !s.conf) return '';
+      var c = s.conf;
+      if (!RY_SC_CONF) return '<div class="stk-conf"><span>✅ 실재고 확정 · ' + escapeHtml(stkConfDay(c)) + '</span></div>';   /* 1231 #70b 옛 서버면 해제 버튼 숨김 */
+      return '<div class="stk-conf"><span>✅ 실재고 확정 · ' + escapeHtml(stkConfDay(c)) + (c.by ? ' · ' + escapeHtml(c.by) + '님' : '') + '<br><small>확정 ' + c.n + '개' + (c.moved ? ' → 그 뒤 입고·판매 반영' : '') + '</small></span><button type="button" class="stk-rel" data-n="' + escapeHtml(nm) + '" onclick="stkReleaseBtn(this)">예상재고로</button></div>';
+    }
+    function stkReleaseBtn(btn) { if (!checkMemberSelectedOrAlert()) return; var pop = document.getElementById('prPop'); if (pop) pop.remove(); ryEstRelease(btn.dataset.n); }
+    /** 실재고 → 예상재고 표시로 되돌림 (개수 · 기준 날짜는 그대로라 숫자는 안 바뀜) · 실패하면 되돌림 */
+    function ryEstRelease(nm, then) {
+      if (window.RY_VIEW) { showToast('보기 전용 링크에서는 재고를 바꿀 수 없어요', 2600); return false; }
+      if (!RY_SC_CONF) { showToast('서버 업데이트 뒤에 쓸 수 있어요', 2600); return false; }   /* 1231 #70b 옛 서버는 해제를 모름 (오늘 날짜 센 개수로 저장돼 버림) */
+      var k = ryPrKey(nm); if (!nm || !RY_SC || !RY_SC[k] || !RY_SC[k].c) { showToast('실재고로 확정된 상품이 아니에요', 2400); return false; }
+      var prev = RY_SC[k], e = { d: prev.d, n: prev.n, by: prev.by, rel: sdLocalDate(new Date()).replace(/-/g, '.'), rb: currentSelectedMember };
+      RY_SC[k] = e; RY_EST_PEND[k] = { e: e, at: Date.now(), ok: 0 };
+      ryEstRerender();
+      google.script.run.withSuccessHandler(function (r) {
+        if (!r || !r.success) { var p = RY_EST_PEND[k]; if (p && p.e === e) { delete RY_EST_PEND[k]; if (RY_SC[k] === e) RY_SC[k] = prev; ryEstRerender(); } showToast((r && r.message ? r.message + ' · ' : '') + '되돌리지 못했어요', 3200); if (then) then(false); return; }
+        var p2 = RY_EST_PEND[k]; if (p2 && p2.e === e) p2.ok = Date.now();
+        showToast('예상재고로 되돌렸어요 (숫자는 그대로)', 2400); if (then) then(true);
+      }).withFailureHandler(function () { var p = RY_EST_PEND[k]; if (p && p.e === e) { delete RY_EST_PEND[k]; if (RY_SC[k] === e) RY_SC[k] = prev; ryEstRerender(); } showToast('되돌리지 못했어요', 3200); if (then) then(false); }).saveStockCount(nm, prev.n, currentSelectedMember, '해제');
+      return true;
     }
     /* ═══ 1228 #59 원재 '예상재고는 주문예측 · 주문 검토 · 발주확정 어디서든 변경 · 입력 완료 시 바로 반영돼서 ROP · 주문검토 창에서 (수량 충분할 시) 바로 없어지게 (부족하면 다시 떠야)'
        저장 = 기존 saveStockCount (센 개수 기록 '_재고실사_' 한 줄 추가 · 서버 변경 없음) · 예상 재고 = 기존 stkOf 그대로 (센 날 = 오늘 → 예상 재고 = 적은 개수)
        화면: 먼저 RY_SC 에 넣고 바로 다시 그림(낙관적) → 서버 실패면 이전 값으로 되돌리고 알림 · 저장 확인 전 뒤에서 온 재고 자료(getStockCounts)가 덮어쓰지 않게 RY_EST_PEND 로 다시 얹음 */
     var RY_EST_PEND = {}, RY_EST_AT = {}, RY_EST_RPEND = 0;   // PEND: 상품키 → {e: 넣은 값, at, ok} · AT: 이 폰에서 센 시각(분) — 검토 제외 판정용 · RPEND: 입력 중이라 미룬 다시 그리기
+    /* 1231 #94 원재 '재고 수량 입력하면 갑자기 화면에서 사라지는 버그' — #59 는 저장하자마자 다시 그려서 충분해진 상품을 그 자리에서 지웠음(주문예측 · ROP 카드 증발, 검토 · 발주 확정 줄은 맨 아래로 점프)
+       → 방금 고친 상품은 '같은 탭에 있는 동안(최대 10분)' 원래 자리에 ✅ 재고 충분 표시로 남김 · 건수 · 배지 · 자동 요청 판단은 #59 그대로(바로 빠짐) · 탭을 옮기면 정리
+       HOLD: 상품키 → {tab, at} · ORD: 목록별 직전 줄 순서(행 번호) — 제자리 계산용 */
+    var RY_EST_HOLD = {}, RY_HOLD_ORD = {};
+    function ryEstHeld(nm) {
+      var k = ryPrKey(nm), h = RY_EST_HOLD[k]; if (!h) return false;
+      if (h.tab !== currentTab || Date.now() - h.at > 600e3) { delete RY_EST_HOLD[k]; return false; }
+      return true;
+    }
+    function ryEstHoldClear() { var had = Object.keys(RY_EST_HOLD).length > 0; RY_EST_HOLD = {}; if (had) setTimeout(function () { try { renderAllViews(); } catch (e) {} }, 0); }   // 남겨 둔 게 있었으면 한 번 다시 그려 정리
+    /** 목록 줄 순서 — 방금 고친 상품(live 중 고정 + 빠진 held)은 직전 자리, 나머지는 원래 정렬 · 반환 = 카드 HTML 배열
+        live/held = 판정 결과 배열 · cardOf/heldOf = HTML 만드는 함수 · 직전 화면에 없던 held 는 안 보임(사라진 게 아니니까) */
+    function ryHoldMerge(key, live, held, cardOf, heldOf) {
+      var prev = RY_HOLD_ORD[key] || [], pos = {}; prev.forEach(function (r, i) { if (pos[r] == null) pos[r] = i; });
+      var pin = [], rest = [];
+      live.forEach(function (x) { var r = String(x.it.rowNumber); (pos[r] != null && ryEstHeld(x.it.name) ? pin : rest).push({ r: r, h: cardOf(x) }); });
+      (held || []).forEach(function (x) { var r = String(x.it.rowNumber); if (pos[r] != null) pin.push({ r: r, h: heldOf(x) }); });
+      pin.sort(function (a, b) { return pos[a.r] - pos[b.r]; }).forEach(function (p) { rest.splice(Math.min(pos[p.r], rest.length), 0, p); });
+      RY_HOLD_ORD[key] = rest.map(function (p) { return p.r; });
+      return rest.map(function (p) { return p.h; });
+    }
+    /** 빠졌지만 제자리에 남긴 카드 (주문예측 15일 · ROP 공통) — data-row 대신 data-hrow (주문 요청 · 건수 계산 대상 아님) */
+    function ryHeldCard(it, est, why, extraClass) {
+      var nm = String(it.name).split('\n')[0], row = it.rowNumber;
+      var img = it.imgUrl ? '<img src="' + escapeHtml(it.imgUrl) + '" referrerpolicy="no-referrer" data-row="' + row + '" class="df-img" loading="lazy" onerror="imgFallback(this)">' : (typeof photoPlaceholderHtml === 'function' ? photoPlaceholderHtml(row, 'df-img') : '<div class="df-img"></div>');
+      return '<article class="df-card df-held' + (extraClass ? ' ' + extraClass : '') + '" data-hrow="' + row + '" aria-live="polite">'
+        + '<div class="df-top">' + img + '<div class="df-h"><b class="df-n">' + escapeHtml(nm) + '</b>'
+        + '<div class="df-tags"><span class="df-b ok">✅ 재고 충분 · 목록에서 빠졌어요</span></div></div></div>'
+        + '<dl class="df-m"><div class="hl"><dt>예상 재고</dt><dd>' + ryEstBtn(it, est) + '</dd></div></dl>'
+        + '<p class="df-held-t">' + escapeHtml(why) + '<br><small>방금 고친 상품이라 제자리에 남겨 뒀어요 · 다른 탭으로 가면 정리돼요 · 잘못 적었으면 숫자를 눌러 다시 고쳐요</small></p></article>';
+    }
     /** 칸 값 → 0~99999 정수 · 빈칸 · 음수 · 소수 · 글자는 null */
     function ryEstParse(v) { var t = String(v == null ? '' : v).replace(/[,\s]/g, ''); if (!/^\d{1,5}$/.test(t)) return null; var n = parseInt(t, 10); return n >= 0 && n <= 99999 ? n : null; }
     function ryEstPendApply() {   /* scSet 뒤 — 서버 자료에 아직 안 보이는 방금 넣은 값을 다시 얹음 (10분 지나면 버림) */
       if (!RY_SC) return; var now = Date.now();
       Object.keys(RY_EST_PEND).forEach(function (k) { var p = RY_EST_PEND[k], sv = RY_SC[k];
         if (now - p.at > 600e3) { delete RY_EST_PEND[k]; return; }
-        if (p.ok && sv && +sv.n === p.e.n) { delete RY_EST_PEND[k]; return; }   // 서버 자료에 들어옴
+        if (p.ok && sv && +sv.n === p.e.n && !!sv.c === !!p.e.c && !!sv.rel === !!p.e.rel) { delete RY_EST_PEND[k]; return; }   // 서버 자료에 들어옴 (1231 #70 실재고 · 해제 구분까지 같아야)
         RY_SC[k] = p.e; });
     }
     function ryEstRerender() {
@@ -8648,14 +8767,17 @@ video {
       try { _dfQAt = 0; dfQuick(); } catch (eD) {}   // 주문예측(N) 배지 · 열려 있는 주문예측/ROP 목록 바로
       try { stkSrRefresh(); } catch (eS) {}
     }
-    function ryEstSave(nm, n, then) {
+    function ryEstSave(nm, n, then, kind) {   /* 1231 #70 kind '실재고' = 실재고 확정 (빈값 = 예전처럼 예상재고 수정) */
       if (window.RY_VIEW) { showToast('보기 전용 링크에서는 예상 재고를 바꿀 수 없어요', 2600); return false; }
       if (!nm || ryEstParse(n) == null) { showToast('0 이상 숫자로 적어 주세요', 2400); return false; }
       n = ryEstParse(n);
+      if (kind === '실재고' && !RY_SC_CONF) { showToast('실재고 확정은 서버 업데이트 뒤에 쓸 수 있어요', 2600); return false; }   /* 1231 #70b 옛 서버는 4번째 인자를 몰라 예상 수정으로 저장됨 */
       var k = ryPrKey(nm); RY_SC = RY_SC || {};
       var had = Object.prototype.hasOwnProperty.call(RY_SC, k), prev = RY_SC[k], hadAt = Object.prototype.hasOwnProperty.call(RY_EST_AT, k), prevAt = RY_EST_AT[k];
-      var e = { d: sdLocalDate(new Date()).replace(/-/g, '.'), n: n, by: currentSelectedMember };
+      var e = { d: sdLocalDate(new Date()).replace(/-/g, '.'), n: n, by: currentSelectedMember }, conf = kind === '실재고';
+      if (conf) { var t0 = new Date(); e.c = 1; e.at = e.d + ' ' + ('0' + t0.getHours()).slice(-2) + ':' + ('0' + t0.getMinutes()).slice(-2); e.cb = currentSelectedMember; }
       RY_SC[k] = e; RY_EST_PEND[k] = { e: e, at: Date.now(), ok: 0 }; RY_EST_AT[k] = Math.round(Date.now() / 60000);
+      RY_EST_HOLD[k] = { tab: currentTab, at: Date.now() };   /* 1231 #94 다시 그려도 제자리에 남김 */
       ryEstRerender();
       var back = function (msg) {
         var p = RY_EST_PEND[k]; if (p && p.e === e) {   // 그 뒤에 또 고친 값이 있으면 그건 건드리지 않음
@@ -8664,13 +8786,15 @@ video {
           if (hadAt) RY_EST_AT[k] = prevAt; else delete RY_EST_AT[k];
           ryEstRerender();
         }
-        showToast((msg ? msg + ' · ' : '') + '예상 재고를 저장하지 못해 되돌렸어요', 3200); if (then) then(false);
+        showToast((msg ? msg + ' · ' : '') + (conf ? '실재고를' : '예상 재고를') + ' 저장하지 못해 되돌렸어요', 3200); if (then) then(false);
       };
-      google.script.run.withSuccessHandler(function (r) {
+      var gr = google.script.run.withSuccessHandler(function (r) {
         if (!r || !r.success) return back(r && r.message);
         var p = RY_EST_PEND[k]; if (p && p.e === e) p.ok = Date.now();
-        showToast('예상 재고 ' + n + '개로 고쳤어요 · 오늘부터 다시 세요', 2600); if (then) then(true);
-      }).withFailureHandler(function () { back(''); }).saveStockCount(nm, n, currentSelectedMember);
+        if (conf && r.entry && r.entry.at) { e.at = r.entry.at; }
+        showToast(conf ? '✅ 실재고 ' + n + '개로 확정했어요 · 오늘부터 입고·판매 반영' : '예상 재고 ' + n + '개로 고쳤어요 · 오늘부터 다시 세요', 2600); if (then) then(true);
+      }).withFailureHandler(function () { back(''); });
+      if (conf) gr.saveStockCount(nm, n, currentSelectedMember, '실재고'); else gr.saveStockCount(nm, n, currentSelectedMember);   // 예상재고 수정은 예전 호출 그대로
       return true;
     }
     /** 예상 재고 숫자 버튼 (주문예측 · ROP 카드) — 누르면 그 자리에서 고침 */
@@ -8731,7 +8855,18 @@ video {
       });
     }
     /** 목록에서 재고 충분 줄을 떼어냄 → [남은 것, 뗀 것({it, e})] */
-    function ryEnoughSplit(items) { var keep = [], out = []; (items || []).forEach(function (it) { var e = null; try { e = ryEstEnough(it); } catch (eE) {} if (e) out.push({ it: it, e: e }); else keep.push(it); }); return [keep, out]; }
+    var RY_ENOUGH_PREV = {};   // 1231 #94 목록별 직전에 맨 아래 '재고 충분' 묶음에 있던 행 — 거기 있던 줄은 다시 고쳐도 위로 안 튀게
+    function ryEnoughSplit(items, type) { var keep = [], out = [], hold = [], pv = RY_ENOUGH_PREV[type] || {}, now = {}; (items || []).forEach(function (it) { var e = null; try { e = ryEstEnough(it); } catch (eE) {} if (e && !pv[it.rowNumber] && ryEnoughHeld(it)) { keep.push(it); hold.push({ it: it, e: e }); } else if (e) { out.push({ it: it, e: e }); now[it.rowNumber] = 1; } else keep.push(it); }); if (type) RY_ENOUGH_PREV[type] = now; return [keep, out, hold]; }   /* 1231 #94 hold = 방금 고친 줄 — 자리는 그대로(keep) · 건수에서만 뺌 */
+    function ryEnoughHeld(it) { var c = null; try { c = stkCatItem(it); } catch (e) {} return ryEstHeld(it.name) || !!(c && c.name && ryEstHeld(c.name)); }
+    /** 1231 #94 제자리에 남긴 '재고 충분' 줄 표시 (맨 아래 묶음과 같은 초록 표 · 글만 다름) */
+    function ryEnoughMark(list, tbody, cards) {
+      (list || []).forEach(function (x) {
+        var rn = x.it.rowNumber, b = '<span class="ry-enough-b ry-enough-now">✅ 재고 충분 · ' + escapeHtml(x.e.txt) + ' — 건수에서 뺐어요 · 탭을 옮기면 아래 「재고 충분」 묶음으로 가요</span>';
+        var r = tbody && tbody.querySelector('#row-' + rn), c = cards && cards.querySelector('#m-card-' + rn);
+        if (r && !r.classList.contains('ry-enough')) { r.classList.add('ry-enough'); var nmEl = r.querySelector('.font-bold'); if (nmEl) nmEl.insertAdjacentHTML('afterend', b); }
+        if (c && !c.classList.contains('ry-enough')) { c.classList.add('ry-enough'); var hd = c.querySelector('.ry6-head'); if (hd) hd.insertAdjacentHTML('afterend', b); }
+      });
+    }
     function prPerEnd(s) {   /* 엑셀 기간 '2026-10-04~2026-10-20' · '10/1~10/16' · 'MJ 직접 10/24' → 마지막 날 'YYYY-MM-DD' */
       var x = String(s || ''), m = x.match(/\d{4}-\d{2}-\d{2}/g); if (m) return m[m.length - 1];
       var t = x.match(/(\d{1,2})\/(\d{1,2})/g); if (!t) return ''; t = t[t.length - 1].split('/');
@@ -13712,7 +13847,9 @@ video {
     function switchTab(tab) {
       /* 1007b 탭 버튼이 화면에 보이는 채로 누른 거면 받침 유지(화면 그대로, 새 목록이 아래에 나옴) — 탭이 화면 밖일 때만 놓는다 */
       if (tab !== currentTab && typeof ryFloorRelease === "function" && ![].some.call(document.querySelectorAll('[id^="tabBtn"]'), function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < innerHeight; })) ryFloorRelease();
+      if (tab !== currentTab) { try { ryEstHoldClear(); } catch (eH) {} }   /* 1231 #94 다른 탭으로 가면 방금 고친 상품 제자리 표시 정리 */
       currentTab = tab;
+      if (typeof ryVpReset87_ === "function") ryVpReset87_();   /* 1231 #87 아이폰 확대가 남아 있으면 탭 바꿀 때 1배로 */
       if (!window._ryKeepKb) dismissKeyboard();   /* 1109 MJ '검색어를 백스페이스로 다 지우고 다시 치면 영어로 바뀌어 있어' — 검색창을 비울 때 포커스를 뺐다 다시 넣으면 윈도 한글 입력기가 영어로 돌아감 → 그 경우엔 키보드를 건드리지 않음 */
       if (tab === 'inbound') try { dutyGate(null); } catch (eDg) {}   // 1027 누르기 전에 근무 확인
       
@@ -13932,8 +14069,9 @@ video {
 
       /* 1228 #59 방금 센 예상 재고로 충분한 줄은 검토 · 발주 확정 목록 · 건수에서 빼고 맨 아래 회색 묶음으로 (지우지 않음 · 다시 모자라면 바로 돌아옴) */
       if (DF.mode === 'rop' && (pureReviewItems.length || pureOrderItems.length)) { try { ropList(); } catch (eRl) {} }
-      let enoughReview = [], enoughOrder = [];
-      try { const sR = ryEnoughSplit(pureReviewItems), sO = ryEnoughSplit(pureOrderItems); if (sR[1].length) { pureReviewItems.length = 0; sR[0].forEach(x => pureReviewItems.push(x)); enoughReview = sR[1]; } if (sO[1].length) { pureOrderItems.length = 0; sO[0].forEach(x => pureOrderItems.push(x)); enoughOrder = sO[1]; } } catch (eEn) {}
+      let enoughReview = [], enoughOrder = [], holdReview = [], holdOrder = [];   /* 1231 #94 hold = 방금 고쳐 충분해졌지만 자리는 그대로 둔 줄 (건수에서만 뺌) */
+      try { const sR = ryEnoughSplit(pureReviewItems, 'review'), sO = ryEnoughSplit(pureOrderItems, 'order'); if (sR[1].length) { pureReviewItems.length = 0; sR[0].forEach(x => pureReviewItems.push(x)); enoughReview = sR[1]; } holdReview = sR[2] || []; if (sO[1].length) { pureOrderItems.length = 0; sO[0].forEach(x => pureOrderItems.push(x)); enoughOrder = sO[1]; } holdOrder = sO[2] || []; } catch (eEn) {}
+      const nReview = pureReviewItems.length - holdReview.length, nOrder = pureOrderItems.length - holdOrder.length;
 
       // 1. 검토 대기
       const reviewTbody = document.getElementById('reviewTableBody');
@@ -13945,9 +14083,9 @@ video {
 
       const badgeReview = document.getElementById('tabReviewBadge');
       const countReview = document.getElementById('reviewSectionCount');
-      if (badgeReview) badgeReview.innerText = pureReviewItems.length + '건';
-      if (countReview) countReview.innerText = pureReviewItems.length + '건';
-      [badgeReview, countReview].forEach(function (e) { if (e) e.setAttribute('data-alert', pureReviewItems.length > 0 ? '1' : ''); });   /* 1223 #22 승인 대기 건수 있으면 빨강 강조 (탭 전환 때 className 을 통째로 바꾸므로 속성으로) */
+      if (badgeReview) badgeReview.innerText = nReview + '건';   /* 1231 #94 제자리에 남긴 충분 줄은 건수에서 뺌 */
+      if (countReview) countReview.innerText = nReview + '건';
+      [badgeReview, countReview].forEach(function (e) { if (e) e.setAttribute('data-alert', nReview > 0 ? '1' : ''); });   /* 1223 #22 승인 대기 건수 있으면 빨강 강조 (탭 전환 때 className 을 통째로 바꾸므로 속성으로) */
 
       if (pureReviewItems.length === 0 && !enoughReview.length) {
         if (reviewEmpty) reviewEmpty.classList.remove('hidden');
@@ -13957,6 +14095,7 @@ video {
         if (reviewTableCont) reviewTableCont.classList.remove('hidden');
         bwSplitAppend(pureReviewItems, 'review', reviewTbody, reviewCards);   /* 1109 MJ '주문 검토·최종발주에서 부외품 분리' */
         ryEnoughAppend(enoughReview, 'review', reviewTbody, reviewCards);   /* 1228 #59 */
+        ryEnoughMark(holdReview, reviewTbody, reviewCards);   /* 1231 #94 */
       }
 
       // 2. 발주 확정 대기
@@ -13969,8 +14108,8 @@ video {
 
       const badgeOrder = document.getElementById('tabOrderBadge');
       const countOrder = document.getElementById('readySectionCount');
-      if (badgeOrder) badgeOrder.innerText = pureOrderItems.length + '건';
-      if (countOrder) countOrder.innerText = pureOrderItems.length + '건';
+      if (badgeOrder) badgeOrder.innerText = nOrder + '건';   /* 1231 #94 */
+      if (countOrder) countOrder.innerText = nOrder + '건';
 
       if (pureOrderItems.length === 0 && !enoughOrder.length) {
         if (orderEmpty) orderEmpty.classList.remove('hidden');
@@ -13982,6 +14121,7 @@ video {
         pureOrderItems.sort((a, b) => (a.stageAt || 0) - (b.stageAt || 0) || s15(b.sales15) - s15(a.sales15));   // 1102 MJ '최종발주도 넘어간 시간대로 정렬' — 입고 확인처럼 오래 기다린 상품이 위로 · 시각 기록 전 상품이 맨 위, 같으면 15일 판매 많은 순
         bwSplitAppend(pureOrderItems, 'order', readyTbody, readyCards);
         ryEnoughAppend(enoughOrder, 'order', readyTbody, readyCards);   /* 1228 #59 */
+        ryEnoughMark(holdOrder, readyTbody, readyCards);   /* 1231 #94 */
       }
       lmRenderHeld(heldItems);
 
@@ -14506,7 +14646,7 @@ video {
         <td class="p-3 max-w-[260px]">
           <div class="font-bold text-slate-900 text-sm leading-relaxed break-keep">${escapeHtml(item.name)} ${endedBadge(item, false, type === 'review' || type === 'order')}${ryPdBtn(item)}</div>
           ${mrSlot(item, type)}
-          ${reqBadge}${ryFlowDates(item, type)}
+          ${reqBadge}${ryBoxCapBadge(item, type)}${ryFlowDates(item, type)}
         </td>
         <td class="p-3 text-center bg-blue-50/40">${qtyInputHtml}${type === 'review' || type === 'order' ? boxRefHtml(item, false) : ''}</td>
         <td class="p-3 text-center font-bold text-xs text-slate-600 whitespace-nowrap ry25-s15" style="min-width:90px">${s15Cell(item, type, false)}</td>
@@ -14532,8 +14672,16 @@ video {
       if (!item || !item.note) return '';
       return '<button type="button" class="ry6-note" data-row="' + item.rowNumber + '" data-name="' + escapeHtml(item.name) + '" onclick="event.stopPropagation(); openNote(+this.dataset.row, this.dataset.name)" title="특이사항 수정">' + RYI.bulb + '<span>' + escapeHtml(item.note) + '</span></button>';
     }
+    /* 1231 #95 G-2 주문 검토 — 자동 요청인데 수량이 1box 배수가 아니고, 올렸으면 15일 판매 × 2 를 넘는 줄 = 서버가 올림을 멈춘 줄 → 주의 배지 (시트 안 씀) */
+    function ryBoxCapBadge(item, type) {
+      if (type !== 'review' || !item || (item.unit || '개') === '박스' || !/^(재고부족|재고마이너스|급상승|자주찾음|검색급증|자동 요청)/.test(String(item.requester || '').trim())) return '';
+      var bu = parseInt((String(item.boxUnit == null ? '' : item.boxUnit).match(/\d{1,5}/) || ['0'])[0], 10) || 0, q = parseInt(String(item.targetQty == null ? '' : item.targetQty).replace(/[^0-9]/g, ''), 10) || 0, s15 = dfS15(item.sales15);
+      if (!(bu > 1) || !(q > 0) || q % bu === 0 || s15 == null) return '';
+      var bx = ryBoxUp(q, bu, s15); if (!bx.cap) return '';
+      return '<span class="ry-bxcap inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded-md text-[11px] font-black mt-1" title="1box ' + bu + '개로 올리면 ' + bx.up + '개 — 15일 판매 ' + s15 + '개의 ' + RY_BOX_CAP_X + '배를 넘어 필요 수량만 올렸어요. 낱개 주문이 안 되면 수량을 확인해 주세요">⚠ 1box ' + bu + '개 · 올림 안 함</span>';
+    }
     function ry6FlowMeta(item, type) {
-      return ryFlowDates(item, type);   /* 1224 #27 7차: 요청·승인 시각은 칩 안에 합쳐 표시 — 맨 뒤에 따로 붙던 중복 시각(stageAtChip) 제거 */
+      return ryBoxCapBadge(item, type) + ryFlowDates(item, type);   /* 1224 #27 7차: 요청·승인 시각은 칩 안에 합쳐 표시 — 맨 뒤에 따로 붙던 중복 시각(stageAtChip) 제거 */
     }
     function createItemMobileCard(item, type) {
       const card = document.createElement('div');
@@ -14851,7 +14999,7 @@ video {
     function rySurgeBadge(it) { var g = rySurgeOf(it); return g ? '<span class="ry-surge" title="' + escapeHtml(rySurgeTxt(g)) + '">🔥 급상승</span>' : ''; }
     function rySurgeList() {
       var items = (RY_CAT && RY_CAT.items) || [], out = [];
-      items.forEach(function (it) { if (/\(합침\)|판매종료|취급안함/.test(String(it.name || '') + String(it.note || ''))) return; var g = rySurgeOf(it); if (g) out.push({ it: it, g: g }); });
+      items.forEach(function (it) { if (/\(합침\)|판매종료|취급안함/.test(String(it.name || '') + String(it.note || '')) || (typeof ryBepum === 'function' && ryBepum(it))) return; var g = rySurgeOf(it);   /* 1231 #96 비품 제외 */ if (g) out.push({ it: it, g: g }); });
       return out.sort(function (a, b) { return (a.g.left == null ? 999 : a.g.left) - (b.g.left == null ? 999 : b.g.left) || b.g.ra - a.g.ra; });
     }
     setInterval(function () { try { rySurgeQuick(); } catch (e) {} }, 15000);
@@ -14879,6 +15027,7 @@ video {
       ((RY_CAT && RY_CAT.items) || []).forEach(function (x) { if (/부외품/.test(String(x._k || '').split('|').pop())) flow[x.rowNumber] = 1; });   /* 1201 MJ '부외품은 재고부족으로 주문 검토에 올리지 마 — 매대에 얼마나 디피돼 있는지 몰라서, 직원이 요청하면 그때 검토' → 제조사가 부외품인 상품은 급상승·마이너스·재고부족·자주찾음·검색급증 자동 요청 전부 X (직원 요청은 그대로) */
       ((RY_CAT && RY_CAT.items) || []).forEach(function (x) { if (/^아크릴박스\d+번(?!\d)/.test(String(x.name || '').replace(/\s+/g, ''))) flow[x.rowNumber] = 1; });   /* 1114 MJ '아크릴박스는 자동주문이라 자주 찾아도 여기(주문 검토) 나오지 말아야 해 — 수량 체크 자동으로 되고 있잖아' → 서버가 박스 재고로 바로 약사 발주(Code.js 1016)하니 급상승·마이너스·재고부족·자주찾음·검색급증 전부 건너뜀 */
       ((RY_CAT && RY_CAT.items) || []).forEach(function (x) { var m = String(x.inboundDate || '').match(/(\d{4})\.(\d{1,2})\.(\d{1,2})/); if (m && Date.now() - new Date(+m[1], +m[2] - 1, +m[3]).getTime() < 3 * 864e5) flow[x.rowNumber] = 1; });   /* 1116 MJ '박카스 O 오늘 입고했는데 다시 주문 검토로' — 최근 3일 안에 입고된 상품은 자동 요청 전부(급상승·마이너스·재고부족·자주찾음) 건너뜀 */
+      ((RY_CAT && RY_CAT.items) || []).forEach(function (x) { if ((typeof ryBepum === 'function' && ryBepum(x))) { flow[x.rowNumber] = 1; flow['n:' + ryPrKey(x.name)] = 1; } });   /* 1231 #96 비품(증정용)은 자동 요청 전부(급상승 · 마이너스 · 재고부족 · 자주찾음) 제외 — 서버 requestOrderFromDashboard 도 한 번 더 막음 */
       var seen = {}; try { seen = JSON.parse(localStorage.getItem('ry_surge_auto') || '{}'); } catch (e) {}
       var now = Date.now(), done = [], skip = [];
       Object.keys(seen).forEach(function (k) { if (now - seen[k] > 30 * 864e5) delete seen[k]; });
@@ -14918,7 +15067,7 @@ video {
       var LOW = { min: DF_MIN15, left: 7 }, low = [], lowDone = [], got = {};   /* 1223 #23 LOW.min(하한) = DF_MIN15 5 — 예전 7일 규칙과 새 15일 규칙이 같은 하한(15일 판매 ≥ 5)을 씀 (stkOf 의 daily = 15일 판매 ÷ 15 라서 예전 식의 Math.max(s15, daily*15) 도 15일 판매 그대로) */
       done.forEach(function (d) { got[d.name] = 1; }); negDone.forEach(function (d) { got[d.name] = 1; });
       ((RY_CAT && RY_CAT.items) || []).forEach(function (it) {
-        if (/\(합침\)|판매종료|취급안함|품절/.test(String(it.name || '') + String(it.note || ''))) return;
+        if (/\(합침\)|판매종료|취급안함|품절/.test(String(it.name || '') + ' ' + ryNoRc(it.note))) return;   /* 1231 #95 G-1 〔품절이었음〕 토막 빼고 */
         if (it.status !== 'IDLE' && it.status !== 'DONE') return;
         var k = ryPrKey(it.name), nm = String(it.name).split('\n')[0]; if (got[nm] || flow[it.rowNumber] || flow['n:' + k] || ['', 'neg:', 'low:'].some(function (p) { return seen[p + k] && now - seen[p + k] < (p ? 7 : 1) * 864e5; })) return;
         var st = stkOf(it), s15 = parseFloat(String(it.sales15 == null ? '' : it.sales15).replace(/[^0-9.]/g, '')) || 0;
@@ -14967,7 +15116,7 @@ video {
       srchDone.forEach(function (d) { got[d.name] = 1; });
       if (SVD && SVD.items) { RY_SV = SVD.items; ((RY_CAT && RY_CAT.items) || []).forEach(function (it) {
         var o = SVD.items[it.name]; if (!o || !((o.nr || 0) >= 1.5 || (o.gr || 0) >= 1.5)) return;
-        if (/\(합침\)|판매종료|취급안함|품절/.test(String(it.name || '') + String(it.note || ''))) return;
+        if (/\(합침\)|판매종료|취급안함|품절/.test(String(it.name || '') + ' ' + ryNoRc(it.note))) return;   /* 1231 #95 G-1 */
         if (it.status !== 'IDLE' && it.status !== 'DONE') return;
         var k = ryPrKey(it.name), nm = String(it.name).split('\n')[0]; if (got[nm] || flow[it.rowNumber] || flow['n:' + k] || (seen['sv:' + k] && now - seen['sv:' + k] < 7 * 864e5)) return;
         var st = stkOf(it); if (!st || st.left == null || st.left >= RY_AUTO_DAYS) return;   /* 1110 14 → 7일 */
@@ -15561,7 +15710,7 @@ video {
         var autoRx = /^(재고부족|재고마이너스|급상승|자주찾음|검색급증|자동)/, isAuto = function (it) { return autoRx.test(String(it.requester || '').trim()); };
         var man = rest.filter(function (it) { return !isAuto(it); }), auto = rest.filter(isAuto);
         /* 1215 MJ '콜대원 노즈는 재고 충분한데 왜 재고부족으로 올라와' — 아침 08:13 에 7일치 안 남아 올린 뒤 입고(명세서)로 채워져도 요청이 그대로 남았음 → 화면 열 때 지금 재고로 다시 계산, 이미 7일치 넘으면 회색 '입고돼서 재고 충분' 묶음 맨 아래 (지우지 않음) */
-        var okNow = function (it) { if (!/^재고부족/.test(String(it.requester || '').trim())) return false; var s = stkOf(it); return !!(s && s.left != null && s.left >= 15); };   /* 1215 16:01 MJ '재고가 15일치보다 적은데 왜 옮겨졌어' (오트리빈베이비 6개 = 9일치) → 기준 7일 → 15일치 */
+        var okNow = function (it) { if (!/^재고부족/.test(String(it.requester || '').trim())) return false; if (RY_EST_AT[ryPrKey(it.name)] || ryEnoughHeld(it)) return false; /* 1231 #94 이 폰에서 방금 센 상품은 서버에서 지우지 않음(clearRestockedAuto) — #59 '재고 충분' 묶음 · 제자리 표시로만 */ var s = stkOf(it); return !!(s && s.left != null && s.left >= 15); };   /* 1215 16:01 MJ '재고가 15일치보다 적은데 왜 옮겨졌어' (오트리빈베이비 6개 = 9일치) → 기준 7일 → 15일치 */
         var autoOk = auto.filter(okNow); auto = auto.filter(function (it) { return autoOk.indexOf(it) < 0; });
         var addOk = function (it) { if (tbody) { var r = createItemTableRow(it, type); r.style.opacity = '.5'; tbody.appendChild(r); } if (cards) { var c = createItemMobileCard(it, type); c.style.opacity = '.5'; cards.appendChild(c); } };
         if (man.length && auto.length) {
@@ -18539,7 +18688,7 @@ video {
       var L = ryBcList(it.bc); if (L.some(bcfRetail)) return false;
       if (L.length && L.every(bcfOwnCode)) { BCF.own++; return false; }
       var s15 = parseFloat(String(it.sales15 || '').replace(/[^0-9.]/g, '')) || 0;
-      if (/^(비품|전문의약품|증정품)/.test(String(it.category || '')) ||   /* 1201 MJ '전문의약품이라 바코드가 따로 없어 · 증정품 버튼도' */ /\[?비품\]?/.test(String(it.note || '')) || (s15 === 0 && BCF_SUP.test(it.name))) { BCF.sup++; return false; }
+      if (/^(비품|전문의약품|증정품)/.test(String(it.category || '')) || (typeof ryBepum === 'function' && ryBepum(it)) ||   /* 1231 #96 */   /* 1201 MJ '전문의약품이라 바코드가 따로 없어 · 증정품 버튼도' */ /\[?비품\]?/.test(String(it.note || '')) || (s15 === 0 && BCF_SUP.test(it.name))) { BCF.sup++; return false; }
       return true;
     }
     function bcfLastIn() { var o = {}; (cachedHistoryItems || []).forEach(function (h) { var d = stkDay(h.inboundDate); if (d != null && (o[h.rowNumber] == null || d > o[h.rowNumber])) o[h.rowNumber] = d; }); return o; }
@@ -21227,6 +21376,7 @@ video {
       [[cachedReviewItems, 1], [cachedOrderItems, 1], [cachedInboundItems, 1], [cachedStockCheckItems, 1], [cachedHistoryItems, 0], [(typeof RY_CAT !== 'undefined' && RY_CAT && RY_CAT.items) || [], 0]].forEach(function (p) {   /* 1001 폰 상품 목록(RY_CAT)도 넣어 주문 흐름에 없는 상품까지 맞춘다 — 전엔 안 맞춰진 상품에 옛 숫자가 남았음 */
         (p[0] || []).forEach(function (it) {
           if (!it || !it.rowNumber || !it.name) return;
+          if ((typeof ryBepum === 'function' && ryBepum(it))) return;   /* 1231 #96 비품은 POS 판매 매칭 · 바코드 다리 대상 아님 (서버 updateSales15Batch 가 0으로 둠) */
           var k = s15Key(it.name); if (!k) return;
           var g = groups[k] || (groups[k] = { key: k, name: String(it.name).replace(/\n(?!\s*-)/g, ' ').split('\n')[0].split(/\s-\s/)[0].replace(/\s+/g, ' ').trim(), rows: [], cur: it.sales15, active: false, old: s15Key(String(it.name).split('\n')[0]) });
           if (g.rows.indexOf(it.rowNumber) === -1) g.rows.push(it.rowNumber);
@@ -27522,6 +27672,12 @@ html:not(#q):not(#w):not(#e) body:not(#r) .s15b > .ry-bxs{margin-left:1px;flex:0
 .ry-estin button.ok{background:#0054B7;border-color:#0054B7;color:#fff}
 .ry-enough{opacity:.6}
 .ry-enough-b{display:inline-block;margin:4px 0;padding:2px 8px;border-radius:999px;background:#ECFDF3;color:#067647;font-size:12px;font-weight:700}
+/* 1231 #94 방금 고쳐 빠진 상품 — 제자리 초록 카드 */
+.ry-enough-now{white-space:normal;line-height:1.4}
+#dfBody .df-card.df-held{background:#F6FEF9;border-color:#ABEFC6}
+#dfBody .df-held .df-b.ok{background:#ECFDF3;border-color:#ABEFC6;color:#067647;font-weight:700}
+#dfBody .df-held-t{margin:8px 0 0;font-size:13px;font-weight:700;color:#067647;line-height:1.45}
+#dfBody .df-held-t small{display:block;font-weight:500;color:#475467;font-size:12px}
 </style>
 <style id="ry-ux-1223">/* ═══ 1223 #22 원재 긴급 — 장식 제거 뒤 업무 강조 · 모바일 정리 ═══
    ① 빨강은 '주문 필요 · 부족 · 긴급(지연) · 승인 대기 · 부족 건수' 에만: 흰 바탕 + #C81E1E 글자/2px 선 (흰 바탕 대비 5.74:1, AA 통과)
@@ -29362,6 +29518,31 @@ html.ry-skin.ry-blue.ry-line:not(#v11a1):not(#v11a2):not(#v11a3):not(#v11a4):not
   html body:not(#_):not(#_) #noteSheet .ava-head{position:sticky;top:-18px;z-index:3;background:#fff;padding:18px 0 8px;margin:-18px 0 4px;border-radius:18px 18px 0 0}
 }
 </style>
+<style id="ry-87-ios-zoom-1231">
+/* 1231 #87 아이폰: 화면 이동할 때마다 조금씩 확대 · 우측 잘림
+   - iOS 는 글자 16px 미만 입력칸에 손가락이 닿으면 화면을 확대하고, 다른 탭으로 가도 안 풀림 (주문 검토 카드 15일 판매 14.5px · 박스 13px · 주문예측 수량 12.5px 이었음)
+   - 폰 폭(768px 이하)에서는 모든 글 입력칸 · 선택칸을 16px 로 고정 (확대 잠금 maximum-scale 은 접근성 때문에 쓰지 않음)
+   - 카드 칸 규칙(#v6 · id 28개)보다 세게 id 40개 */
+@media (max-width:768px){
+  html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=color]):not([type=hidden]),html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) select,html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) textarea{font-size:16px!important}
+}
+</style>
+<script id="ry-87-ios-zoom-1231-js">
+/* 1231 #87 이미 확대된 상태면 탭 전환 · 입력 끝날 때 원래 배율(1배)로 되돌림 — 잠깐 maximum-scale=1 을 줬다가 바로 원래 viewport 로 복구.
+   사진 크게 보기(pvZoom) 중엔 건드리지 않음. PC · 확대 안 된 폰에선 아무것도 안 함 */
+function ryVpReset87_() {
+  try {
+    var vv = window.visualViewport, m = document.querySelector('meta[name="viewport"]');
+    if (window.scrollX) window.scrollTo(0, window.scrollY);
+    if (!vv || !m || vv.scale <= 1.01) return;
+    var ov = document.getElementById('imgPreviewOverlay'); if (ov && ov.classList.contains('open')) return;
+    var c = m.getAttribute('content') || ''; if (/maximum-scale/.test(c)) return;
+    m.setAttribute('content', c + ', maximum-scale=1.0');
+    setTimeout(function () { if (m.getAttribute('content') === c + ', maximum-scale=1.0') m.setAttribute('content', c); }, 350);
+  } catch (e) {}
+}
+document.addEventListener('focusout', function (e) { var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) ryVpReset87_(); }, 120); }, true);
+</script>
 <script id="ry-27-v13-1225-js">
 /* ═══ 1225 #27 v13 스크립트 (v12 후속) — v12: 하단 4탭 바 · 컴팩트 홈 토글 · 긴급/품절 필터 · 키보드 회피 / v13: 판매목표 → ☰ 메뉴 · 새 상품 → 배지 + 등록 시트 상단 · 접기 기본값 ═══
    - v12 뮤즈 UX 리뷰 4건: ① 탭1 라벨 검색·스캔 ② 탭2 배지=주문 검토만 ③ 탭3 입고=입고 대기 목록(switchTab('inbound'))
