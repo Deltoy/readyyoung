@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="myccfwxj">
+  <meta name="ry-build" content="mycdot0g">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -5391,7 +5391,20 @@ html.ry-skin body .text-slate-300,html.ry-skin body .text-gray-300{color:#98A2B3
 html.ry-skin:not(#s1):not(#s2):not(#s3):not(#s4) body:not(#s5) #ryMain table thead th{background:var(--k-soft)!important;color:var(--k-deep)!important;font-size:13px!important}
 
 /* ── 8. 확대 허용은 viewport 메타에서 (CSS 로는 못 바꿈) — 개선안 문서 참고 ── */
-</style><style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — tools/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
+</style><style id="ry121-layout">@layer ry121 {/* 0101 #121 회색 외곽 박스를 없애고 두 줄 3열 버튼·보기 메뉴를 정렬해요. */
+html body #tabMenuBar,html body .ry25-pipes,html body #subtabTray{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+html body .ry25-navgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+html body .ry25-pipes,html body #subtabTray{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important}
+html body .ry25-arrow{display:none!important}
+html body .ry25-pipe{min-width:0!important;width:100%!important;min-height:64px!important}
+html body #subtabTray .subtab{min-width:0!important;width:100%!important;min-height:44px!important;padding:8px!important}
+html body #leadStatLine:not(.hidden){display:block!important;min-width:0!important}
+html body .ry121-lead-main{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px}
+html body .ry121-lead-main b{font-size:18px!important;font-weight:800!important}
+html body .ry121-lead-sub{display:block;color:#667085;font-size:11px;font-weight:400;line-height:1.6;word-break:keep-all}
+html body .ry121-view{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;margin-left:auto}
+html body select.ry11-compact-toggle{display:block!important;border:1px solid #CBD5E1;background:#fff;min-height:32px;padding:0 4px;border-radius:8px;max-width:92px;font-size:16px}
+}</style><style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — tools/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -7580,6 +7593,11 @@ video {
         </div>
         <div class="ry25-rf-desc">예상 재고가 최근 15일 판매량보다 적은 상품이 자동으로 올라와요. 15일 판매 5개 미만 상품은 하한에 못 미쳐 빠져요 (예상 재고 마이너스는 표시). POS 판매 반영 자동 작업(아침·낮)이 돌 때 같은 기준·수량으로 주문 검토에 자동으로 올라가요 (이미 주문 중 · 부외품 · 월 한도 · 아크릴박스 · 최근 3일 입고 · 7일 안에 올린 상품 제외). 기다리지 않으려면 [주문 요청]을 눌러요.</div>
       </div>
+      <!-- 0101 #122 부분일치 검색은 화면만 거르고 21/15일 계산은 유지해요. -->
+      <div class="df-search" role="search" aria-label="추천 상품 검색" style="display:flex;align-items:center;gap:8px">
+        <input id="dfSearch" type="search" placeholder="상품명 검색" aria-label="상품명 부분 검색" oninput="dfSearch(this.value)" style="flex:1;min-width:0;font-size:16px;height:44px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px">
+        <button id="dfSearchClear" type="button" aria-label="검색어 지우기" onclick="dfSearch('');document.getElementById('dfSearch').focus()" hidden style="width:44px;height:44px;font-size:20px">×</button>
+      </div>
       <div id="dfBody" class="df-body"></div>
     </div>
 
@@ -8322,7 +8340,8 @@ video {
        기존 재주문 예측(입고 주기) · 재고부족 자동 요청(7일치) · 급상승 · 마이너스 · 월 한도 · 홍삼팩 · 아크릴박스 자동은 그대로 */
     /* 1223 #23 원재 승인 — 하한 '15일 판매 ≥ 5' (29건 기준): 1~4개 소량 판매 상품은 기본 자동 주문 검토에서 제외하고 #26 재발주 보류 후보로 분리. dfJudge 한 곳에서 주문예측 목록·자동 승격에 같이 적용 · 자동 low 규칙의 LOW.min 도 이 값 */
     var DF_MIN15 = 5;   /* 1223 #23 하한 (원재 'scm으로써 정석에 가까운 방법으로 가자' → 15일 판매 5개 이상) */
-    var DF = { sec: { flow: false, sep: false, dup: false, na: false }, mode: (function () { try { return localStorage.getItem('ry_df_mode') === 'rop' ? 'rop' : '15'; } catch (e) { return '15'; } })() };   /* 1228 #46 mode = 15일 기준 | ABC·ROP (이 폰에만 기억) */
+    /* 0101 #122 단일 안전재고 목록: 이전 ROP 보기 저장값은 적용하지 않아요. */
+    var DF = { sec: { flow: false, sep: false, dup: false, na: false }, mode: '15', q: '', lastList: null };   /* 0101 #122 단일 목록과 상품명 검색 상태 */
     /** 15일 판매 칸 값 → 숫자 · 빈칸 · '-' · 숫자 아님은 null (0으로 단정하지 않음 = 미집계) */
     function dfS15(v) { var t = String(v == null ? '' : v).replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; }
     /* ═══ 0101 #107 원재 '중복 주문 최소화 · 회전율 좋은 상품은 21일치, 안 좋은 상품은 15일치만 비축 — 약국에서 재고 없다는 소리 안 나올 만큼만, 창고가 좁아'
@@ -8430,6 +8449,7 @@ video {
         : '주문 검토 · 발주 확정 · 입고 대기와 겹치는 상품은 없어요') + '</p>';
     }
     function dfNum(n) { return n == null ? '—' : (Math.round(n * 10) / 10 < 0 ? '−' + (-Math.round(n * 10) / 10) : String(Math.round(n * 10) / 10)); }
+    /* 0101 #122 안전재고와 목표 수량만 표시하고 반복 안내는 줄여요. */
     function dfCard(j) {
       var it = j.it, nm = String(it.name).split('\n')[0], row = it.rowNumber, cnt = RY_SC && RY_SC[ryPrKey(it.name)];
       var img = it.imgUrl ? '<img src="' + escapeHtml(it.imgUrl) + '" referrerpolicy="no-referrer" data-row="' + row + '" class="df-img" loading="lazy" onerror="imgFallback(this)">' : (typeof photoPlaceholderHtml === 'function' ? photoPlaceholderHtml(row, 'df-img') : '<div class="df-img"></div>');
@@ -8459,20 +8479,36 @@ video {
         + (j.st && j.st.how ? '<details class="df-how"><summary>예상 재고 계산 근거</summary><p>' + escapeHtml(j.st.how) + (j.st.sure ? '' : ' · 주문 수량 기준이라 그 전 재고를 몰라 적게 나올 수 있어요') + '</p></details>' : '')
         + act + '</article>';
     }
+    /* 0101 #122 검색·지우기는 마지막 목록을 재사용하고 서버 요청을 보내지 않아요. */
+    function dfSearch(q) {
+      DF.q = String(q || '');
+      var input = document.getElementById('dfSearch'), clear = document.getElementById('dfSearchClear');
+      if (input && input.value !== DF.q) input.value = DF.q;
+      if (clear) clear.hidden = !DF.q;
+      dfRender(DF.lastList || undefined);
+    }
     function dfRender(L) {
       var body = document.getElementById('dfBody'), cntEl = document.getElementById('demandCount'); if (!body) return;
       if (L && document.activeElement && body.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;   /* 1228 #46 15초 자동 갱신이 입력 중인 칸(ROP 설정 · 참고 수량)을 지우지 않게 — 직접 바꾼 때(L 없이 부름)는 바로 그림 */
-      L = L || dfList();
+      L = L || dfList(); DF.lastList = L;
+      var query = DF.q.trim().toLocaleLowerCase();
+      if (query && L.ready) {
+        L = Object.assign({}, L);
+        ['main', 'flow', 'sep', 'dup', 'noest', 'hold'].forEach(function (key) {
+          L[key] = (L[key] || []).filter(function (entry) { return String((entry.it || entry).name || '').toLocaleLowerCase().indexOf(query) !== -1; });
+        });
+      }
       if (!L.ready) { body.innerHTML = '<p class="df-empty">상품 목록 · 재고 자료를 받는 중이에요…</p>'; if (cntEl) cntEl.textContent = '…'; return; }
       if (cntEl) cntEl.textContent = L.main.length + '건';
       var ropH = ''; try { ropH = ropHead(L); } catch (eR) { ropH = ''; }   /* 1228 #46 비교 · 전환 · 설정 (실패해도 기존 15일 목록은 그대로) */
       if (DF.mode === 'rop' && ropH) { body.innerHTML = ropH + dfDupNote(ROP.last && ROP.last.flow) + ropBody(); if (cntEl) cntEl.textContent = ROP.last.main.length + '건'; return; }   /* 0101 #106 중복 안내 */
       /* 1231 #94 방금 고친 상품은 제자리 (ryHoldMerge) · 빠진 상품은 ✅ 카드로 */
       var hOf = function (g) { return L.hold.filter(function (h) { return h.grp === g; }); }, hCard = function (h) { return ryHeldCard(h.it, h.est, h.why === 'enough' && h.s15 != null ? '예상 재고 ' + dfNum(h.est) + '개 ≥ ' + (h.days || 15) + '일치 ' + dfNum(h.tgt != null ? h.tgt : h.s15) + '개' : '예상 재고 ' + dfNum(h.est) + '개 · 주문 필요 기준을 넘었어요'); };
-      var mg = function (g, arr, n) { return ryHoldMerge('15:' + g, arr.slice(0, n), hOf(g), dfCard, hCard); };
-      var sec = function (k, title, arr, desc) { var hs = mg(k, arr, 200); return hs.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b><small>' + desc + '</small></summary>' + hs.join('') + '</details>' : ''; };
+      var mg = function (g, arr, n) { return query ? arr.slice(0, n).map(dfCard).concat(hOf(g).map(hCard)) : ryHoldMerge('15:' + g, arr.slice(0, n), hOf(g), dfCard, hCard); };
+      var sec = function (k, title, arr, desc) { var hs = mg(k, arr, 200); return hs.length ? '<details class="df-sec"' + (DF.sec[k] ? ' open' : '') + ' ontoggle="DF.sec.' + k + '=this.open"><summary>' + title + ' <b>' + arr.length + '</b></summary>' + hs.join('') + '</details>' : ''; };
       var mainH = mg('main', L.main, 300);
-      body.innerHTML = ropH + dfDupNote(L.flow) + (mainH.length ? mainH.join('') : '<p class="df-empty">지금 비축 기준(회전 빠른 상품 ' + RY_TURN.hiDays + '일치 · 나머지 ' + RY_TURN.loDays + '일치)보다 예상 재고가 적은 상품이 없어요</p>')
+      /* 0101 #122 비교표·기준 전환·반복 설명을 제거하고 기존 dfList 계산만 보여요. */
+      body.innerHTML = (mainH.length ? mainH.join('') : '<p class="df-empty">' + (query ? '검색 결과가 없어요' : '안전재고가 부족한 상품이 없어요') + '</p>')
         + sec('flow', '이미 주문 중', L.flow, '주문 검토 · 발주 확정 · 입고 대기 — 입고 예정 수량은 아직 예상 재고에 안 들어가요')
         + sec('sep', '다른 자동 주문이 맡는 상품', L.sep, '부외품 · 아크릴박스 · 월 한도 · 증정 자동주문 — 기존 규칙 그대로')
         + sec('dup', '중복 주문 방지로 뺀 상품', L.dup || [], '최근 ' + RY_TURN.recentInDays + '일 안에 입고 · 최근 ' + RY_TURN.recentReqDays + '일 안에 주문 요청 — 재고부족 자동 요청도 똑같이 건너뛰어요')   /* 0101 #107 */
@@ -13588,7 +13624,7 @@ video {
     function pvZoomAt(z, cx, cy) { var ov = document.getElementById('imgPreviewOverlay'); if (!ov) return; var im = ov.querySelector('img'); z = Math.max(1, Math.min(6, z)); var r = im.getBoundingClientRect(), c0x = r.left + r.width / 2 - PV.x, c0y = r.top + r.height / 2 - PV.y; PV.x = cx - c0x - (cx - c0x - PV.x) * z / PV.z; PV.y = cy - c0y - (cy - c0y - PV.y) * z / PV.z; PV.z = z; pvApply(); }
     function pvZoomReset() { PV.z = 1; PV.x = 0; PV.y = 0; pvApply(); }
     /* 1021 MJ: 사진 크게 보기에서만 두 손가락 확대 허용 (앱 화면은 평소처럼 확대 막음) */
-    function pvZoom(on) { /* 1228 #53 interactive-widget 유지 (빼면 사진 닫은 뒤 갤럭시 키보드 밀림 다시 생김) */ var m = document.querySelector('meta[name="viewport"]'); if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0, interactive-widget=resizes-content, ' + (on ? 'maximum-scale=5.0, user-scalable=yes' : 'maximum-scale=1.0, user-scalable=no')); }
+    function pvZoom(on) { /* 1228 #53 interactive-widget 유지 (빼면 사진 닫은 뒤 갤럭시 키보드 밀림 다시 생김) */ var m = document.querySelector('meta[name="viewport"]'); if (!on && typeof ryVpApply87_ === 'function') { ryVpApply87_(true); return; } /* 0101 #117 닫을 때 'maximum-scale=1.0, user-scalable=no' 가 계속 남아 #87 확대 되돌리기(ryVpReset87_)가 그 뒤로 영영 안 돌았음(검색 결과에서 사진 한 번 보면 끝) → 잠깐 1배로 줄였다가 처음 viewport 로 복구 */ if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0, interactive-widget=resizes-content, ' + (on ? 'maximum-scale=5.0, user-scalable=yes' : 'maximum-scale=1.0, user-scalable=no')); }
     function pvBig(url) { return /lh3\.googleusercontent\.com\/d\//.test(url) ? url.split('=')[0] + '=s1600' : url; }
     function pvStep(d) { if (PV.list.length < 2) return; PV.i = (PV.i + d + PV.list.length) % PV.list.length; pvShow(); }
     function pvShow() { pvZoomReset(); var ov = document.getElementById('imgPreviewOverlay'), n = PV.list.length, c = document.getElementById('imgPrevC'); if (n > 1) ov.querySelector('img').src = pvBig(PV.list[PV.i]); document.getElementById('imgPrevP').hidden = document.getElementById('imgPrevN').hidden = c.hidden = n < 2; c.textContent = (PV.i + 1) + ' / ' + n; }
@@ -15942,7 +15978,8 @@ video {
       const leadEl = document.getElementById('leadStatLine');
       if (leadEl) {
         if (_leadStats.count) {
-          leadEl.innerHTML = `${RYI.bars} 평균 입고 소요 <b>${_leadStats.avg}영업일</b> <span class="text-emerald-700 font-normal">(중간값 ${_leadStats.median}일 · ${_leadStats.count}건 · 일요일·공휴일 제외)</span>`;
+          /* 0101 #121 입고 소요 제목/수치를 한 줄에 두고 보조 정보만 다음 줄로 분리해요. */
+          leadEl.innerHTML = `<span class="ry121-lead-main">${RYI.bars} 평균 입고 소요 <b>${_leadStats.avg}영업일</b></span><span class="ry121-lead-sub">중간값 ${_leadStats.median}일 · ${_leadStats.count}건 · 일요일·공휴일 제외</span>`;
           leadEl.classList.remove('hidden');
         } else {
           leadEl.innerHTML = '';
@@ -29808,23 +29845,61 @@ html:not(#k114a1):not(#k114a2):not(#k114a3):not(#k114a4):not(#k114a5):not(#k114a
    - 카드 칸 규칙(#v6 · id 28개)보다 세게 id 40개 */
 @media (max-width:768px){
   html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=color]):not([type=hidden]),html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) select,html:not(#k87a1):not(#k87a2):not(#k87a3):not(#k87a4):not(#k87a5):not(#k87a6):not(#k87a7):not(#k87a8):not(#k87a9):not(#k87a10):not(#k87a11):not(#k87a12):not(#k87a13):not(#k87a14):not(#k87a15):not(#k87a16):not(#k87a17):not(#k87a18):not(#k87a19):not(#k87a20) body:not(#k87b1):not(#k87b2):not(#k87b3):not(#k87b4):not(#k87b5):not(#k87b6):not(#k87b7):not(#k87b8):not(#k87b9):not(#k87b10):not(#k87b11):not(#k87b12):not(#k87b13):not(#k87b14):not(#k87b15):not(#k87b16):not(#k87b17):not(#k87b18):not(#k87b19):not(#k87b20) textarea{font-size:16px!important}
+  /* 0101 #117 수량 +/− · 칩을 빨리 두 번 누르면 iOS 가 '두 번 탭 확대' → 확대된 채 남음. 누르는 곳만 두 번 탭 확대 끔 (두 손가락 확대는 그대로 · 명시도 0 이라 다른 touch-action 규칙이 이김) */
+  :where(button,a,label,summary,select,input,textarea,[onclick],[role=button]){touch-action:manipulation}
 }
 </style>
 <script id="ry-87-ios-zoom-1231-js">
 /* 1231 #87 이미 확대된 상태면 탭 전환 · 입력 끝날 때 원래 배율(1배)로 되돌림 — 잠깐 maximum-scale=1 을 줬다가 바로 원래 viewport 로 복구.
    사진 크게 보기(pvZoom) 중엔 건드리지 않음. PC · 확대 안 된 폰에선 아무것도 안 함 */
+/* 0101 #117 원재 IMG_3777 '검색 후 작업하다 다른 곳으로 넘어가면 확대화면 그대로 유지' — #87 되돌리기가 안 돌던 길 3가지 막음
+   ① 사진 크게 보기를 닫으면 viewport 에 maximum-scale=1.0 이 남음 → 옛 코드는 'maximum-scale 있으면 return' 이라 그 뒤 확대 해제 0 (검색 결과 사진 한 번 누르면 재현)
+   ② 탭 전환(switchTab)은 키보드 내리기(blur) 전에 불러 입력칸에 포커스가 있을 때 바꿈 → iOS 가 무시. 곧이어 focusout 의 두 번째 호출은 '아직 maximum-scale 있음' 으로 return → 확대 그대로
+   ③ 검색 결과에서 연 창(상세 · 바코드 · 메모 등)을 닫아도 안 불렀음
+   → 처음 viewport(RY_VP87.base)를 기억해 두고 '잠깐 maximum-scale=1.0 → 처음 viewport' 로 되돌림 · 호출이 겹치면 타이머를 새로 걸어 합침 · 입력칸 포커스 중이면 focusout 뒤로 미룸
+     · 되돌린 뒤 아직 확대면 최대 2번 더 · 닫기 함수(…Close / close…) 뒤에 한 번. 확대 잠금(항상 maximum-scale=1)은 쓰지 않음 (손가락 확대 = 접근성 유지) */
+var RY_VP87 = { base: null, t: 0, n: 0 };
+(function () { var m = document.querySelector('meta[name="viewport"]'); RY_VP87.base = String((m && m.getAttribute('content')) || 'width=device-width, initial-scale=1.0').replace(/,\s*(maximum-scale|minimum-scale|user-scalable)\s*=\s*[^,]*/g, ''); })();
+function ryVpOv87_() { var ov = document.getElementById('imgPreviewOverlay'); return !!(ov && ov.classList.contains('open')); }
+function ryVpFocus87_() { var a = document.activeElement; return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
+function ryVpApply87_(force) {
+  try {
+    var m = document.querySelector('meta[name="viewport"]'), vv = window.visualViewport; if (!m) return;
+    if (!force && RY_VP87.n === 0 && vv && vv.scale <= 1.01) return;
+    clearTimeout(RY_VP87.t);
+    m.setAttribute('content', RY_VP87.base + ', maximum-scale=1.0');
+    RY_VP87.t = setTimeout(function () {
+      if (ryVpOv87_()) return;   /* 그 사이 사진을 다시 열었으면 사진 쪽(maximum-scale=5)에 맡김 */
+      m.setAttribute('content', RY_VP87.base);
+      RY_VP87.t = setTimeout(function () { var v = window.visualViewport; if (v && v.scale > 1.01 && RY_VP87.n < 2 && !ryVpOv87_() && !ryVpFocus87_()) { RY_VP87.n++; ryVpApply87_(true); } else RY_VP87.n = 0; }, 300);
+    }, 350);
+  } catch (e) {}
+}
 function ryVpReset87_() {
   try {
     var vv = window.visualViewport, m = document.querySelector('meta[name="viewport"]');
     if (window.scrollX) window.scrollTo(0, window.scrollY);
     if (!vv || !m || vv.scale <= 1.01) return;
-    var ov = document.getElementById('imgPreviewOverlay'); if (ov && ov.classList.contains('open')) return;
-    var c = m.getAttribute('content') || ''; if (/maximum-scale/.test(c)) return;
-    m.setAttribute('content', c + ', maximum-scale=1.0');
-    setTimeout(function () { if (m.getAttribute('content') === c + ', maximum-scale=1.0') m.setAttribute('content', c); }, 350);
+    if (ryVpOv87_()) return;
+    if (ryVpFocus87_()) return;   /* 0101 #117 포커스 중엔 iOS 가 무시 → 아래 focusout 이 포커스 빠진 뒤 다시 부름 */
+    RY_VP87.n = 0; ryVpApply87_(true);
   } catch (e) {}
 }
-document.addEventListener('focusout', function (e) { var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) setTimeout(function () { var a = document.activeElement; if (!a || !/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) ryVpReset87_(); }, 120); }, true);
+document.addEventListener('focusout', function (e) { var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) setTimeout(function () { if (!ryVpFocus87_()) ryVpReset87_(); }, 120); }, true);
+/* 0101 #117 ③ 창 닫기 함수(closeNote · ryScanClose · ryPdClose 등 이름에 Close) 뒤에 한 번 — 함수는 그대로 부르고 확대만 되돌림. 사진 닫기(closeImagePreview)는 pvZoom 이 처리 */
+function ryVpWrapClose87_() {
+  var skip = /^(closeImagePreview|closeDropdownIfOutside|ryVp)/;
+  Object.keys(window).forEach(function (k) {
+    if (!/(^close[A-Z]|Close$|Close[A-Z])/.test(k) || skip.test(k)) return;
+    var f; try { f = window[k]; } catch (e) { return; }
+    if (typeof f !== 'function' || f.__ry87) return;
+    /* 0101 #117 상세 닫기가 검색 입력 포커스를 복원하면 reset이 입력 중으로 오인해 중단됨. 확대 상태에서만 키보드를 내린 뒤 복원해요. */
+    var w = function () { var r = f.apply(this, arguments); setTimeout(function () { var v = window.visualViewport, a = document.activeElement; if (v && v.scale > 1.01 && !ryVpOv87_() && ryVpFocus87_() && a.blur) a.blur(); ryVpReset87_(); }, 80); return r; };
+    w.__ry87 = 1; w.__ryOrig = f;
+    try { window[k] = w; } catch (e) {}
+  });
+}
+if (document.readyState === 'complete') ryVpWrapClose87_(); else window.addEventListener('load', ryVpWrapClose87_);
 </script>
 <script id="ry-27-v13-1225-js">
 /* ═══ 1225 #27 v13 스크립트 (v12 후속) — v12: 하단 4탭 바 · 컴팩트 홈 토글 · 긴급/품절 필터 · 키보드 회피 / v13: 판매목표 → ☰ 메뉴 · 새 상품 → 배지 + 등록 시트 상단 · 접기 기본값 ═══
@@ -29997,9 +30072,9 @@ document.addEventListener('focusout', function (e) { var t = e.target; if (t && 
     doc.body.classList.toggle('ry11-hg-open', compact && hgOpen);
     var tv = byId('ry11CompactToggle');
     if (tv) {
-      var tvT = compact ? '펼치기 ▾' : '접기 ▴';   /* 1228 #43 P0: 같은 글자면 안 씀 — 이 버튼은 감시 구역(#ry8Sec3) 안이라 매번 쓰면 감시가 다시 불려 무한 반복 */
-      if (tv.textContent !== tvT) tv.textContent = tvT;
-      tv.setAttribute('aria-expanded', compact ? 'false' : 'true');
+      var tvT = compact ? 'compact' : 'full';   /* 1228 #43 P0: 같은 글자면 안 씀 — 이 버튼은 감시 구역(#ry8Sec3) 안이라 매번 쓰면 감시가 다시 불려 무한 반복 */
+      if (tv.value !== tvT) tv.value = tvT;
+      tv.setAttribute('aria-label', '홈 화면 보기');
       tv.title = compact ? '홈 화면 펼치기 — 판매 목표·빠른 실행 5버튼을 모두 보여요' : '홈 화면 접기 — 컴팩트 보기';
     }
   }
@@ -30087,15 +30162,17 @@ document.addEventListener('focusout', function (e) { var t = e.target; if (t && 
       '<button type="button" class="ry11-fchip" data-f="soldout" aria-pressed="false"><span class="ry11-fdot soldout" aria-hidden="true"></span>품절 <b data-n="soldout">0</b></button>' +
       '<button type="button" class="ry11-fchip" data-f="urgent" aria-pressed="false"><span class="ry11-fdot urgent" aria-hidden="true"></span>긴급 <b data-n="urgent">0</b></button>' +
       '<span class="ry11-fspacer"></span>' +
-      '<button type="button" class="ry11-compact-toggle" id="ry11CompactToggle" aria-expanded="true" title="홈 화면 접기">접기 ▴</button>';
+      '<label class="ry121-view">보기 <select class="ry11-compact-toggle" id="ry11CompactToggle" aria-label="홈 화면 보기"><option value="compact">간단히</option><option value="full">펼쳐서</option></select></label>';
     var head = byId('ry3Head3');
     if (head && head.parentNode === sec) sec.insertBefore(fb, head.nextSibling); else sec.insertBefore(fb, sec.firstChild);
     var fe = doc.createElement('div'); fe.id = 'ry11Fempty'; fe.className = 'ry11-fempty'; fe.hidden = true;
     sec.insertBefore(fe, fb.nextSibling);
+    /* 0101 #121 선택 메뉴에서도 기존 접기/펼치기 상태 저장·갱신 함수를 유지해요. */
+    fb.addEventListener('change', function (e) { if (e.target.id === 'ry11CompactToggle') { var want = e.target.value === 'full'; if (homeFull !== want) onCompactToggle(); } });
     fb.addEventListener('click', function (e) {
       e.stopPropagation();
       var t = e.target;
-      if (t && t.closest && t.closest('#ry11CompactToggle')) { onCompactToggle(); return; }
+      if (t && t.closest && t.closest('#ry11CompactToggle')) return;
       var ch = t && t.closest ? t.closest('.ry11-fchip') : null;
       if (!ch) return;
       filter = ch.getAttribute('data-f') || 'all';
