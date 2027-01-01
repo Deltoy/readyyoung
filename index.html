@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="myci1jh5">
+  <meta name="ry-build" content="myck3rxi">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -9383,12 +9383,12 @@ video {
     function displayLater() {
       var row = NOTE_ROW, item = findItemByRow(row);
       if (!item) { closeNote(); return; }
-      if (!ryAsk('[' + item.name + ']\n디피공간부족 — 이번 발주에서 빼고, 30일 뒤 약사 발주 확정로 다시 올릴까요?', displayLater)) return;   // 1103 앱 확인창
+      if (!ryAsk('[' + item.name + ']\n디피공간부족 — 이번 발주에서 빼고, 30일 뒤 주문 검토로 다시 올릴까요?', displayLater)) return;   // 1103 앱 확인창
       /* 1029 바로 끝난 것처럼 — 목록에서 먼저 빼고, 저장은 뒤에서 (안 되면 다시 불러옴) */
       cachedReviewItems = (cachedReviewItems || []).filter(function (it) { return it.rowNumber !== row; });
       cachedOrderItems = (cachedOrderItems || []).filter(function (it) { return it.rowNumber !== row; });
       closeNote(); renderAllViews(); persistSnapshot();
-      showToast('📦 디피공간부족 · 30일 뒤 발주 확정로 다시 와요');
+      showToast('📦 디피공간부족 · 30일 뒤 주문 검토로 다시 와요');   /* 0101 #132 발주 확정 직행 없앰 */
       google.script.run
         .withSuccessHandler(function (res) {
           if (!res || res.success === false) { alert('디피공간부족이 저장되지 않았어요: ' + ((res && res.message) || '')); loadAllData(true, true, true); return; }
@@ -14846,7 +14846,7 @@ video {
         <td class="p-3 max-w-[260px]">
           <div class="font-bold text-slate-900 text-sm leading-relaxed break-keep">${ryNmTap(item)} ${endedBadge(item, false, type === 'review' || type === 'order')}${ryPdBtn(item)}</div>
           ${mrSlot(item, type)}
-          ${reqBadge}${ryBoxCapBadge(item, type)}${ryFlowDates(item, type)}${ryPmemoLine(item, type)}
+          ${reqBadge}${ryBoxCapBadge(item, type)}${ryFlowDates(item, type)}${ryDpLine(item, type)}${ryPmemoLine(item, type)}
         </td>
         <td class="p-3 text-center bg-blue-50/40">${qtyInputHtml}${type === 'review' || type === 'order' ? boxRefHtml(item, false) : ''}</td>
         <td class="p-3 text-center font-bold text-xs text-slate-600 whitespace-nowrap ry25-s15" style="min-width:90px">${s15Cell(item, type, false)}</td>
@@ -14889,7 +14889,7 @@ video {
       return '<span class="ry-bxcap inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded-md text-[11px] font-black mt-1" title="1box ' + bu + '개로 올리면 ' + bx.up + '개 — 15일 판매 ' + s15 + '개의 ' + RY_BOX_CAP_X + '배를 넘어 필요 수량만 올렸어요. 낱개 주문이 안 되면 수량을 확인해 주세요">⚠ 1box ' + bu + '개 · 올림 안 함</span>';
     }
     function ry6FlowMeta(item, type) {
-      return ryBoxCapBadge(item, type) + ryFlowDates(item, type) + ryPmemoLine(item, type);   /* 0101 #125 약사님 전달 메모(발주 확정만) · 1224 #27 7차: 요청·승인 시각은 칩 안에 합쳐 표시 — 맨 뒤에 따로 붙던 중복 시각(stageAtChip) 제거 */
+      return ryBoxCapBadge(item, type) + ryFlowDates(item, type) + ryDpLine(item, type) + ryPmemoLine(item, type);   /* 0101 #125 약사님 전달 메모(발주 확정만) · 1224 #27 7차: 요청·승인 시각은 칩 안에 합쳐 표시 — 맨 뒤에 따로 붙던 중복 시각(stageAtChip) 제거 */
     }
     function createItemMobileCard(item, type) {
       const card = document.createElement('div');
@@ -15026,6 +15026,19 @@ video {
         if (f.a && !(f.r && f.a < f.r) && f.am) return String(f.am);
         return item && item.pmemo ? String(item.pmemo) : '';
       } catch (e) { return ''; }
+    }
+    /* 0101 #132 원재 '발주 들어오게 해 놔. 표기는 해 주고 디피공간부족 상품이라고' — 디피공간부족 30일 복귀 건(서버 soldoutRecheckDaily 가 특이사항 맨 앞에 '디피공간부족(M/D 미룸)')에
+       한 줄 배지 (item.note 로 판별). 14:06 최종 지시로 복귀는 주문 검토로 → 주문 검토 · 발주 확정 카드 둘 다 표시 */
+    function ryDpInfo(item) {
+      var n = String((item && item.note) || ''); if (n.indexOf('디피공간부족') < 0) return null;
+      var m = n.match(/디피공간부족\(\s*(\d{1,2}\/\d{1,2})\s*(미룸|다시 발주)\s*\)/);
+      return { day: m ? m[1] : '', back: !!(m && m[2] === '미룸') };
+    }
+    function ryDpLine(item, type) {
+      if (type !== 'order' && type !== 'review') return '';   /* 0101 #132 최종: 주문 검토(30일 복귀) · 승인 뒤 발주 확정 둘 다 */
+      var d = ryDpInfo(item); if (!d) return '';
+      var sub = d.back ? (d.day ? d.day + ' 미룸 → 30일 뒤 복귀' : '30일 뒤 복귀') : (d.day ? d.day + ' 다시 발주 예정' : '');
+      return '<div class="ry-dpline" title="진열장이 모자라 미뤘던 상품이 30일 뒤 주문 검토로 다시 들어왔어요"><b>📦 디피공간부족 상품</b>' + (sub ? '<span>' + escapeHtml(sub) + '</span>' : '') + '</div>';
     }
     function ryPmemoLine(item, type) {
       if (type !== 'order') return '';
@@ -20246,7 +20259,7 @@ video {
       var P = ryMsgParts(msg), h = P.h, rest = [P.sub, P.rest].filter(Boolean).join('\n');
       return new Promise(function (res) {
         var old = document.getElementById('ryCf'); if (old) { old._res && old._res(null); old.remove(); }
-        var d = document.createElement('div'); d.id = 'ryCf'; d.className = 'ry-cf'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'ryCfT');
+        var d = document.createElement('div'); d.id = 'ryCf'; d.className = 'ry-cf' + (o.copy ? '' : ' ry-cf-top'); d.setAttribute('role', 'dialog');   /* 0101 #130 입력 창은 폰에서 맨 위 (아래 시트면 iOS 키패드가 가림) */ d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'ryCfT');
         var ic = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (o.copy ? '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>' : '<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/>') + '</svg>';
         d.innerHTML = '<div class="ry-cf-dim"></div><div class="ry-cf-card" role="document"><div class="ry-cf-h"><span class="ry-cf-ic">' + ic + '</span><div><b class="ry-cf-t" id="ryCfT">' + escapeHtml(h || '입력') + '</b>' + (rest ? '<span class="ry-cf-s">' + escapeHtml(rest).replace(/\n/g, '<br>') + '</span>' : '') + '</div></div>'
           + (o.copy ? '<textarea class="ry-cf-in" id="ryCfIn" rows="3" readonly></textarea>' : '<input class="ry-cf-in" id="ryCfIn" type="' + (o.pw ? 'password' : 'text') + '" autocomplete="off"' + (o.num ? ' inputmode="numeric"' : '') + (o.ph ? ' placeholder="' + escapeHtml(o.ph) + '"' : '') + (o.max > 0 ? ' maxlength="' + (+o.max) + '" enterkeyhint="done"' : '') + '>')
@@ -23748,7 +23761,7 @@ video {
     style="width:100%;border:1px solid var(--ry-line-2);border-radius:12px;padding:12px;font-size:16px;
            font-family:inherit;line-height:1.6;color:var(--ry-ink);background:#fff"></textarea>
   <div class="ava-chips" style="margin-top:10px">
-    <button type="button" class="ava-chip" id="noteDpBtn" onclick="displayLater()" hidden title="진열장이 모자라 지금은 못 놓을 때 — 이번 발주에서 빼고 30일 뒤 발주 확정로 다시">📦 디피공간부족</button>
+    <button type="button" class="ava-chip" id="noteDpBtn" onclick="displayLater()" hidden title="진열장이 모자라 지금은 못 놓을 때 — 이번 발주에서 빼고 30일 뒤 주문 검토로 다시">📦 디피공간부족</button>
     <button type="button" class="ava-chip" onclick="quickNote('공급사 품절')">공급사 품절</button>
     <button type="button" class="ava-chip" onclick="quickNote('소진 후 판매종료')">소진 후 판매종료</button>
     <button type="button" class="ava-chip" onclick="quickNote('이미끝')" title="월 한도를 다 써서 다음 달 1일까지 대기">이미끝 (월 한도 소진)</button>
@@ -25199,6 +25212,9 @@ html body .ry-pm-btn:active{background:#EFF4FF}
 html body .ry-pmemo{display:flex;align-items:flex-start;gap:6px;margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:#FFFAEB;border:1.5px solid #FDB022;color:#7A2E0E;font-size:13.5px;font-weight:700;line-height:1.4;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 html body .ry-pmemo b{flex:none;color:#B54708;font-weight:800;white-space:nowrap}
 html body .ry-pmemo span{min-width:0}
+html body .ry-dpline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 2px;padding:6px 10px;border-radius:10px;background:#EFF6FF;border:1.5px solid #0054B7;color:#0054B7;font-size:13.5px;font-weight:800;line-height:1.35;text-align:left;word-break:keep-all}
+html body .ry-dpline b{white-space:nowrap;font-weight:900}
+html body .ry-dpline span{font-size:12px;font-weight:700;color:#1E3A8A}   /* 0101 #132 디피공간부족 복귀 배지 */
 #ryProg{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:9050;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 32px));pointer-events:none}
 #ryProg[hidden]{display:none}
 .ryp{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #EAECF0;border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(16,24,40,.16);animation:rypIn .22s ease-out}
@@ -30498,5 +30514,42 @@ html:not(#k106a1):not(#k106a2):not(#k106a3):not(#k106a4):not(#k106a5):not(#k106a
 @media (max-width:600px){.rv-df-seg .rv-l{display:none}}
 @media (max-width:360px){.rv-df-seg .rv-seg-b{font-size:12.5px;padding:6px 4px}}
 </style>
+<style id="ry130kb">
+/* 0101 #130 원재 IMG_3790 '약사님 전달 메모 남기려고 해도 키패드가 가려' — #124 예상 재고 모달만 위로 올렸던 것을 모든 입력 모달로.
+   폰(≤768px): 입력칸이 있는 확인창(ryPrompt · 약사님 전달 메모 · 반품/취소 사유 …) · 아래 시트(ava-sheet: 특이사항 메모 · 지연 사유 · 입고 메모 …) ·
+   입력 중인 큰 시트(#bxSheet · #rlSheet · #evSheet · #invDim · #boxDim)를 화면 맨 위에 붙이고, 높이는 키패드를 뺀 보이는 영역(--ry-vvh)까지만.
+   입력칸 글자는 16px 이상(iOS 확대 안 됨). PC(>768px)는 그대로. */
+@media (max-width:768px){
+  html body:not(#_):not(#_):not(#_) .ry-cf.ry-cf-top,
+  html body:not(#_):not(#_):not(#_) .ry-cf:has(input.ry-cf-in, textarea.ry-cf-in:not([readonly])){align-items:flex-start!important;padding:max(16px,env(safe-area-inset-top)) 12px 0!important}
+  html body:not(#_):not(#_):not(#_) .ry-cf.ry-cf-top .ry-cf-card,
+  html body:not(#_):not(#_):not(#_) .ry-cf:has(input.ry-cf-in, textarea.ry-cf-in:not([readonly])) .ry-cf-card{border-radius:20px!important;max-height:calc(var(--ry-vvh,100dvh) - max(16px,env(safe-area-inset-top)) - 12px)!important;padding:18px 18px 14px!important;transform:translateY(-12px)}
+  html body:not(#_):not(#_):not(#_) .ry-cf.ry-cf-top.on .ry-cf-card,
+  html body:not(#_):not(#_):not(#_) .ry-cf.on:has(input.ry-cf-in, textarea.ry-cf-in:not([readonly])) .ry-cf-card{transform:none}
+  html body:not(#_):not(#_):not(#_) .ry-cf.ry-cf-top .ry-cf-card::before,
+  html body:not(#_):not(#_):not(#_) .ry-cf:has(input.ry-cf-in, textarea.ry-cf-in:not([readonly])) .ry-cf-card::before{display:none!important}
+  html body:not(#_):not(#_):not(#_) .ava-sheet.on:not(.st-inline):has(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([readonly]), textarea:not([readonly])),
+  html body:not(#_):not(#_):not(#_).ry-kbd .ava-sheet.on:not(.st-inline),
+  html body:not(#_):not(#_):not(#_).ry-kbd :is(#bxSheet,#rlSheet,#evSheet){top:max(16px,env(safe-area-inset-top))!important;bottom:auto!important;border-radius:18px!important;max-height:calc(var(--ry-vvh,100dvh) - max(16px,env(safe-area-inset-top)) - 12px)!important;overflow-y:auto!important;padding-bottom:16px!important;width:min(480px,calc(100% - 16px))!important}
+  html body:not(#_):not(#_):not(#_).ry-kbd .ava-sheet.on > .np-save{position:sticky!important;bottom:0!important;z-index:4!important;box-shadow:0 10px 0 #fff,0 -10px 14px rgba(255,255,255,.95)!important}   /* 메모 시트처럼 칩이 많아도 [저장]은 키패드 위에 늘 보이게 */
+  html body:not(#_):not(#_):not(#_).ry-kbd :is(#invDim,#boxDim){align-items:flex-start!important;padding-top:max(8px,env(safe-area-inset-top))!important}
+  html body:not(#_):not(#_):not(#_).ry-kbd :is(#invDim,#boxDim) > *{max-height:calc(var(--ry-vvh,100dvh) - max(8px,env(safe-area-inset-top)) - 8px)!important;border-radius:18px!important}
+  html body:not(#_):not(#_):not(#_) :is(.ry-cf,.ava-sheet,#bxSheet,#rlSheet,#evSheet,#invDim,#boxDim,#qpDim,#locDim,#ryEstDlg) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea,select){font-size:16px!important}
+}
+</style>
+<script>
+/* 0101 #130 키패드가 올라오면 보이는 높이(visualViewport)를 --ry-vvh 로 → 위에 붙은 모달이 키패드 밑으로 안 내려감 · 입력칸은 모달 안에서 보이게 스크롤 */
+(function () {
+  var vv = window.visualViewport, de = document.documentElement;
+  function setH() { try { var h = vv ? vv.height : window.innerHeight; de.style.setProperty('--ry-vvh', Math.round(h) + 'px'); } catch (e) {} }
+  setH(); if (vv) { vv.addEventListener('resize', setH); vv.addEventListener('scroll', setH); } window.addEventListener('resize', setH);
+  var MS = '.ry-cf,.ava-sheet,#bxSheet,#rlSheet,#evSheet,#invDim,#boxDim,#ryEstDlg';
+  document.addEventListener('focusin', function (e) {
+    var t = e.target; if (!t || !t.matches || !t.matches('input,textarea,select') || !t.closest || !t.closest(MS)) return;
+    if (!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches)) return;
+    setTimeout(function () { try { if (document.activeElement === t) t.scrollIntoView({ block: 'nearest' }); } catch (e2) {} }, 320);   // 키패드가 다 올라온 뒤 모달 안에서만 보이게
+  }, true);
+})();
+</script>
 </body>
 </html>
