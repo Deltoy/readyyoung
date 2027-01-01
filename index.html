@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="mycnvb8l">
+  <meta name="ry-build" content="mycpolxg">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -5391,8 +5391,11 @@ html.ry-skin body .text-slate-300,html.ry-skin body .text-gray-300{color:#98A2B3
 html.ry-skin:not(#s1):not(#s2):not(#s3):not(#s4) body:not(#s5) #ryMain table thead th{background:var(--k-soft)!important;color:var(--k-deep)!important;font-size:13px!important}
 
 /* ── 8. 확대 허용은 viewport 메타에서 (CSS 로는 못 바꿈) — 개선안 문서 참고 ── */
-</style><style id="ry124-ux">@layer ry124 {/* 0101 #124 원재 IMG_3781~3788: 6버튼 흰 카드 · 단계 카드 접기 · 50:50 · 카드 가독성 (ry121/122 보다 먼저 선언해 우선) */
+</style><style id="ry124-ux">@layer ry124 {/* 0101 #140 PC(768px~)는 어제 오후(484056b) 모양 그대로: 원래 있던 칸을 다시 꾸미는 규칙은 폰(~767px)에서만, 새 기능 칸은 공통 */
+/* 0101 #124 원재 IMG_3781~3788: 6버튼 흰 카드 · 단계 카드 접기 · 50:50 · 카드 가독성 (ry121/122 보다 먼저 선언해 우선) */
+@media (max-width:767px){
 html body .ry25-navgrid{background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 1px 3px rgba(16,24,40,.10),0 1px 2px rgba(16,24,40,.06)!important;padding:10px!important}
+}
 html body .rv-df-seg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body .rv-df-seg>.rv-seg-b{width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;max-width:none!important;flex:none!important;margin:0!important;box-sizing:border-box!important}
 html body .ry6-card .ry124-head{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;width:100%!important}
@@ -5401,6 +5404,7 @@ html body .ry6-card .ry124-head>.ry6-photo>*{width:56px!important;height:56px!im
 html body .ry6-card .ry124-head>.ry6-title{flex:1 1 auto!important;min-width:0!important}
 html body .ry6-card .ry124-bar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;margin-top:6px!important}
 html body .ry6-card .ry124-bar .ry6-key{display:inline-flex!important;width:auto!important;margin:0!important}
+@media (max-width:767px){
 html body .ry6-card .ry6-foot .ry6-act{flex:1 1 auto!important;width:100%!important;min-width:0!important}
 html body :is(.ry6-card,.df-card) .ry6-meta{display:block!important}
 html body :is(.ry6-card,.df-card) .ry-fd{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;margin-top:4px!important}
@@ -5408,9 +5412,11 @@ html body :is(.ry6-card,.df-card) .ry-fd>*{display:block!important;border:0!impo
 html body :is(.ry6-card,.df-card) .ry-fd>*::before,html body :is(.ry6-card,.df-card) .ry-fd>*::after{content:none!important;display:none!important}
 html body :is(.ry6-card,.df-card) .ry-fd>.wait{color:#B54708!important}
 html body :is(.ry6-card,.df-card) .ry-fd>.cur{color:#0054B7!important}
+}
 html body .df-card .df-ln{margin:4px 0 0!important;font-size:13px!important;line-height:1.5!important;color:#344054!important}
 html body .df-card .df-ln.neg{color:#B42318!important;font-weight:700!important}
 html body .df-card .ry-pd-btn,html body .ry6-card .ry124-bar .ry-pd-btn{border:1px solid #D8E2ED!important;background:#F8FAFC!important;box-shadow:none!important}
+@media (max-width:767px){
 html body :is(#reviewCardContainer,#readyCardContainer,#soldOutCardContainer,#inboundCardContainer,#dfBody){gap:12px!important}
 html body :is(.ry-ocard,.ry-inrow.ry6-card,.df-card){border:1.5px solid #CBD5E1!important;box-shadow:0 1px 3px rgba(15,23,42,.08)!important}
 html body #dfBody>.df-card{margin-bottom:12px!important}
@@ -5418,6 +5424,7 @@ html body .ry25-pre button.on>span{background:#0054B7!important;border:1.5px sol
 html body :is(.ry6-card,.df-card) button:not(:disabled):active{filter:none!important;background-color:#DCE9FA!important;border-color:#0054B7!important;color:#0054B7!important}
 html body :is(.ry6-card,.df-card) :is(.ry25-approve,.df-req):not(:disabled):active{background-color:#00408C!important;color:#fff!important}
 html body .ry6-unit.bg-indigo-600{background:#0054B7!important;border-color:#0054B7!important;color:#fff!important}
+}
 #ryEstDlg{position:fixed!important;inset:0!important;z-index:2147483000!important;background:rgba(15,23,42,.45)!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;padding:max(16px,env(safe-area-inset-top)) 12px 12px!important}
 #ryEstDlg .ry124-dlg{width:100%!important;max-width:420px!important;background:#fff!important;border-radius:16px!important;padding:16px!important;box-shadow:0 10px 30px rgba(15,23,42,.25)!important;box-sizing:border-box!important}
 #ryEstDlg h3{margin:0 0 4px!important;font-size:16px!important;font-weight:800!important;color:#101828!important;word-break:keep-all!important}
@@ -5429,7 +5436,9 @@ html body .ry6-unit.bg-indigo-600{background:#0054B7!important;border-color:#005
 #ryEstDlg .ry-estin input{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:48px!important;font-size:16px!important;border:1.5px solid #94A3B8!important;border-radius:10px!important;padding:0 12px!important;text-align:right!important}
 #ryEstDlg .ry-estin input[aria-invalid="true"]{border-color:#D92D20!important}
 #ryEstDlg .ry-estin button{flex:none!important;white-space:nowrap!important;min-height:48px!important;padding:0 14px!important;border-radius:10px!important;font-size:15px!important;font-weight:800!important}
-}</style><style id="ry121-layout">@layer ry121 {/* 0101 #121 회색 외곽 박스를 없애고 두 줄 3열 버튼·보기 메뉴를 정렬해요. */
+}</style><style id="ry121-layout">@layer ry121 {/* 0101 #140 전부 폰(~767px)에서만 — PC 는 한 줄 진행 현황 · 흰 카드 유지 */
+/* 0101 #121 회색 외곽 박스를 없애고 두 줄 3열 버튼·보기 메뉴를 정렬해요. */
+@media (max-width:767px){
 html body #tabMenuBar,html body .ry25-pipes,html body #subtabTray{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
 html body .ry25-navgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
 html body .ry25-pipes,html body #subtabTray{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important}
@@ -5442,13 +5451,22 @@ html body .ry121-lead-main b{font-size:18px!important;font-weight:800!important}
 html body .ry121-lead-sub{display:block;color:#667085;font-size:11px;font-weight:400;line-height:1.6;word-break:keep-all}
 html body .ry121-view{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;margin-left:auto}
 html body select.ry11-compact-toggle{display:block!important;border:1px solid #CBD5E1;background:#fff;min-height:32px;padding:0 4px;border-radius:8px;max-width:92px;font-size:16px}
+}
 }</style><style id="ry122-clean">@layer ry122 { /* 0101 #122 예상재고 숫자 편집은 유지하고 두꺼운 강조만 얇은 틴트로 낮춰요. */
 html body .rv-df-seg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html body .rv-seg-b{width:100%!important;min-width:0!important;min-height:44px!important}
+@media (max-width:767px){
 html body .df-m .hl,html body .df-m .sh{border:1px solid #D8E2ED!important;background:#F2F7FC!important;box-shadow:none!important}
 html body .df-m .sh{border-color:#F0DADC!important;background:#FFF6F6!important}
 html body .ry-estq{border:1px solid #D8E2ED!important;background:transparent!important;box-shadow:none!important}
 html body .df-card{border:1px solid #E2E8F0!important;box-shadow:none!important}
+}
+}</style><style id="ry140-pc">@layer ry140 {/* 0101 #140 PC 전용: 빠른 실행 간격 · 평균 입고 소요 한 줄을 어제 오후처럼 */
+@media (min-width:768px){
+html body .ry-tools{gap:10px!important}
+html body #leadStatLine .ry121-lead-main{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+html body #leadStatLine .ry121-lead-sub{color:#047857;font-weight:400;white-space:nowrap}
+}
 }</style><style id="twPre">/* Tailwind 3.4.17 미리 만든 것 — tools/tw-build.js 가 배포 때마다 다시 만듦, 손으로 고치지 말 것 */
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
