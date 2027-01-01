@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="ry-skin ry-blue ry-line" lang="ko">
 <head>
-  <meta name="ry-build" content="mycpolxg">
+  <meta name="ry-build" content="mycqduya">
   <!-- 1118 카톡 미리보기 (공유 링크) --><meta property="og:type" content="website"><meta property="og:site_name" content="성수레디영"><meta property="og:title" content="성수레디영 물류앱"><meta property="og:description" content="숙지사항 · 발주 · 입고를 한 곳에서 — 눌러서 물류앱으로 바로 열기 (직원 전용)"><meta property="og:image" content="https://deltoy.github.io/readyyoung/ry-icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://deltoy.github.io/readyyoung/"><meta name="description" content="성수레디영 물류앱 (직원 전용)">
   <link rel="manifest" href="manifest.webmanifest?v=ry2"><link rel="apple-touch-icon" href="ry-apple-touch-180.png"><link rel="icon" type="image/png" href="ry-icon-192.png">
   <script>/* GitHub Pages 전용: google.script.run 을 Apps Script 서버 호출(fetch POST)로 바꾼다.
@@ -9337,8 +9337,10 @@ video {
       var sv = function (p) { return '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
       return '<button type="button" class="ry-od-b so" onclick="cancelSoldOut(' + row + ')">' + sv('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>') + '품절</button>'
         + '<button type="button" class="ry-od-b ds" onclick="orderDiscontinue(' + row + ')">' + sv('<path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="M8 12h8"/>') + '판매종료</button>'   /* 1103 MJ '그냥 판매종료만' (하는 일은 그대로 = 소진 후 판매종료) */
-        + '<button type="button" class="ry-od-b rj" onclick="rejectOrder(' + row + ')">재고있음</button>';
+        + '<button type="button" class="ry-od-b rj" onclick="rejectOrder(' + row + ')">재고있음</button>' + ryCxBtn(row);
     }
+    /* 0101 #144 잘못 넣은 요청을 조용히 내리는 작은 회색 버튼 (주문 검토 · 발주 확정) */
+    function ryCxBtn(row) { return '<button type="button" class="ry-cx" onclick="simpleCancelOrder(' + row + ')" title="잘못 넣은 요청 취소 — 직원 팝업 · 재고 통계에 안 남아요">요청 취소</button>'; }
     function orderDiscontinue(row) { NOTE_ROW = row; discontinueAndCancel(); }
     /* 0924: 관리약사 메모를 보고 한 번에 '소진 후 판매종료' + 재고있음(발주 취소) */
     function discontinueAndCancel() {
@@ -14807,6 +14809,7 @@ video {
             <button type="button" onclick="rejectOrder(${item.rowNumber})" class="ry25-reject">재고있음</button>
           </div>
           <button type="button" class="ry-pm-btn" onclick="approveWithMemo(${item.rowNumber})" title="약사님께 전달할 한 줄 메모를 남기고 발주 승인 (발주 확정 카드에만 보여요)">💬 약사님 전달 메모 남기고 승인</button>
+          ${ryCxBtn(item.rowNumber)}
         `;
       } else {
         actionButtons = type === 'soldout' ? `
@@ -14818,6 +14821,7 @@ video {
           <button onclick="rejectOrder(${item.rowNumber})" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-black transition whitespace-nowrap">
             <span class="em">❌ </span>재고있음 (취소)
           </button>
+          ${ryCxBtn(item.rowNumber)}
         `;
       }
 
@@ -14892,6 +14896,7 @@ video {
             <button type="button" onclick="approveOrder(${item.rowNumber})" data-approve-row="${item.rowNumber}" class="ry25-approve">발주 승인</button>
           </div>
           <button type="button" class="ry-pm-btn" onclick="approveWithMemo(${item.rowNumber})" title="약사님께 전달할 한 줄 메모를 남기고 발주 승인 (발주 확정 카드에만 보여요)">💬 약사님 전달 메모 남기고 승인</button>
+          ${ryCxBtn(item.rowNumber)}
         `;
       } else if (type === 'soldout') {
         actionButtons = `
@@ -14906,7 +14911,8 @@ video {
         actionButtons = `
           <button type="button" onclick="rejectOrder(${item.rowNumber})" class="ry25-reject ry6-reject-full">
             <span class="em">❌ </span>재고있음 (발주 취소)
-          </button>`;
+          </button>
+          ${ryCxBtn(item.rowNumber)}`;
       }
 
       const keyStatus = stockBadge(item, type === 'review' || type === 'order');   /* 1228 #59 */
@@ -15805,6 +15811,30 @@ video {
           loadAllData(true, false, true);
         })
         .rejectOrderHasStock(rowNumber, currentSelectedMember || '', _nm);   /* 1019 누른 사람 */
+    }
+
+    /* 0101 #144 원재 'ㅇㅇ 취소버튼도 만들어' — 잘못 넣은 요청 취소. 재고있음과 달리 재고확인 탭 · 직원 팝업 · 반려 통계에 안 남음 (서버 simpleCancelOrder) */
+    function simpleCancelOrder(rowNumber) {
+      if (!checkMemberSelectedOrAlert()) return;
+      const key = 'cx-' + rowNumber;
+      if (inFlight.has(key)) return;
+      const find = () => (cachedReviewItems || []).concat(cachedOrderItems || []).find(it => it.rowNumber === rowNumber);
+      const it0 = find(); if (!it0) return;
+      const nm = String(it0.name || '');
+      ryConfirm({ title: '잘못 넣은 요청으로 취소할까요?', items: [{ h: nm.split('\n')[0].slice(0, 28) || '이 상품', d: '직원 팝업·재고 통계에 남지 않아요' }], ok: '요청 취소', cancel: '그대로 두기' }).then(function (y) {
+        if (!y || inFlight.has(key)) return;
+        const now = find();
+        if (!now || String(now.name || '') !== nm) { showToast('그사이 목록이 바뀌었어요 · 다시 확인해 주세요'); return; }   // 확인창이 떠 있는 동안 목록이 새로 와서 줄이 바뀐 경우
+        inFlight.add(key);
+        cachedReviewItems = (cachedReviewItems || []).filter(it => it.rowNumber !== rowNumber);
+        cachedOrderItems = (cachedOrderItems || []).filter(it => it.rowNumber !== rowNumber);
+        renderAllViews(); persistSnapshot();
+        showToast('요청을 취소했어요');
+        google.script.run
+          .withSuccessHandler(function (res) { inFlight.delete(key); if (!res || res.success === false) { alert('요청 취소가 되지 않았어요: ' + ((res && res.message) || '')); loadAllData(true, false, true); return; } loadAllData(true, true, true); })
+          .withFailureHandler(function (err) { inFlight.delete(key); alert('요청 취소가 되지 않았어요: ' + (err && err.message ? err.message : err)); loadAllData(true, false, true); })
+          .simpleCancelOrder(rowNumber, nm, currentSelectedMember);
+      });
     }
 
     /* ===== 입고 지연 사유 (0921) — 최종 입고완료가 되면 서버에서 자동으로 지워진다 ===== */
@@ -25189,6 +25219,10 @@ html:not(#q):not(#w):not(#e):not(#t) body:not(#r) .pc-only-table .ry-od-sub{flex
 /* 0101 #125 약사님 전달 메모 — 주문 검토 [메모 남기고 승인] 버튼 · 발주 확정 카드 한 줄 */
 html body .ry-pm-btn{display:block;width:100%;margin:6px 0 0;min-height:36px;padding:6px 10px;border:1px dashed #84ADFF;border-radius:10px;background:#F5F8FF;color:#0054B7;font-size:13px;font-weight:700;line-height:1.3;text-align:center;white-space:normal}
 html body .ry-pm-btn:active{background:#EFF4FF}
+/* 0101 #144 [요청 취소] — 주 버튼과 헷갈리지 않게 작은 회색. 폰 카드의 큰 버튼 규칙(#v6…)보다 우선하도록 같은 방식으로 한 단계 더 */
+html:not(#v6a1):not(#v6a2):not(#v6a3):not(#v6a4):not(#v6a5):not(#v6a6):not(#v6a7):not(#v6a8):not(#v6a9):not(#v6a10):not(#v6a11):not(#v6a12):not(#v6a13):not(#v6a14):not(#v6a15) body:not(#v6b1):not(#v6b2):not(#v6b3):not(#v6b4):not(#v6b5):not(#v6b6):not(#v6b7):not(#v6b8):not(#v6b9):not(#v6b10):not(#v6b11):not(#v6b12):not(#v6b13):not(#v6b14):not(#v6b15) button.ry-cx{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 10px!important;border:1px solid #E4E7EC!important;border-radius:10px!important;background:#F9FAFB!important;color:#667085!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;box-shadow:none!important;cursor:pointer}
+html:not(#v6a1):not(#v6a2):not(#v6a3):not(#v6a4):not(#v6a5):not(#v6a6):not(#v6a7):not(#v6a8):not(#v6a9):not(#v6a10):not(#v6a11):not(#v6a12):not(#v6a13):not(#v6a14):not(#v6a15) body:not(#v6b1):not(#v6b2):not(#v6b3):not(#v6b4):not(#v6b5):not(#v6b6):not(#v6b7):not(#v6b8):not(#v6b9):not(#v6b10):not(#v6b11):not(#v6b12):not(#v6b13):not(#v6b14):not(#v6b15) .pc-only-table td>button.ry-cx{display:flex!important;margin:6px auto 0!important}
+@media (max-width:767px){html:not(#v6a1):not(#v6a2):not(#v6a3):not(#v6a4):not(#v6a5):not(#v6a6):not(#v6a7):not(#v6a8):not(#v6a9):not(#v6a10):not(#v6a11):not(#v6a12):not(#v6a13):not(#v6a14):not(#v6a15) body:not(#v6b1):not(#v6b2):not(#v6b3):not(#v6b4):not(#v6b5):not(#v6b6):not(#v6b7):not(#v6b8):not(#v6b9):not(#v6b10):not(#v6b11):not(#v6b12):not(#v6b13):not(#v6b14):not(#v6b15) button.ry-cx{height:44px!important;min-height:44px!important}}
 html body .ry-pmemo{display:flex;align-items:flex-start;gap:6px;margin:6px 0 2px;padding:7px 10px;border-radius:10px;background:#FFFAEB;border:1.5px solid #FDB022;color:#7A2E0E;font-size:13.5px;font-weight:700;line-height:1.4;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 html body .ry-pmemo b{flex:none;color:#B54708;font-weight:800;white-space:nowrap}
 html body .ry-pmemo span{min-width:0}
